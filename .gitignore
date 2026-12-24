@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Builds
+build/
+dist/
+cmake-build-*/
+*.so
+*.o
+compile_commands.json
+
+# Data, checkpoints and run output stay out of Git
+data/
+artifacts/
+checkpoints/
+mlruns/
+*.ckpt
+*.pt
+*.onnx
+*.safetensors
+*.parquet
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
