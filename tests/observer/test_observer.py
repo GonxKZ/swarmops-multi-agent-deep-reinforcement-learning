@@ -54,9 +54,14 @@ def test_what_is_out_of_the_window_does_not_exist_for_a_robot(game: Game, noise:
     def stir(state: dict[str, Any]) -> None:
         robots, shelves, orders = state["robots"], state["shelves"], state["orders"]
         carried = {robot["load"] for robot in robots}
+        places = [hidden[int(k)] for k in random.permutation(len(hidden))]
         away = [robot for robot in robots if tuple(robot["cell"]) in hidden]
-        for robot, place in zip(away, random.permutation(len(hidden)), strict=False):
-            robot["cell"] = hidden[place]
+        for robot in sorted(away, key=lambda robot: robot["load"] is None):
+            # A loaded robot cannot be over another shelf. They choose first, so that there is a place for each.
+            taken = [] if robot["load"] is None else [tuple(c) for s, c in enumerate(shelves) if s not in carried]
+            place = next(place for place in places if place not in taken)
+            places.remove(place)
+            robot["cell"] = place
             robot["heading"] = int(random.integers(4))
             robot["energy"] = int(random.integers(game.rules.energy.capacity + 1))
             robot["busy"] = 0

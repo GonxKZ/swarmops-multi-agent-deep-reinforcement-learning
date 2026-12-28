@@ -401,7 +401,8 @@ class Warehouse:
             "a shelf is not with its robot": len(loads) == sum(robot.load is not None for robot in robots)
             and all(0 <= shelf < len(shelves) and shelves[shelf] == cell for shelf, cell in loads.items()),
             "a shelf rests where it cannot": len(set(resting)) == len(resting)
-            and all(self._marks.get(cell) == Cell.STORAGE for cell in resting),
+            and all(self._marks.get(cell) == Cell.STORAGE for cell in resting)
+            and not (self._solid and set(resting) & set(loads.values())),
             "the clock is wrong": saved["clock"] <= rules.episode_steps,
             "the orders do not add up": saved["created"] == saved["delivered"] + saved["rejected"] + len(orders)
             and (len(orders) <= rules.open_orders if self._arrivals is not None else len(orders) == rules.open_orders)

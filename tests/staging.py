@@ -10,7 +10,7 @@ import numpy as np
 from swarmops.contracts.simulation import Simulator, StepArrays
 
 
-def rearrange(simulator: Simulator, env: int, change: Callable[[dict[str, Any]], None]) -> None:
+def rearrange(simulator: Simulator, env: int, change: Callable[[dict[str, Any]], object]) -> None:
     """`change` edits the state as `snapshot` writes it. The simulator refuses it if no warehouse can be like that."""
     copy = json.loads(simulator.snapshot(env)[32:])
     change(copy["state"])
