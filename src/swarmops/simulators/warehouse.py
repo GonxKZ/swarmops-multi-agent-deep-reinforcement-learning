@@ -349,7 +349,8 @@ class Warehouse:
             value = _mix(value, _packed(robot.cell) | robot.heading << 32 | load << 40)
             value = _mix(value, robot.energy | robot.busy << 32)
         for cell, orders in zip(self.shelves, self.orders, strict=True):
-            value = _mix(value, _packed(cell))
+            # With how many there are: without it, an order could pass for the cell of the next shelf.
+            value = _mix(value, _packed(cell) | len(orders) << 32)
             for born in orders:
                 value = _mix(value, 1 + born)
         value = _mix(value, self.created | self.delivered << 32)

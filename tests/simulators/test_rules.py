@@ -5,6 +5,8 @@ from functools import partial
 from typing import Any
 
 import pytest
+from hypothesis import given, settings
+from strategies import Game, games
 
 from swarmops.contracts.grid import Action, Counter, Event, Heading
 from swarmops.contracts.maps import WarehouseMap
@@ -225,7 +227,7 @@ def test_only_rware_asks_for_a_shelf_that_a_robot_carries(*, reissue: bool) -> N
 def test_the_digest_notices_every_change() -> None:
     def digest(change: Callable[[Warehouse, Robot], object]) -> int:
         warehouse, [robot] = open_row("XX.G", energy=Energy(capacity=9))
-        warehouse.orders[1] = [3]
+        warehouse.orders[1] = [0]
         change(warehouse, robot)
         return warehouse.digest()
 
@@ -246,3 +248,26 @@ def test_the_digest_notices_every_change() -> None:
 
 def _set(name: str, warehouse: Warehouse, _: Robot) -> None:
     setattr(warehouse, name, 7)
+
+
+@settings(deadline=None)
+@given(game=games())
+def test_the_digest_says_for_which_shelf_each_order_is(game: Game) -> None:
+    """At the end of any episode, hand each pending order over to every other shelf, one at a time."""
+    warehouse = Warehouse(game.rules, game.maps[0], game.batch, game.batch.first_env)
+    for actions in game.actions[:, 0].tolist():
+        warehouse.step(actions)
+    pending = warehouse.orders
+    lists = {tuple(map(tuple, pending))}
+    for shelf, orders in enumerate(pending):
+        for born in set(orders):
+            for other in range(len(pending)):
+                moved = [list(some) for some in pending]
+                moved[shelf].remove(born)
+                moved[other] = sorted([*moved[other], born])
+                lists.add(tuple(map(tuple, moved)))
+    digests = set[int]()
+    for some in lists:
+        warehouse.orders = [list(orders) for orders in some]
+        digests.add(warehouse.digest())
+    assert len(digests) == len(lists)

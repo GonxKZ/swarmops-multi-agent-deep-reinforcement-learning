@@ -200,6 +200,17 @@ def test_a_warehouse_does_not_depend_on_its_batch(name: str, game: Game) -> None
 
 
 @every_simulator
+def test_the_digest_says_which_shelf_is_asked_for(name: str) -> None:
+    """With one order, the starts of two demands only differ in its shelf."""
+    floor, shelves = WarehouseMap.from_rows("row", ["XXXX.G"]), dict[int, set[int]]()
+    for seed in range(30):
+        simulator = build(name, Rules(robots=1, open_orders=1), Batch(demand_seed=seed), [floor])
+        simulator.reset(StepArrays())
+        shelves.setdefault(simulator.digest(0), set()).add(int(simulator.orders(0)[0, 0]))
+    assert sorted(map(list, shelves.values())) == [[0], [1], [2], [3]]
+
+
+@every_simulator
 @relaxed
 @given(game=games(maps=2, envs=2))
 def test_an_episode_starts_where_its_draws_say(name: str, game: Game) -> None:
@@ -630,7 +641,7 @@ def test_what_cannot_be_played_is_refused(name: str, drawn_maps: dict[str, Wareh
 
 
 # One number for each loop: 150 steps of 4 warehouses with 2 maps, where everything that can happen does.
-GOLDEN = {"closed": "9a5bfcf432be1db9", "open": "ce85a4972239834e"}
+GOLDEN = {"closed": "bdca300618e72d70", "open": "bf971602c88f65a5"}
 
 
 @pytest.mark.parametrize("name", SOLID)
