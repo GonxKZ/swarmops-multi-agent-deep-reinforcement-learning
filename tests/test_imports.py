@@ -15,6 +15,8 @@ PACKAGE = Path(swarmops.__file__).parent
 FORBIDDEN = {
     "swarmops.learning": ("swarmops.simulators",),  # it is tested with tensors written by hand
     "swarmops.evaluation": ("swarmops.learning", "swarmops.training"),  # it reads traces, whoever played
+    # It judges the native code. Each native module has its types in a file of its own.
+    "swarmops.simulators.reference": tuple(f"swarmops.{types.stem}" for types in PACKAGE.glob("_*.pyi")),
 }
 ALONE = "swarmops.contracts"  # everybody shares it, so it may only import itself
 
@@ -27,7 +29,7 @@ def imports(package: Path) -> dict[str, set[str]]:
     """Modules of the project that each module names in an `import`, also inside a function or for the types only."""
     files = {
         ".".join(["swarmops", *path.relative_to(package).with_suffix("").parts]).removesuffix(".__init__"): path
-        for path in package.rglob("*.py")
+        for path in [*package.rglob("*.py"), *package.rglob("*.pyi")]
     }
 
     def named(module: str, path: Path) -> Iterator[str]:
@@ -80,6 +82,11 @@ def test_nobody_imports_what_it_should_not() -> None:
         ("contracts/grid.py", "def late():\n    import swarmops.maps", "contracts.grid -> swarmops.maps"),
         ("learning/types.py", "from swarmops.simulators import SIMULATORS", "learning.types -> swarmops.simulators"),
         ("evaluation/other.py", "from swarmops import learning", "evaluation.other -> swarmops.learning"),
+        (
+            "simulators/warehouse.py",
+            "from swarmops import _core",
+            "simulators.reference -> swarmops.simulators.warehouse -> swarmops._core",
+        ),
         ("maps/other.py", "import swarmops.learning.types\n", ""),
     ],
 )
