@@ -75,7 +75,10 @@ class Task(IntEnum):
 
 
 class Counter(IntEnum):
-    """Columns of `StateView.counters`: totals of one robot since the episode began."""
+    """Columns of `StateView.counters`: totals of one robot since the episode began.
+
+    Every step adds one to a single column from MOVED_EMPTY to DEPLETED: to WAITED when nothing came of the action.
+    """
 
     DELIVERED = 0
     MOVED_EMPTY = 1

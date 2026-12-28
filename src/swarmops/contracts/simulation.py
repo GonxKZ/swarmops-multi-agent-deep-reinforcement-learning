@@ -46,7 +46,9 @@ class Rules(Strict):
     except for ties and for shelves in the air."""
 
     robots: Annotated[int, Field(ge=1, le=255)]  # each one shows its neighbours a number from 1 to 255
-    open_orders: PositiveInt  # closed loop: orders open at all times. Open loop: how many may be pending
+    # Closed loop: orders open at all times, and with those that the robots carry, no more than the shelves of the map.
+    # Open loop: how many may be pending.
+    open_orders: PositiveInt
     # Mean of a Poisson process; None closes the loop.
     arrivals_per_step: Annotated[float, Field(ge=0.0, le=1000.0)] | None = None
     reissue_lifted: bool = False  # closed loop: may a shelf be requested while a robot carries it? RWARE says yes
@@ -110,7 +112,9 @@ class StepArrays:
     allowed: NDArray[np.uint8] | None = None  # [E, A] bit k: action k would do something if nobody got in the way
     events: NDArray[np.uint32] | None = None  # [E, A] Event
     reward: NDArray[np.float32] | None = None  # [E, A] orders delivered by the robot in this step
-    wait: NDArray[np.uint32] | None = None  # [E, A] steps that the delivered order had waited
+    # [E, A] steps that the delivered order had waited. With `reissue_lifted` it can be 0, as in RWARE: a station asks
+    # for the shelf that waits at the next one, which delivers it in that same step.
+    wait: NDArray[np.uint32] | None = None
     truncated: NDArray[np.bool_] | None = None  # [E] the time limit cut the episode; a warehouse never terminates
     rware: NDArray[np.float32] | None = None  # [E, A, 8 + 7 * V * V] the vector of RWARE, only to compare with it
 
@@ -181,7 +185,9 @@ class Simulator(Protocol):
 
     def reset(self, out: StepArrays, mask: NDArray[np.bool_] | None = None) -> None:
         """Start the next episode of the marked warehouses: number 0 in the first call, which cannot leave any out.
-        Writes `window`, `allowed` and `rware` only."""
+
+        It writes `window`, `allowed` and `rware` of all the warehouses, also of those that go on, and nothing else.
+        """
         ...
 
     def step(self, actions: NDArray[np.uint8], out: StepArrays) -> None: ...
@@ -199,13 +205,21 @@ class Simulator(Protocol):
     ) -> NDArray[np.uint16]:
         """[height, width, 4]: actions left to reach `goal`, or cells when `turns` is false; NONE if there is no way.
 
-        A loaded robot avoids the shelves at rest: all of them in their places, or where they are now in `env`.
+        A loaded robot avoids the shelves at rest: all of them in their places, or where they are now in `env`. Then the
+        map is that of the warehouse, whatever `map_index` says.
         """
         ...
 
-    def set_priority(self, keys: NDArray[np.uint32]) -> None: ...  # [E, A], for Tie.GIVEN
-    def snapshot(self, env: int) -> bytes: ...
-    def restore(self, env: int, data: bytes) -> None: ...
+    def set_priority(self, keys: NDArray[np.uint32]) -> None: ...  # [E, A]; a ValueError unless the tie is Tie.GIVEN
+    def snapshot(self, env: int) -> bytes:
+        """A copy from which the warehouse with the same number, map, rules and seeds goes on, in this batch or in
+        another one. It does not hold the keys of `set_priority`."""
+        ...
+
+    def restore(self, env: int, data: bytes) -> None:
+        """Go on from a copy. One that is damaged, or that comes from any other warehouse, is a ValueError."""
+        ...
+
     def digest(self, env: int) -> int:
         """64 bits that sum up the state. The value is the same in every implementation and in any batch: it takes the
         cells as rows and columns of the map, because a cell id depends on the size of the other maps."""
