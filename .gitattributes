@@ -1,0 +1,6 @@
+* text=auto eol=lf
+
+# Written by a program: GitHub folds them in a review
+uv.lock linguist-generated
+src/swarmops/_*.pyi linguist-generated
+docs/diagramas/*.svg linguist-generated
