@@ -1,4 +1,5 @@
 // The bytes draw a map and choose a goal. Whatever they say, a distance has to agree with those around it.
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
