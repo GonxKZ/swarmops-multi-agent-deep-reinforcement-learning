@@ -23,12 +23,16 @@ class Command(Protocol):
 
 
 def component(text: str) -> Component:
-    """Read `name` or `name:key=value,key=value`, as in `policy:path=policies/mappo-goal,rule=sample`."""
+    """Read `name` or `name:key=value,key=value`, as in `policy:path=policies/mappo-goal,rule=sample`.
+
+    It is the `type` of an argument: what `argparse` shows of any other exception does not say what is wrong.
+    """
     name, _, rest = text.partition(":")
     pairs = [pair.partition("=") for pair in rest.split(",") if pair]
-    if not all(equals for _, equals, _ in pairs):
-        raise ValueError(f"{text!r}: options are written key=value")
-    return Component(name=name, options={key: _read(value) for key, _, value in pairs})
+    options = {key: _read(value) for key, _, value in pairs}
+    if len(options) != len(pairs) or not all(equals for _, equals, _ in pairs):
+        raise argparse.ArgumentTypeError(f"{text!r}: each option is written once, as key=value")
+    return Component(name=name, options=options)
 
 
 def _read(value: str) -> JsonValue:
