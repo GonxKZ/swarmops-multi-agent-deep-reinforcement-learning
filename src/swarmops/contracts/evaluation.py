@@ -76,7 +76,8 @@ class EpisodeTrace:
     tasks: NDArray[np.uint8]  # [T + 1, A] the last row, like those above, comes after the last action
     goals: NDArray[np.uint16]  # [T + 1, A] goal cell, or NONE
     remaining: NDArray[np.uint16]  # [T + 1, A]
-    orders: NDArray[np.int64]  # [O, 4] shelf, step created, step delivered or -1, robot or -1
+    # [O, 4] shelf, step created, step delivered or -1, robot or -1. First the delivered ones, and then the oldest.
+    orders: NDArray[np.int64]
     rejected: int  # orders that found the list full, only in open loop
     decision_ms: NDArray[np.float32]  # [T] wall time of `Controller.act` over the warehouses that played at once
     digests: tuple[tuple[int, int], ...]  # (step, Simulator.digest) every 50 steps and at the end
@@ -93,4 +94,5 @@ class EpisodeRow(Strict):
     players: Players
     weights: Weights | None = None  # when the controller is a policy; the training seed is the unit of the statistics
     rules_fingerprint: str
-    metrics: dict[str, float]
+    # Finite numbers: a metric leaves out what an episode does not define, such as the mean wait of no orders.
+    metrics: dict[str, Annotated[float, Field(allow_inf_nan=False)]]

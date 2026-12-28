@@ -9,12 +9,15 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from numpy.typing import NDArray
 from published import HEADINGS, warehouse_of
+from recording import Restless
 
 from swarmops import _core
 from swarmops.contracts.config import Component
+from swarmops.contracts.control import Goals
 from swarmops.contracts.grid import Event, Use
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, Simulator, StepArrays, Tie
+from swarmops.dispatchers import DISPATCHERS
 from swarmops.simulators import SIMULATORS
 
 SOLID = [name for name in SIMULATORS.names() if name != "ghost"]
@@ -101,3 +104,24 @@ def test_a_crowded_warehouse(name: str, drawn_maps: dict[str, WarehouseMap], rul
     compare(
         theirs, ours, lambda _: noise.choice(5, p=[0.02, 0.6, 0.12, 0.12, 0.14], size=rules.robots).astype(np.uint8)
     )
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("name", SOLID)
+@pytest.mark.parametrize(("size", "robots"), [("tiny", 2), ("small", 4), ("medium", 8)])
+def test_robots_that_work(name: str, size: str, robots: int, rware_maps: dict[str, WarehouseMap]) -> None:
+    """On its own maps and for a whole episode, with somebody who knows where to go."""
+    rules = Rules(robots=robots, open_orders=robots, reissue_lifted=True, tie=Tie.GIVEN)
+    theirs, ours = side_by_side(name, rware_maps[size], rules, Batch(first_env=7, seed=11, demand_seed=13))
+    dispatcher, controller = DISPATCHERS.build(Component(name="nearest")), Restless()
+    dispatcher.reset(ours)
+    controller.reset(ours)
+    goals = Goals.allocate(1, robots)
+
+    def choose(out: StepArrays) -> NDArray[np.uint8]:
+        dispatcher.assign(ours, goals)
+        actions = np.zeros((1, robots), np.uint8)
+        controller.act(ours, out, goals, actions)
+        return actions[0]
+
+    assert compare(theirs, ours, choose) >= 5  # whole errands, and not only robots that wander
