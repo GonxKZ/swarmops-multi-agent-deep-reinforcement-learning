@@ -59,6 +59,7 @@ def test_a_cell_has_one_position(height: int, width: int, border: int, data: st.
         {"robots": 0},
         {"robots": 256},  # each one shows its neighbours a number from 1 to 255
         {"open_orders": 0},
+        {"open_orders": 65_536},  # there cannot be so many shelves, and an engine may keep a place for each order
         {"arrivals_per_step": math.inf},
         {"arrivals_per_step": math.nan},
         {"arrivals_per_step": 1e9},

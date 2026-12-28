@@ -10,7 +10,7 @@ from typing import Annotated, Final, Protocol, Self
 
 import numpy as np
 from numpy.typing import NDArray
-from pydantic import Field, PositiveInt
+from pydantic import Field
 
 from swarmops.contracts.config import Strict
 from swarmops.contracts.maps import WarehouseMap
@@ -48,7 +48,7 @@ class Rules(Strict):
     robots: Annotated[int, Field(ge=1, le=255)]  # each one shows its neighbours a number from 1 to 255
     # Closed loop: orders open at all times, and with those that the robots carry, no more than the shelves of the map.
     # Open loop: how many may be pending.
-    open_orders: PositiveInt
+    open_orders: Annotated[int, Field(ge=1, le=65_535)]
     # Mean of a Poisson process; None closes the loop.
     arrivals_per_step: Annotated[float, Field(ge=0.0, le=1000.0)] | None = None
     reissue_lifted: bool = False  # closed loop: may a shelf be requested while a robot carries it? RWARE says yes

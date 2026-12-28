@@ -33,6 +33,6 @@ En cada PR y una vez por semana, porque aparecen avisos nuevos aunque aquí no c
 
 Además, en cada PR el código nativo pasa por clang-tidy, por los sanitizers de memoria, de aritmética y de hilos, y por un minuto de entradas al azar.
 
-`make security` hace lo primero en local. Trivy y Semgrep informan a sus autores de cómo se usan si no se les dice que no; aquí van con ese aviso apagado.
+`make security` pasa esa lista en local. Trivy y Semgrep informan a sus autores de cómo se usan si no se les dice que no; aquí van con ese aviso apagado.
 
 Las versiones de las dependencias están fijadas con su huella en `uv.lock`, y las imágenes y las acciones de GitHub, por la suya. Lo que se ha leído y aceptado está en `.github/trivyignore.yaml`, con el motivo y la fecha en que deja de valer.
