@@ -19,9 +19,11 @@ from swarmops.guide import Guide
 from swarmops.simulators import SIMULATORS
 
 
-def one_robot(floor: WarehouseMap, cell: tuple[int, int], heading: Heading, load: int | None = None) -> Simulator:
+def one_robot(
+    floor: WarehouseMap, cell: tuple[int, int], heading: Heading, load: int | None = None, *, name: str = "reference"
+) -> Simulator:
     rules = Rules(robots=1, open_orders=1, arrivals_per_step=0.0)
-    simulator = SIMULATORS.build(Component(name="reference"))(rules, Batch(), [floor])
+    simulator = SIMULATORS.build(Component(name=name))(rules, Batch(), [floor])
     simulator.reset(StepArrays())
 
     def place(state: dict[str, object]) -> None:
@@ -64,6 +66,13 @@ def test_the_way_to_a_shelf(drawn_maps: dict[str, WarehouseMap], load: int | Non
 def test_without_a_goal_there_are_only_the_cells_that_it_cannot_enter(drawn_maps: dict[str, WarehouseMap]) -> None:
     simulator = one_robot(drawn_maps["open"], (3, 0), Heading.EAST, load=3)
     assert guide(simulator, Goals.allocate(1, 1))[0, 0].tolist() == [0, 0, 0, 0, NO, 0, NO, NO, 0, 0, NO, 0, 0]
+
+
+def test_a_robot_can_always_stand_where_it_is() -> None:
+    """Even with its shelf over another one on the floor. That only happens when robots go through each other."""
+    floor = WarehouseMap.from_rows("small", ["XX", ".G"])
+    simulator = one_robot(floor, (0, 0), Heading.NORTH, load=1, name="ghost")
+    assert guide(simulator, Goals.allocate(1, 1))[0, 0].tolist() == [0, 0, 0, 0, NO, NO, NO, NO, 0, 0, NO, 0, 0]
 
 
 def by_definition(simulator: Simulator, goals: Goals) -> NDArray[np.int64]:

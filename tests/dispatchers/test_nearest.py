@@ -104,6 +104,16 @@ def test_nobody_takes_what_another_one_has() -> None:
     assert sorted(shelf for _, _, shelf, _ in chosen[:2]) == [0, NONE]
 
 
+def test_the_turn_changes_with_the_episode() -> None:
+    first = set[tuple[int, int]]()
+    simulator = stage(["X..", "G.."], [{"cell": (0, 1)}, {"cell": (0, 2)}], [[0]])
+    for episode in range(20):
+        simulator.restart(0, episode)
+        rearrange(simulator, 0, lambda state: state.update(orders=[[0]], created=1))
+        first.add(tuple(task == Task.FETCH for task, *_ in goals_of(simulator)))
+    assert first == {(True, False), (False, True)}
+
+
 @pytest.mark.parametrize("robots", [2, 3])
 def test_no_robot_chooses_first_for_being_who_it_is(robots: int) -> None:
     """One order, and robots that wait side by side: over many episodes, each gets it as often as the others."""
