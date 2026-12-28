@@ -4,7 +4,7 @@ import platform
 import re
 import shutil
 import statistics
-import subprocess  # nosec B404 - only to ask git, with arguments that nobody else writes
+import subprocess  # nosec B404
 import sys
 from importlib.metadata import PackageNotFoundError, requires, version
 from pathlib import Path
@@ -60,6 +60,7 @@ def _code() -> tuple[str, bool]:
 
 
 def _git(folder: Path, *arguments: str) -> str:
+    """Ask git, without a shell and with nothing that comes from outside."""
     git = shutil.which("git")
     if git is None:
         raise FileNotFoundError("git")
