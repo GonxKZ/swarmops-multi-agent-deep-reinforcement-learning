@@ -21,6 +21,7 @@ FUZZ ?= -max_total_time=60 -seed=1
 # Programs that uv.lock does not have, by the digest of their image. They only read, and none reports how it is used.
 # The same path inside and outside, with the folder of git apart, so that they also work in a worktree.
 ACTIONLINT := rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
+HADOLINT := hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569
 GITLEAKS := ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
 SEMGREP := semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
 TRIVY := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
@@ -34,6 +35,17 @@ help: ## Tell what there is
 .PHONY: setup
 setup: ## Install the package, PyTorch for the processor, the other extras and the tools
 	uv sync --locked --extra cpu --extra envs --extra ortools --extra figures --group parity
+
+.PHONY: demo
+demo: ## Play an episode and show how it went
+	$(RUN) swarmops demo
+
+.PHONY: readme
+readme: ## Run the orders that the README marks as bash, as they are written
+	@mkdir -p build
+	awk '/^```bash$$/ { inside = 1; next } /^```$$/ { inside = 0 } inside' README.md > build/readme.sh
+	test -s build/readme.sh
+	bash -euxo pipefail build/readme.sh
 
 .PHONY: check
 check: lint types test native fuzz tidy stubs-check ## All that a pull request has to pass, but for `security`
@@ -101,7 +113,7 @@ stubs-check: ## The types of the native modules are those in the repository
 	done
 
 .PHONY: security
-security: secrets code advisories licences workflows ## All that follows. It needs Docker and the network
+security: secrets code advisories licences workflows image ## All that follows. It needs Docker and the network
 
 .PHONY: secrets
 secrets: ## Keys and passwords in the whole history
@@ -136,3 +148,16 @@ licences: ## Licences that nobody has read yet, among what `make setup` installs
 workflows: ## Mistakes and wide permissions in the workflows
 	$(BOX) --network none $(ACTIONLINT) -color
 	$(AUDIT) zizmor --offline .github
+
+IMAGE ?= swarmops
+.PHONY: image
+image: ## The container: build it, play the demo in it with nothing at hand, and look for faults that somebody has fixed
+	$(BOX) --network none $(HADOLINT) hadolint Dockerfile
+	docker build --tag $(IMAGE) .
+	docker run --rm --read-only --network none --memory 1g --cap-drop ALL --security-opt no-new-privileges $(IMAGE)
+	test "$$(docker run --rm --network none --memory 64m --entrypoint id $(IMAGE) -u)" = 10001
+	mkdir -p build
+	docker save --output build/image.tar $(IMAGE)
+	$(BOX) $(TRIVY) image --disable-telemetry --skip-version-check --quiet --scanners vuln,secret --ignore-unfixed \
+	  --ignorefile .github/trivyignore.yaml --exit-code 1 --input build/image.tar
+	rm build/image.tar
