@@ -124,7 +124,7 @@ def test_each_robot_breaks_down_on_its_own() -> None:
     for _ in range(40):
         warehouse.step([WAIT] * 4)
         together.add(sum(Event.FAULT in robot.events for robot in robots))
-    assert together > {0, 4} or together > {1, 2, 3}
+    assert together & {1, 2, 3}  # with one draw for all, it would be nobody or everybody
 
 
 def test_a_robot_that_breaks_down_stops_obeying() -> None:

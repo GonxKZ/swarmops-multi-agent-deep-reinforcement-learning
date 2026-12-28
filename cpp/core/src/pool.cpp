@@ -27,7 +27,8 @@ struct Pool::State {
     round.notify_all();
   }
 
-  void do_part(int worker) const {
+  // An exception here ends the program: past `split`, the other threads would go on reading a `body` that is gone.
+  void do_part(int worker) const noexcept {
     const auto edge = [this](int w) { return static_cast<int>(std::int64_t{items} * w / workers); };
     const int first = edge(worker), last = edge(worker + 1);
     if (first < last) (*body)(first, last, worker);

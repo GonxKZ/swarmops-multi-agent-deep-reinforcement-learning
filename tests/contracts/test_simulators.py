@@ -93,10 +93,8 @@ def test_an_array_of_another_kind_is_an_error(name: str, field: str, game: Game)
     simulator, out = start(name, game)
     before, right = digests(simulator), lent(out)[field]
     other = np.zeros(right.shape, np.float64)
-    long, apart = (
-        np.zeros((*right.shape[:-1], right.shape[-1] + 1), right.dtype),
-        np.zeros((*right.shape, 2), right.dtype),
-    )
+    long = np.zeros((*right.shape[:-1], right.shape[-1] + 1), right.dtype)
+    apart = np.zeros((*right.shape, 2), right.dtype)
     fixed = right.copy()
     fixed.setflags(write=False)
     for wrong in (other, long, apart[..., 0], fixed):
@@ -605,10 +603,8 @@ def test_a_copy_from_somewhere_else_is_refused(name: str, game: Game) -> None:
 
 @every_simulator
 def test_what_cannot_be_played_is_refused(name: str, drawn_maps: dict[str, WarehouseMap]) -> None:
-    rules, floor = (
-        Rules(robots=2, open_orders=2),
-        drawn_maps["walls"],
-    )  # 17 cells without a wall, 4 of them with a shelf
+    rules = Rules(robots=2, open_orders=2)
+    floor = drawn_maps["walls"]  # 17 cells without a wall, 4 of them with a shelf
     wide = WarehouseMap("wide", np.tile(np.array([[2, 4]], np.uint8), (250, 130)))
     refused: list[tuple[str, Rules, Batch, list[WarehouseMap]]] = [
         ("at least one", rules, Batch(), []),
