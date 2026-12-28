@@ -1,0 +1,60 @@
+name: Engine
+
+on:
+  workflow_call: # from ci.yml, in every pull request
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * 1"
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.14.0"
+
+jobs:
+  native:
+    name: ${{ matrix.compiler }}, ${{ matrix.preset }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [g++, clang++]
+        preset: [release, asan, tsan]
+    env:
+      COMPILERS: ${{ matrix.compiler }}
+      PRESETS: ${{ matrix.preset }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make native
+
+  fuzz:
+    name: Random bytes
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    env:
+      # A pull request always gets the same minute; the weekly run looks further, and somewhere else each time.
+      FUZZ: ${{ github.event_name == 'schedule' && '-max_total_time=1200' || '-max_total_time=60 -seed=1' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make fuzz
+
+  analysis:
+    name: Static analysis and types
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: ${{ env.UV_VERSION }}
+      - run: uv sync --locked
+      - run: make tidy
+      - run: make stubs-check

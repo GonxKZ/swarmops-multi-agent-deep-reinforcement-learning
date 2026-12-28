@@ -1,0 +1,11 @@
+# Licences of the dependencies that somebody has read. `make licences` fails with any other that Trivy does not know as
+# permissive, and then it has to be read too.
+ignorefile: .github/trivyignore.yaml
+license:
+  ignored:
+    - MPL-2.0 # hypothesis, pathspec and certifi: only tools. It covers their own files, and none is changed here
+    - MIT-CMU # pillow, which matplotlib installs
+    - PSF-2.0 # typing_extensions
+    - Python Software Foundation License # matplotlib, and defusedxml, which pip-audit installs
+    # torch
+    - Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0 AND ISC AND MIT AND Zlib
