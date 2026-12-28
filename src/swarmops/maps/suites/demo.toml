@@ -1,0 +1,10 @@
+# The first thing that anybody plays, and what the checks of the package play too.
+split = "demo"
+maps = ["demo"]
+fingerprints = ["8c1de43e3e31e469cb1075dc0d6117167dec67f79ca8fb43b4ff4da2089cb385"]
+episodes_per_map = 4
+first_env = 4_000_000  # no other suite uses the numbers from here to 4_999_999
+
+[rules]
+robots = 2
+open_orders = 2
