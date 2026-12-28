@@ -12,7 +12,7 @@ El proyecto está empezando. Hoy funciona esto:
 - **`ghost`**, el mismo almacén con robots que se atraviesan. La diferencia con el anterior es lo que cuesta estorbarse.
 - **`nearest`**, un reparto que da a cada robot el pedido que tiene más cerca, y **`uncoordinated`**, un controlador que manda a cada robot por su camino más corto sin mirar a los demás.
 - Un núcleo en C++20 con los números al azar, las distancias y las señas que distinguen a los robots.
-- Lo que ve un robot según cuánto se le deje saber, desde su ventana de 3×3 casillas hasta el almacén entero.
+- Lo que recibe una política según cuánto se le deje saber: solo la ventana de 3×3 casillas de cada robot, o también adónde va y por dónde se acerca.
 - Episodios que se repiten: cada 50 pasos se guarda una huella del estado, y al volver a jugar tienen que salir las mismas.
 
 Faltan el motor rápido, el generador de mapas, los planificadores, las políticas aprendidas, el visor y las comparaciones. **Todavía no hay resultados**: los números de esta página solo enseñan cómo se usa el programa.

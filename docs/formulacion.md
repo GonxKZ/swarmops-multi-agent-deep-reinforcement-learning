@@ -18,7 +18,7 @@ Es un Dec-POMDP: un proceso de decisión en el que un equipo comparte la recompe
 | Ωᵢ, O | Uno de los cuatro niveles de [lo que sabe quien decide](#qué-sabe-quien-decide). Que falle un sensor es parte de O | `Observation`, `Rules.sensor_dropout` |
 | H, γ | El almacén no termina nunca: los 500 pasos son un corte. γ = 0,99 | `StepArrays.truncated` |
 
-[Bernstein y otros](https://arxiv.org/abs/1301.3836) demostraron que un problema así, con un número fijo de pasos, no se puede resolver de forma exacta en tiempo polinómico aunque haya pocos agentes. Por eso no hay un óptimo con el que compararse. En su lugar se compara con planificadores, y con el mismo planificador en un almacén donde los robots se atraviesan (`ghost`): la diferencia entre los dos es lo que cuesta estorbarse.
+[Bernstein y otros](https://arxiv.org/abs/1301.3836) demostraron que un problema así, con un número fijo de pasos, no se puede resolver de forma exacta en tiempo polinómico aunque haya pocos agentes. Por eso no hay un óptimo con el que compararse. En su lugar, la comparación será con planificadores que lo ven todo, y con esos mismos en un almacén donde los robots se atraviesan (`ghost`): la diferencia entre los dos es lo que cuesta estorbarse.
 
 ## Un paso, en orden
 
@@ -71,7 +71,7 @@ Lo que sabe cada robot es un factor de los experimentos, no un detalle de cada m
 | 3, mensajes | Además, lo que envían los robots cercanos, con un paso de retraso |
 | 4, global | Todo. Es lo que usa un planificador |
 
-El objetivo lo pone el mismo reparto que usan los planificadores, como lo daría el sistema de gestión de un almacén.
+El objetivo lo pone el mismo reparto que usan los planificadores, como lo daría el sistema de gestión de un almacén. `observer.py` arma hoy los niveles 1 y 2, y la posición con la que el 3 sabrá quién está cerca; los mensajes llegarán con las redes que los escriban.
 
 Una política local decide con su propia historia de observaciones y acciones. En el **entrenamiento independiente**, el crítico (la red que estima cuánto vale una situación) también ve solo eso. En el **entrenamiento centralizado con ejecución descentralizada**, conocido como CTDE por sus siglas en inglés, el crítico ve el estado entero mientras se entrena, y la política no lo ve nunca.
 
