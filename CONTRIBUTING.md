@@ -77,4 +77,4 @@ Las que pasan de diez segundos llevan la marca `slow`: `uv run --no-sync pytest 
 
 ## El PR
 
-Una rama por cambio, con commits pequeños que compilan y pasan las pruebas. El título sigue [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), por ejemplo `fix(simulators): count the wait from the first step`. La rama principal solo exige una comprobación, `required`, que falla si falla cualquiera de las otras.
+Una rama por cambio, con commits pequeños que compilan y pasan las pruebas. El título sigue [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/), por ejemplo `fix(simulators): count the wait from the first step`. Se fusiona con la comprobación `required` en verde: falla si falla cualquiera de las otras.

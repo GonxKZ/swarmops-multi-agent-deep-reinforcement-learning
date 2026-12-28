@@ -78,7 +78,7 @@ jobs:
     name: Security
     uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
 
-  # The only check that the main branch asks for.
+  # The one to look at before merging: it fails unless every other job has passed.
   required:
     name: required
     if: always()
