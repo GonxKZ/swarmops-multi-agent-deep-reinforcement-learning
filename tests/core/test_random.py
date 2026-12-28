@@ -41,6 +41,17 @@ def test_robots_of_a_warehouse_show_different_numbers(seed: int, env: int, episo
     assert now.tolist() != later.tolist()  # twelve draws out of 255 coincide once in 10**28
 
 
+@given(seed=WORD, env=WORD, episode=WORD, robots=st.integers(1, 255))
+def test_marks_come_from_shuffling_all_the_numbers(seed: int, env: int, episode: int, robots: int) -> None:
+    where = np.array([env], np.uint64), np.array([episode], np.uint64)
+    draws = _core.draw(seed, *where, np.zeros(1, np.uint64), Use.MARK, robots)[0].tolist()
+    numbers = list(range(1, 256))
+    for robot, draw in enumerate(draws):
+        other = robot + (draw * (255 - robot) >> 64)
+        numbers[robot], numbers[other] = numbers[other], numbers[robot]
+    assert _core.marks(seed, *where, robots)[0].tolist() == numbers[:robots]
+
+
 def test_arrays_that_do_not_fit_are_rejected() -> None:
     two, three = np.zeros(2, np.uint64), np.zeros(3, np.uint64)
     with pytest.raises(ValueError, match="same length"):
