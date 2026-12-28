@@ -105,7 +105,7 @@ def test_nobody_takes_what_another_one_has() -> None:
 
 
 def test_the_turn_changes_with_the_episode() -> None:
-    first = set[tuple[int, int]]()
+    first = set[tuple[bool, ...]]()
     simulator = stage(["X..", "G.."], [{"cell": (0, 1)}, {"cell": (0, 2)}], [[0]])
     for episode in range(20):
         simulator.restart(0, episode)
