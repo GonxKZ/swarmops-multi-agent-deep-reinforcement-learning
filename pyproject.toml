@@ -23,23 +23,31 @@ swarmops = "swarmops.cli.main:main"
 
 [dependency-groups]
 dev = [
-  { include-group = "security" },
+  { include-group = "security" }, { include-group = "compiled" },
   "ruff==0.17.8", "pyright==1.1.414", "clang-format==21.1.8", "clang-tidy==21.1.6",
   "pytest>=9.2,<10", "pytest-xdist>=3.9,<4", "hypothesis>=6.178,<7",
-  "scikit-build-core==1.2.1", "pybind11==3.1.0", "pybind11-stubgen==3.1.0",
+  "scikit-build-core==1.2.1", "pybind11-stubgen==3.1.0",
   "rware==2.0.0", "six>=1.17,<2", "statsmodels>=0.15,<0.16", "scipy-stubs>=1.18,<1.19", "types-networkx",
 ]
 security = ["bandit==1.9.4", "pip-audit==2.10.1", "zizmor==1.33.1"]
 # Apart from `dev`: they depend on PyTorch, and a plain `uv sync` would download the CUDA build. `make setup` adds them
 # together with the `cpu` extra.
-parity = ["torchrl==0.15.0", "tensordict>=0.15.2,<0.16"]
+parity = ["torchrl==0.15.0"]
+release = ["cibuildwheel==4.4.0"]
+# What others wrote and is inside our native modules: the list of components of a release has to name it.
+compiled = ["pybind11==3.1.0"]
 # Nobody installs it: the workflows look for the version of uv in uv.lock, and there Dependabot raises it.
 uv = ["uv==0.14.0"]
 
 [tool.scikit-build]
 cmake.version = ">=3.28"
 wheel.packages = ["src/swarmops"]
-wheel.license-files = ["LICENSE"]
+wheel.license-files = ["LICENSE", "cmake/licences/*.txt"]
+
+[tool.cibuildwheel]
+build = ["cp312-manylinux_x86_64", "cp313-manylinux_x86_64", "cp314-manylinux_x86_64"]
+manylinux-x86_64-image = "manylinux_2_28" # that of NumPy: whoever can install one can install the other
+test-command = "swarmops demo" # in an environment that only has the wheel and what it asks for
 
 [tool.uv]
 conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]

@@ -108,6 +108,14 @@ stubs-check: ## The types of the native modules are those in the repository
 	    { echo "the types are old: run 'make stubs' and commit them" >&2; exit 1; }
 	done
 
+.PHONY: dist
+dist: ## What a release has: the sources, a wheel for each Python and the list of components. It needs Docker
+	@test ! -e dist || { echo "there is a dist/ from another time: move it away, or it would go in too" >&2; exit 1; }
+	uv build --quiet --sdist --out-dir dist
+	uv run --locked --only-group release cibuildwheel --output-dir dist dist/swarmops-*.tar.gz
+	uv export --quiet --locked --no-default-groups --group compiled --no-emit-project --format cyclonedx1.5 \
+	  --output-file dist/swarmops.cdx.json
+
 .PHONY: security
 security: secrets code advisories licences workflows image ## All that follows. It needs Docker and the network
 
