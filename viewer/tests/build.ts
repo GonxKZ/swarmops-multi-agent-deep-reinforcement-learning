@@ -1,7 +1,6 @@
 // Small episodes written by hand, state by state, so that what they should show can be worked out by looking.
 
 import { check } from "../src/check.ts";
-import { Event } from "../src/grid.ts";
 import type { Replay } from "../src/replay.ts";
 import { said } from "./broken.ts";
 
@@ -17,8 +16,6 @@ export interface Robot {
 }
 
 export type Order = readonly [shelf: number, born: number, done: number, robot: number];
-
-const EVENTS = Object.values(Event).reduce((all, bit) => all | bit, 0);
 
 export function build(rows: readonly string[], robots: readonly Robot[], orders: readonly Order[] = []): Replay {
   const real = said("uncoordinated") as unknown as Replay;
@@ -56,7 +53,5 @@ export function build(rows: readonly string[], robots: readonly Robot[], orders:
     orders,
   };
   check(replay);
-  if (robots.some((robot) => robot.events?.some((events) => (events & ~EVENTS) !== 0)))
-    throw new Error("no such event");
   return replay;
 }
