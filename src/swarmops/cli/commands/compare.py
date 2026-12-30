@@ -89,7 +89,7 @@ def _show_method(letter: str, method: Method) -> None:
 
 
 def _show_comparison(letter: str, found: Comparison, first: Method, other: Method, comparisons: int) -> None:
-    unit, level = other.unit if other.seeds else first.unit, 1 - found.level
+    unit, level = other.unit if other.seeds else first.unit, 1 - found.alpha
     sure = f"({100 * level:.4g} %)"
     print(f"\n{letter} - A: {found.difference.value:.6g}")
     print(f"   with other {unit}s, {_between(found.difference.interval(level))} {sure}")

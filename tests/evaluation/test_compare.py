@@ -55,6 +55,7 @@ def test_what_it_says_of_their_difference(planner: str, tmp_path: Path, capsys: 
 def test_two_planners_have_no_training_seeds(planner: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     shown = compare(capsys, planner, save(tmp_path / "other", [[11.0, 14, 21, 25]], name="other"))
     assert "with other maps, from" in shown
+    assert "with other maps too" not in shown  # it would be the same question again
     assert "training" not in shown
     alone = save(tmp_path / "alone", PLANNER, name="planner", maps="aaaa")
     assert "with other scenarios, from" in compare(capsys, alone, alone)

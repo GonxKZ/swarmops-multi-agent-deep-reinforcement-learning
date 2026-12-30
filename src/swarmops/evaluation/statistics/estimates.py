@@ -3,7 +3,7 @@
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Final, NamedTuple
+from typing import Final
 
 import numpy as np
 from numpy.typing import NDArray
@@ -69,22 +69,14 @@ def _mean_and_variance(values: NDArray[np.float64]) -> tuple[float, float]:
     return float(values.mean()), float(values.var(ddof=1)) / len(values) if len(values) > 1 else math.inf
 
 
-class Step(NamedTuple):
-    p: float  # corrected: it is compared with the alpha of the whole family
-    level: float  # what the p value without correcting is compared with
-
-
-def holm(p: Sequence[float], alpha: float = 0.05) -> list[Step]:
-    """Several hypotheses at once, in the same order: the smallest p value is compared with alpha / n, the next one with
-    alpha / (n - 1)... until one of them does not pass. Those that follow it do not pass either."""
-    steps, corrected, level = [Step(1, alpha)] * len(p), 0.0, 0.0
+def holm(p: Sequence[float]) -> list[float]:
+    """The p values of several hypotheses at once, corrected, in the same order. All of them are compared with the same
+    alpha. The smallest one counts n times, the next one n - 1 times... and none ends up below one that was smaller."""
+    corrected, highest = [0.0] * len(p), 0.0
     for rank, which in enumerate(sorted(range(len(p)), key=p.__getitem__)):
-        left = len(p) - rank
-        if corrected <= alpha:
-            level = alpha / left
-        corrected = max(corrected, min(1.0, left * p[which]))
-        steps[which] = Step(corrected, level)
-    return steps
+        highest = max(highest, min(1.0, (len(p) - rank) * p[which]))
+        corrected[which] = highest
+    return corrected
 
 
 def permutation(a: NDArray[np.float64], b: NDArray[np.float64], *, pairs: bool = False) -> float | None:

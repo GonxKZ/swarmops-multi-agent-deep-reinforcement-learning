@@ -66,7 +66,7 @@ class Comparison:
     difference: Estimate
     permutation: float | None  # exact p value, next to that of the t test, when there are few enough units
     p: float  # corrected for all the comparisons
-    level: float  # of the errors that this one may take
+    alpha: float  # how often this answer, and each interval, may be wrong
     answer: Answer
     anywhere: tuple[float, float] | None
     share: float | None  # of what the first one gets; None if that can be nothing at all
@@ -131,24 +131,28 @@ def _who(seed: int) -> str:
 
 
 def compare(first: Method, others: Sequence[Method], margin: float, alpha: float = 0.05) -> list[Comparison]:
-    """Each of the others with the first one. All the comparisons together make a mistake as seldom as one would."""
+    """Each of the others with the first one. All the answers together are wrong as seldom as one alone.
+
+    They share `alpha` alike. Holm's correction, which allows more error after each clear difference, is only for the p
+    values: they ask whether there is any difference, and the answers ask whether it matters.
+    """
     for other in others:
         check(first, other)
     differences = [_difference(first, other) for other in others]
-    steps = holm([difference.p for difference, _ in differences], alpha)
+    corrected = holm([difference.p for difference, _ in differences])
     found: list[Comparison] = []
-    for other, (difference, exact), step in zip(others, differences, steps, strict=True):
-        both = [first.values, other.values]
+    for other, (difference, exact), p in zip(others, differences, corrected, strict=True):
+        own, both = alpha / len(others), [first.values, other.values]
         draws = resample(both, first.maps, same_seeds=bool(first.seeds) and first.networks == other.networks)
-        level, positive = 1 - step.level, (draws[0] > 0).all()
+        level, positive = 1 - own, (draws[0] > 0).all()
         known = 1 not in {len(first.seeds), len(other.seeds)}
         found.append(
             Comparison(
                 difference=difference,
                 permutation=exact,
-                p=step.p,
-                level=step.level,
-                answer=answer(difference.interval, margin, step.level),
+                p=p,
+                alpha=own,
+                answer=answer(difference.interval, margin, own),
                 anywhere=percentiles(draws[1] - draws[0], level) if known else None,
                 share=float(other.values.mean() / first.values.mean()) if positive else None,
                 share_anywhere=percentiles(draws[1] / draws[0], level) if positive and known else None,

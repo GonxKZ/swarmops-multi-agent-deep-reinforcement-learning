@@ -68,8 +68,8 @@ def test_the_unit_of_a_policy_is_its_training_seed() -> None:
 
 def test_the_unit_of_a_planner_is_the_map() -> None:
     """It always does the same in the same scenario, and the scenarios of a map look like each other."""
-    planner = method([[10.0, 12, 20, 22]], name="planner")
-    assert (planner.units.tolist(), planner.unit, planner.place) == ([11, 21], "map", "map")
+    planner = method([[10.0, 12, 20, 22]], name="planner", maps="aaab")
+    assert (planner.units.tolist(), planner.unit, planner.place) == ([14, 22], "map", "map")
     planner = method([[10.0, 12, 20, 22]], name="planner", maps="aaaa")
     assert (planner.units.tolist(), planner.unit, planner.place) == ([10, 12, 20, 22], "scenario", "scenario")
 
@@ -88,6 +88,17 @@ def test_two_policies_are_compared_seed_by_seed_only_if_the_networks_are_the_sam
     assert apart.permutation == permutation(b.units, a.units)
     assert together.difference == paired(b.units, a.units)
     assert together.permutation == permutation(b.units, a.units, pairs=True)
+
+
+def test_the_same_networks_are_drawn_together() -> None:
+    """Used in another way, each of them gets three more wherever it plays: neither the seeds nor the maps matter."""
+    more = [[value + 3 for value in line] for line in SEEDS]
+    (found,) = compare(method(SEEDS), [method(more, networks="policy")], margin=1)
+    assert found.anywhere == pytest.approx((3, 3))
+    (found,) = compare(method(SEEDS), [method(more, networks="other")], margin=1)
+    assert found.anywhere
+    assert found.anywhere[0] < 2
+    assert found.anywhere[1] > 4
 
 
 def test_a_policy_against_a_planner() -> None:
@@ -160,9 +171,23 @@ def test_several_comparisons_share_the_error() -> None:
     a = method([[10.0, 12, 20, 22]], name="planner")
     others = [method([[value + extra for value in line] for line in SEEDS]) for extra in (3, 0, 0)]
     (alone,), together = compare(a, others[:1], margin=0.5), compare(a, others, margin=0.5)
-    assert (alone.answer, alone.p, alone.level) == (Answer.DIFFERENT, alone.difference.p, 0.05)
+    assert (alone.answer, alone.p, alone.alpha) == (Answer.DIFFERENT, alone.difference.p, 0.05)
     assert (together[0].answer, together[0].p) == (Answer.UNKNOWN, 3 * alone.p)
-    assert [one.level for one in together] == [0.05 / 3] * 3
+    assert [one.alpha for one in together] == [0.05 / 3] * 3
+    assert alone.anywhere == pytest.approx((2.5, 4.5))
+    assert together[0].anywhere == pytest.approx((2.5, 5))  # the best seed three times, in its best map: one in 108
+
+
+def test_a_clear_difference_leaves_no_more_error_for_the_others() -> None:
+    """It does in Holm's steps, which only ask whether there is any difference: here it would be to say that a method is
+    equivalent more often than it is true."""
+    a = method([[10.0, 12, 20, 22]], name="planner")
+    others = [method([[value + extra for value in line] for line in SEEDS]) for extra in (30, 40, 2)]
+    found = compare(a, others, margin=5)
+    assert found[2].p == found[2].difference.p  # the other two have already gone
+    assert [one.alpha for one in found] == [0.05 / 3] * 3
+    assert found[2].answer is Answer.UNKNOWN
+    assert compare(a, others[2:], margin=5)[0].answer is Answer.EQUIVALENT  # on its own it can take all of it
 
 
 # --- the scenarios have to be the same --------------------------------------------------------------------------------

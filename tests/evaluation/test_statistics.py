@@ -70,20 +70,13 @@ def test_equivalence(seed: int, margin: float) -> None:
 def test_holm(seed: int) -> None:
     random = np.random.default_rng(seed)
     p = np.round(random.random(int(random.integers(1, 9))) ** 4, 3)  # small ones, and now and then two alike
-    rejected, adjusted, _, _ = _MULTIPLE.multipletests(p, alpha=0.05, method="holm")
-    ours = holm(p.tolist(), alpha=0.05)
-    assert [step.p for step in ours] == exactly(adjusted.tolist())
-    assert [value <= step.level for value, step in zip(p, ours, strict=True)] == rejected.tolist()
+    assert holm(p.tolist()) == exactly(_MULTIPLE.multipletests(p, method="holm")[1].tolist())
 
 
 def test_holm_by_hand() -> None:
-    """The first one is compared with 0.05 / 3, and the second one with 0.05 / 2: there it stops."""
-    assert holm([0.04, 0.001, 0.03], alpha=0.05) == [
-        (pytest.approx(0.06), 0.025),
-        (pytest.approx(0.003), pytest.approx(0.05 / 3)),
-        (pytest.approx(0.06), 0.025),
-    ]
-    assert holm([], alpha=0.05) == []
+    """The smallest one counts three times and the next one twice. The largest one does not end up below that one."""
+    assert holm([0.04, 0.001, 0.03]) == pytest.approx([0.06, 0.003, 0.06])
+    assert holm([]) == []
 
 
 def as_far(a: list[int], b: list[int], ways: list[tuple[list[int], list[int]]]) -> Fraction:
@@ -174,6 +167,25 @@ def test_there_has_to_be_something() -> None:
 )
 def test_the_interval_gives_the_answer(value: float, error: float, expected: Answer) -> None:
     assert answer(Estimate(value, error, 18).interval, margin=10) is expected
+
+
+def test_several_answers_share_the_error_alike() -> None:
+    """Four methods get just more than what matters, so it is a mistake to call any of them equivalent to the first one.
+
+    In Holm's steps, each clear difference leaves more error for the next one. That is right to ask whether there is any
+    difference, and wrong here.
+    """
+    random, times, alike, by_steps = np.random.default_rng(20_261_230), 1000, 0, 0
+    for _ in range(times):
+        found = [mean(random.normal(1.0001, 0.5, 10)) for _ in range(4)]
+        steps = [0.05 / left for left in (4, 3, 2, 1)]
+        alike += any(answer(one.interval, 1, 0.05 / 4) is Answer.EQUIVALENT for one in found)
+        by_steps += any(
+            answer(one.interval, 1, step) is Answer.EQUIVALENT
+            for one, step in zip(sorted(found, key=lambda one: one.p), steps, strict=True)
+        )
+    assert alike / times < 0.06
+    assert by_steps / times > 0.1
 
 
 @draws
