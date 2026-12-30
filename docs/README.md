@@ -4,7 +4,9 @@
 |---|---|
 | Probar el programa | [README](../README.md) |
 | Saber qué pasa en un paso, qué ve cada robot y qué se mide | [formulacion.md](formulacion.md) |
+| Saber qué significa cada medida y cómo se comparan dos métodos | [medidas.md](medidas.md) |
 | Entender cómo está dividido el código y por qué | [decisiones/0001-modulos-y-registros.md](decisiones/0001-modulos-y-registros.md) |
+| Entender por qué se cuentan semillas y no episodios | [decisiones/0005-la-unidad-es-la-semilla.md](decisiones/0005-la-unidad-es-la-semilla.md) |
 | Añadir una pieza o pasar las comprobaciones | [CONTRIBUTING](../CONTRIBUTING.md) |
 | Avisar de un fallo de seguridad | [SECURITY](../SECURITY.md) |
 | Ver qué ha cambiado | [CHANGELOG](../CHANGELOG.md), en inglés |
