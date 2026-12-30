@@ -87,6 +87,7 @@ def test_only_names_of_the_catalogue_open_a_file(name: str) -> None:
         ("rows = []", "rows"),
         ('rows = ["X.G"]\nseconds = 5', "seconds"),
         ('rows = ["X.G"]\nseconds_per_step = 0', "seconds_per_step"),
+        ('rows = ["X.G"]\nseconds_per_step = inf', "seconds_per_step"),
         ('rows = "X.G"', "rows"),
         ("rows = [", "odd.toml"),
     ],

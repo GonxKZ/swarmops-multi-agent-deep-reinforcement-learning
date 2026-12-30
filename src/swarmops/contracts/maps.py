@@ -32,6 +32,10 @@ class WarehouseMap:
             raise ValueError(f"map {self.name!r}: every cell takes one mark out of {''.join(LEGEND)}")
         if not (self.flags == Cell.STORAGE).any() or not (self.flags == Cell.STATION).any():
             raise ValueError(f"map {self.name!r}: it needs storage cells and at least one station")
+        if not 0.001 <= self.seconds_per_step <= 3600:  # orders per hour are divided by it; this refuses a NaN too
+            raise ValueError(
+                f"map {self.name!r}: seconds_per_step goes from 0.001 to 3600, and here it is {self.seconds_per_step}"
+            )
         flags = np.array(self.flags, np.uint8, order="C")  # a copy: the caller keeps its array, and we our word
         flags.setflags(write=False)
         object.__setattr__(self, "flags", flags)

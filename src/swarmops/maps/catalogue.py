@@ -19,7 +19,7 @@ class _Plan(Strict):
     """What the file of a plan says. Its name is that of the file."""
 
     rows: Annotated[tuple[str, ...], Field(min_length=1)]  # the drawing, with the marks of `contracts.maps.LEGEND`
-    seconds_per_step: Annotated[float, Field(gt=0.0)] = 5.0
+    seconds_per_step: float = 5.0  # `WarehouseMap` knows its limits
 
 
 def load_map(name: str) -> WarehouseMap:

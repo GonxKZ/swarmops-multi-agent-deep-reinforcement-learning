@@ -42,6 +42,12 @@ def test_what_is_not_a_warehouse_is_not_a_map(rows: list[str]) -> None:
         WarehouseMap.from_rows("bad", rows)
 
 
+@pytest.mark.parametrize("seconds", [0.0, -5.0, math.nan, math.inf, -math.inf, 5e-324, 1e308])
+def test_a_step_lasts_something_that_orders_per_hour_can_be_divided_by(seconds: float) -> None:
+    with pytest.raises(ValueError, match="map 'bad': seconds_per_step"):
+        WarehouseMap.from_rows("bad", ["X.G"], seconds)
+
+
 def test_aisle_cells_are_those_where_a_loaded_robot_can_always_stand() -> None:
     assert WarehouseMap.from_rows("small", ["X.G", "#C."]).aisle_cells == 4
 
