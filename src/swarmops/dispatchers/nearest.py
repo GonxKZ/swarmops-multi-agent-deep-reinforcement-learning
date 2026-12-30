@@ -64,8 +64,10 @@ class Nearest:
         batch, state, lift = self._batch, simulator.state, simulator.rules.lift_steps
         cells, headings = state.cells[..., None], state.headings[..., None]
         empty, loaded = np.zeros((1, 1, 1), np.bool_), np.ones((1, 1, 1), np.bool_)
+        resting = (state.loads[..., None] != np.arange(len(state.shelf_cells[0]))).all(axis=1)  # [E, S]
+        on_the_floor = np.where(resting, state.shelf_cells, NONE)  # nobody is sent for a shelf in the air
         # [E, A, shelves, places or stations] in actions, wide enough to add up: from NONE on there is no way.
-        to_shelf = batch.routes.steps(state.shelf_cells[:, None], empty, cells, headings).astype(np.int64)
+        to_shelf = batch.routes.steps(on_the_floor[:, None], empty, cells, headings).astype(np.int64)
         to_place = batch.routes.steps(batch.storage[:, None], loaded, cells, headings).astype(np.int64)
         to_station = batch.routes.steps(batch.stations[:, None], loaded, cells, headings).astype(np.int64)
         shelves = np.where(state.shelf_cells == NONE, 0, state.shelf_cells)[..., None, None]
@@ -76,9 +78,8 @@ class Nearest:
         marks = _core.marks(simulator.batch.seed, batch.numbers, state.episode.astype(np.uint64), state.cells.shape[1])
         for env, turns in enumerate(marks.argsort(axis=1).tolist()):
             loads, since = state.loads[env].tolist(), state.shelf_since[env]
-            resting = np.array([shelf not in loads for shelf in range(len(since))])
-            waiting = resting & (since != _NEVER)
-            free = ~np.isin(batch.storage[env], state.shelf_cells[env, resting])
+            waiting = resting[env] & (since != _NEVER)
+            free = ~np.isin(batch.storage[env], on_the_floor[env])
             for robot in turns:
                 shelf = loads[robot]
                 if shelf == NONE:

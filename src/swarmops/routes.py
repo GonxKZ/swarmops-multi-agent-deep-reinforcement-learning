@@ -24,7 +24,7 @@ class Routes:
         # is that of a robot without a goal, and stands for cell 0, a corner of the border where no goal can be.
         self._rows = np.full((maps, 2, cells), -1)
         self._rows[..., 0] = 0
-        self._tables = np.full((1, cells, 4), NONE, np.uint16)
+        self._tables, self._count = np.full((1, cells, 4), NONE, np.uint16), 1  # beyond the count, nobody has written
 
     def steps(
         self,
@@ -46,11 +46,15 @@ class Routes:
         return self._tables[rows, cells, headings]
 
     def _add(self, missing: list[list[int]]) -> None:
-        fresh, border = np.full((len(missing), *self._box, 4), NONE, np.uint16), self._layout.border
-        for k, (index, loaded, goal) in enumerate(missing):
-            flags = self._maps[index].flags
+        border = self._layout.border
+        for index, loaded, goal in missing:
+            flags, row = self._maps[index].flags, self._count
             steps = _core.distances(flags, self._layout.position(goal), loaded=bool(loaded), turns=self._turns)
-            fresh[k, border:, border:][: flags.shape[0], : flags.shape[1]] = steps
-        for k, key in enumerate(missing):
-            self._rows[*key] = len(self._tables) + k
-        self._tables = np.concatenate([self._tables, fresh.reshape(len(missing), -1, 4)])
+            if row == len(self._tables):  # twice the room each time, so that few tables are ever copied
+                wider = np.empty((2 * row, *self._tables.shape[1:]), np.uint16)
+                wider[:row] = self._tables
+                self._tables = wider
+            table = self._tables[row].reshape(*self._box, 4)
+            table[:] = NONE
+            table[border:, border:][: flags.shape[0], : flags.shape[1]] = steps
+            self._rows[index, loaded, goal], self._count = row, row + 1

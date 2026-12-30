@@ -4,13 +4,16 @@ from typing import Any
 
 import numpy as np
 import pytest
+from numpy.typing import NDArray
 from staging import rearrange
 
+from swarmops import _core
 from swarmops.contracts.config import Component
 from swarmops.contracts.control import Goals
 from swarmops.contracts.grid import NONE, Counter, Heading, Task
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, Simulator, StepArrays
+from swarmops.controllers import CONTROLLERS
 from swarmops.dispatchers import DISPATCHERS
 from swarmops.simulators import SIMULATORS
 
@@ -127,6 +130,36 @@ def test_the_turn_lasts_the_whole_episode() -> None:
         simulator.step(np.zeros((1, 2), np.uint8), StepArrays())
     assert sorted(chosen[0]) == [Task.IDLE, Task.FETCH]
     assert chosen == chosen[:1] * 20
+
+
+def test_it_only_works_out_ways_to_places_of_the_map(
+    drawn_maps: dict[str, WarehouseMap], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A shelf in the air is in a different cell every step, and nobody can be sent for it."""
+    asked, distances = set[tuple[int, int]](), _core.distances
+
+    def spy(flags: NDArray[np.uint8], goal: tuple[int, int], *, loaded: bool, turns: bool) -> NDArray[np.uint16]:
+        asked.add(goal)
+        return distances(flags, goal, loaded=loaded, turns=turns)
+
+    monkeypatch.setattr(_core, "distances", spy)
+    floor = drawn_maps["open"]
+    simulator = SIMULATORS.build(Component(name="reference"))(Rules(robots=3, open_orders=4), Batch(), [floor])
+    simulator.reset(StepArrays())
+    dispatcher = DISPATCHERS.build(Component(name="nearest"))
+    controller = CONTROLLERS.build(Component(name="uncoordinated"))
+    dispatcher.reset(simulator)
+    controller.reset(simulator)
+    goals, actions, carried = Goals.allocate(1, 3), np.zeros((1, 3), np.uint8), set[tuple[int, int]]()
+    for _ in range(60):
+        dispatcher.assign(simulator, goals)
+        controller.act(simulator, StepArrays(), goals, actions)
+        simulator.step(actions, StepArrays())
+        loads = simulator.state.loads[0]
+        carried |= {simulator.layout.position(cell) for cell in simulator.state.cells[0, loads != NONE].tolist()}
+    aisles = {(int(row), int(column)) for row, column in np.argwhere(floor.flags == 0)}
+    assert carried & aisles
+    assert not asked & aisles
 
 
 @pytest.mark.parametrize("robots", [2, 3])

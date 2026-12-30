@@ -9,7 +9,7 @@ from hypothesis import strategies as st
 from strategies import Game, anywhere, games, words
 
 from swarmops.contracts.config import Component
-from swarmops.contracts.grid import NONE
+from swarmops.contracts.grid import NONE, Cell
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, StepArrays
 from swarmops.routes import Routes
@@ -43,6 +43,36 @@ def test_they_are_the_distances_of_the_simulator(game: Game, noise: int, *, turn
         np.testing.assert_array_equal(found, expected)
         own = routes.steps(goals, loaded, cells, headings)
         np.testing.assert_array_equal(own, np.diagonal(expected, axis1=1, axis2=2))
+
+
+def test_a_new_table_does_not_copy_the_others(drawn_maps: dict[str, WarehouseMap]) -> None:
+    """One goal after another, every cell of a map. The tables only move when there is no room for the next one."""
+    rules = Rules(robots=1, open_orders=1, arrivals_per_step=0.0)
+    simulator = SIMULATORS.build(Component(name="reference"))(rules, Batch(), [drawn_maps["open"]])
+    simulator.reset(StepArrays())
+    routes, state, loaded = Routes(simulator), simulator.state, np.zeros((1, 1), np.bool_)
+    goals = [np.array([[simulator.layout.cell(row, column)]], np.uint16) for row, column in np.ndindex(5, 10)]
+    rooms, answers = list[object](), list[int]()
+    for goal in goals:
+        answers.append(routes.steps(goal, loaded, state.cells, state.headings).item())
+        rooms.append(routes._tables)  # noqa: SLF001  # pyright: ignore[reportPrivateUsage]
+    assert len({id(room) for room in rooms}) <= 7  # 1, 2, 4... 64
+    assert [routes.steps(goal, loaded, state.cells, state.headings).item() for goal in goals] == answers
+
+
+def test_there_is_no_way_from_out_of_a_map(drawn_maps: dict[str, WarehouseMap]) -> None:
+    """Neither from the border nor from the cells that the first map lacks because the other one is larger."""
+    rules = Rules(robots=1, open_orders=1, arrivals_per_step=0.0)
+    maps = [drawn_maps["walls"], drawn_maps["open"]]  # 4x5 and 5x10
+    simulator = SIMULATORS.build(Component(name="reference"))(rules, Batch(envs=2), maps)
+    simulator.reset(StepArrays())
+    layout, loaded = simulator.layout, np.zeros((2, 1), np.bool_)
+    goals = np.full((2, 1), layout.cell(0, 0), np.uint16)
+    everywhere = np.arange(layout.stride * (layout.height + 2 * layout.border))[None]
+    steps = Routes(simulator).steps(goals, loaded, everywhere, np.zeros((1, 1), np.int64))
+    for floor, found in zip(maps, steps, strict=True):
+        inside = {layout.cell(int(row), int(column)) for row, column in np.argwhere(floor.flags != Cell.WALL)}
+        assert {cell for cell, left in enumerate(found.tolist()) if left != NONE} <= inside
 
 
 def test_a_goal_out_of_its_map_is_an_error(drawn_maps: dict[str, WarehouseMap]) -> None:
