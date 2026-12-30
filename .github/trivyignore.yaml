@@ -1,0 +1,21 @@
+# What has been read and accepted, with its reason. When a date passes the CI fails, and it has to be read again.
+vulnerabilities:
+  - id: CVE-2026-137940
+    statement: >-
+      Pillow comes with matplotlib, to draw figures. The fault is in ImageMath, which nothing here calls, and on
+      2026-12-28 there was no version that fixed it.
+    expired_at: 2027-03-31
+
+misconfigurations:
+  - id: DS-0002
+    paths: [.github/tools/Dockerfile]
+    statement: It has no USER because nobody builds it. It only says which images the Makefile uses.
+  - id: DS-0026
+    paths: [.github/tools/Dockerfile]
+    statement: It has no HEALTHCHECK, for the same reason.
+
+licenses:
+  - id: LGPL-3.0-only
+    paths:
+      - "**/setuptools/_vendor/autocommand-*.dist-info/METADATA"
+    statement: A copy that setuptools carries, and PyTorch installs setuptools. Nothing here imports it.

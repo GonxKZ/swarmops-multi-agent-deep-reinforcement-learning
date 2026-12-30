@@ -1,0 +1,58 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "native",
+      "hidden": true,
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON",
+        "SWARMOPS_PYTHON": "OFF",
+        "SWARMOPS_TESTS": "ON"
+      }
+    },
+    {
+      "name": "release",
+      "inherits": "native",
+      "displayName": "Native tests with the options of the published module",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "hardened",
+      "hidden": true,
+      "inherits": "native",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "RelWithDebInfo", "SWARMOPS_HARDENED": "ON" }
+    },
+    {
+      "name": "asan",
+      "inherits": "hardened",
+      "displayName": "AddressSanitizer and UndefinedBehaviorSanitizer: memory and arithmetic errors",
+      "cacheVariables": { "SWARMOPS_SANITIZE": "address,undefined" }
+    },
+    {
+      "name": "tsan",
+      "inherits": "hardened",
+      "displayName": "ThreadSanitizer: data races",
+      "cacheVariables": { "SWARMOPS_SANITIZE": "thread" }
+    },
+    {
+      "name": "fuzz",
+      "inherits": "asan",
+      "displayName": "libFuzzer with AddressSanitizer: random bytes as input",
+      "cacheVariables": { "CMAKE_CXX_COMPILER": "clang++", "SWARMOPS_TESTS": "OFF", "SWARMOPS_FUZZ": "ON" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "release", "configurePreset": "release" },
+    { "name": "asan", "configurePreset": "asan" },
+    { "name": "tsan", "configurePreset": "tsan" },
+    { "name": "fuzz", "configurePreset": "fuzz" }
+  ],
+  "testPresets": [
+    { "name": "release", "configurePreset": "release", "output": { "outputOnFailure": true } },
+    { "name": "asan", "configurePreset": "asan", "output": { "outputOnFailure": true } },
+    { "name": "tsan", "configurePreset": "tsan", "output": { "outputOnFailure": true } },
+    { "name": "fuzz", "configurePreset": "fuzz", "output": { "outputOnFailure": true } }
+  ]
+}

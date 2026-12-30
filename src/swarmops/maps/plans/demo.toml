@@ -1,0 +1,8 @@
+# Two blocks of shelves and two stations: small enough to follow an episode by eye.
+rows = [
+  "..........",
+  ".XX....XX.",
+  ".XX....XX.",
+  "..........",
+  "....GG....",
+]

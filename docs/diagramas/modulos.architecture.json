@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Quién llama a quién en SwarmOps",
+    "quality_profile": "showcase",
+    "viewBox": [980, 770],
+    "legend": { "mode": "hidden" }
+  },
+  "components": [
+    { "id": "maps", "type": "database", "label": "maps", "sublabel": "planos y escenarios", "pos": [50, 50], "size": [190, 64] },
+    { "id": "cli", "type": "frontend", "label": "cli", "sublabel": "demo, components", "pos": [395, 50], "size": [190, 64] },
+    { "id": "evaluation", "type": "frontend", "label": "evaluation", "sublabel": "juega y guarda la traza", "pos": [395, 190], "size": [190, 64] },
+    { "id": "dispatchers", "type": "cloud", "label": "dispatchers", "sublabel": "qué toca a cada robot", "pos": [50, 390], "size": [190, 64] },
+    { "id": "controllers", "type": "cloud", "label": "controllers", "sublabel": "qué hace cada robot", "pos": [280, 390], "size": [190, 64] },
+    { "id": "simulators", "type": "cloud", "label": "simulators", "sublabel": "qué pasa en el almacén", "pos": [510, 390], "size": [190, 64] },
+    { "id": "metrics", "type": "cloud", "label": "evaluation.metrics", "sublabel": "cuánto se ha entregado", "pos": [740, 390], "size": [190, 64] },
+    { "id": "routes", "type": "backend", "label": "routes", "sublabel": "cuánto falta a cada meta", "pos": [165, 550], "size": [190, 64] },
+    { "id": "observer", "type": "backend", "label": "observer, guide", "sublabel": "lo que ve una política", "pos": [510, 550], "size": [190, 64] },
+    { "id": "core", "type": "backend", "label": "_core, en C++", "sublabel": "azar, señas y distancias", "pos": [337, 680], "size": [190, 64] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Registros", "pad": 30, "wraps": ["dispatchers", "controllers", "simulators", "metrics"] }
+  ],
+  "connections": [
+    { "id": "open", "from": "cli", "to": "maps", "label": "abre un conjunto", "fromSide": "left", "toSide": "right" },
+    { "id": "play", "from": "cli", "to": "evaluation", "label": "juega", "fromSide": "bottom", "toSide": "top", "labelAt": [520, 156] },
+    { "id": "measure", "from": "cli", "to": "metrics", "label": "mide la traza", "fromSide": "right", "toSide": "top" },
+    { "id": "goals", "from": "evaluation", "to": "dispatchers", "label": "pide metas", "fromSide": "left", "toSide": "top" },
+    { "id": "actions", "from": "evaluation", "to": "controllers", "label": "pide acciones", "fromSide": "bottom", "toSide": "top" },
+    { "id": "step", "from": "evaluation", "to": "simulators", "label": "da un paso", "fromSide": "bottom", "toSide": "top" },
+    { "id": "nearest", "from": "dispatchers", "to": "routes", "fromSide": "bottom", "toSide": "top" },
+    { "id": "shortest", "from": "controllers", "to": "routes", "fromSide": "bottom", "toSide": "top" },
+    { "id": "state", "from": "observer", "to": "simulators", "label": "lee el estado", "fromSide": "top", "toSide": "bottom", "labelAt": [656, 512] },
+    { "id": "closer", "from": "observer", "to": "routes", "label": "por dónde se acerca", "fromSide": "left", "toSide": "right" },
+    { "id": "distances", "from": "routes", "to": "core", "label": "distancias", "fromSide": "bottom", "toSide": "top" },
+    { "id": "turns", "from": "dispatchers", "to": "core", "label": "señas", "fromSide": "left", "toSide": "left" },
+    { "id": "marks", "from": "observer", "to": "core", "label": "señas", "fromSide": "bottom", "toSide": "right" }
+  ]
+}

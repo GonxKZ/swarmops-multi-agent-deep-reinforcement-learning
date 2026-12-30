@@ -11,6 +11,7 @@ htmlcov/
 
 # Builds
 build/
+node_modules/
 dist/
 cmake-build-*/
 *.so
@@ -19,6 +20,7 @@ compile_commands.json
 
 # Data, checkpoints and run output stay out of Git
 data/
+runs/
 artifacts/
 checkpoints/
 mlruns/
@@ -26,6 +28,7 @@ mlruns/
 *.pt
 *.onnx
 *.safetensors
+!policies/**/*.safetensors
 *.parquet
 
 # Secrets and local settings

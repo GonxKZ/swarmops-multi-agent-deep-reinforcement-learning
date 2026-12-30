@@ -1,0 +1,99 @@
+[build-system]
+requires = ["scikit-build-core==1.2.1", "pybind11==3.1.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "swarmops"
+version = "0.1.0"
+description = "Warehouse robots that learn to share the aisles, measured against classical planners"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = ["numpy>=2.4,<3", "pydantic>=2.14,<3", "scipy>=1.18,<2"]
+
+[project.optional-dependencies]
+cpu = ["torch==2.16.0", "safetensors>=0.8,<1"]
+cuda = ["torch==2.16.0", "safetensors>=0.8,<1"]
+envs = ["gymnasium>=1.4,<2", "pettingzoo>=1.28,<2"]
+ortools = ["ortools==9.15.6755"]
+figures = ["matplotlib>=3.11,<4"]
+
+[project.scripts]
+swarmops = "swarmops.cli.main:main"
+
+[dependency-groups]
+dev = [
+  { include-group = "security" },
+  "ruff==0.17.8", "pyright==1.1.414", "clang-format==21.1.8", "clang-tidy==21.1.6",
+  "pytest>=9.2,<10", "pytest-xdist>=3.9,<4", "hypothesis>=6.178,<7",
+  "scikit-build-core==1.2.1", "pybind11==3.1.0", "pybind11-stubgen==3.1.0",
+  "rware==2.0.0", "six>=1.17,<2", "statsmodels>=0.15,<0.16", "scipy-stubs>=1.18,<1.19", "types-networkx",
+]
+security = ["bandit==1.9.4", "pip-audit==2.10.1", "zizmor==1.33.1"]
+# Apart from `dev`: they depend on PyTorch, and a plain `uv sync` would download the CUDA build. `make setup` adds them
+# together with the `cpu` extra.
+parity = ["torchrl==0.15.0", "tensordict>=0.15.2,<0.16"]
+# Nobody installs it: the workflows look for the version of uv in uv.lock, and there Dependabot raises it.
+uv = ["uv==0.14.0"]
+
+[tool.scikit-build]
+cmake.version = ">=3.28"
+wheel.packages = ["src/swarmops"]
+wheel.license-files = ["LICENSE"]
+
+[tool.uv]
+conflicts = [[{ extra = "cpu" }, { extra = "cuda" }]]
+# What makes uv build the native modules again
+cache-keys = [{ file = "pyproject.toml" }, { file = "CMakeLists.txt" }, { file = "cmake/*.cmake" }, { file = "cpp/**/*.{hpp,cpp,txt}" }]
+environments = ["sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", extra = "cpu" }, { index = "pypi", extra = "cuda" }]
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ALL"]
+exclude = ["*.pyi"] # `make stubs` writes them
+ignore = [
+  "D", # docstrings say what a name does not; they follow no template
+  "COM812", "ISC001", # they clash with the formatter
+  "EM", "TRY003", # messages read better where they are raised
+  "PLR2004", "ANN401", "CPY001",
+  "ARG002", # a class that fulfils a contract does not always need every argument
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "INP001"]
+"benchmarks/**" = ["INP001", "T201"]
+"src/swarmops/cli/**" = ["T201"]
+
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "strict"
+reportMissingModuleSource = false # a native module has its types in a *.pyi and nothing else to read
+
+[tool.pytest.ini_options]
+addopts = "-ra --strict-markers --strict-config --import-mode=importlib"
+testpaths = ["tests"]
+pythonpath = ["tests"] # helpers that several folders import, such as strategies.py
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+  "slow: takes more than ten seconds; `-m 'not slow'` leaves it out, and the pull request runs it",
+  "gpu: needs CUDA; never runs on GitHub",
+]

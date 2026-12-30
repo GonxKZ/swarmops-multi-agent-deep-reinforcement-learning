@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  style:
+    name: Format, lint and types
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: make lint
+      - run: make types
+
+  tests:
+    name: Tests with Python ${{ matrix.python }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.12", "3.14"]
+    env:
+      UV_PYTHON: ${{ matrix.python }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: make test
+
+  readme:
+    name: Orders of the README, without extras
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make readme
+      - name: Neither PyTorch nor CUDA has come in
+        run: |
+          uv pip list > installed.txt
+          grep --quiet '^swarmops ' installed.txt
+          ! grep --ignore-case --extended-regexp '^(torch|nvidia|cuda|triton)' installed.txt
+
+  engine:
+    name: Engine
+    # GitHub prefers $/ to ./ since July 2026, but actionlint 1.7.12 does not know it yet.
+    uses: ./.github/workflows/engine.yml # zizmor: ignore[self-repository]
+
+  security:
+    name: Security
+    uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
+
+  # The one to look at before merging: it fails unless every other job has passed.
+  required:
+    name: required
+    if: always()
+    needs: [style, tests, readme, engine, security]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Fail unless every job has succeeded
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            test "$result" = success
+          done
