@@ -5,7 +5,7 @@
 
 import hashlib
 from collections.abc import Sequence
-from dataclasses import dataclass, fields
+from dataclasses import fields
 from functools import partial
 from typing import Any, Final, TypedDict
 
@@ -18,30 +18,13 @@ from swarmops.contracts.grid import HEADING_SHIFT, NONE, Cell, Counter, Event, U
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, SimulatorFactory, StateView, StepArrays, Tie
 from swarmops.simulators import SIMULATORS
+from swarmops.simulators.arrays import State
 from swarmops.simulators.limits import check
 from swarmops.simulators.thresholds import chance
 from swarmops.simulators.warehouse import RULES_VERSION, Robot, Saved, Warehouse, distances
 
 _NEVER: Final = 2**32 - 1  # `shelf_since` of a shelf that nobody has asked for
 _RWARE_HEADINGS: Final = np.array([0, 3, 1, 2])  # RWARE counts up, down, left and right
-
-
-@dataclass(frozen=True, slots=True)
-class _State:
-    """The arrays of `StateView`."""
-
-    episode: NDArray[np.uint32]
-    step: NDArray[np.uint32]
-    rejected: NDArray[np.uint32]
-    cells: NDArray[np.uint16]
-    headings: NDArray[np.uint16]
-    loads: NDArray[np.uint16]
-    busy: NDArray[np.uint16]
-    energy: NDArray[np.int32]
-    shelf_cells: NDArray[np.uint16]
-    shelf_since: NDArray[np.uint32]
-    codes: NDArray[np.uint16]
-    counters: NDArray[np.uint32]
 
 
 @with_config(ConfigDict(extra="forbid"))
@@ -63,7 +46,7 @@ class Reference:
         self.rules, self.batch, self.maps = rules, batch, tuple(maps)
         envs, robots = batch.envs, rules.robots
         shelves = max(int((floor.flags == Cell.STORAGE).sum()) for floor in maps)
-        self._memory = _State(
+        self._memory = State(
             episode=np.zeros(envs, np.uint32),
             step=np.zeros(envs, np.uint32),
             rejected=np.zeros(envs, np.uint32),
@@ -77,7 +60,7 @@ class Reference:
             codes=np.zeros((envs, layout.height + 2 * layout.border, layout.stride), np.uint16),
             counters=np.zeros((envs, robots, len(Counter)), np.uint32),
         )
-        self.state: StateView = _State(**{f.name: _read_only(getattr(self._memory, f.name)) for f in fields(_State)})
+        self.state: StateView = State(**{f.name: _read_only(getattr(self._memory, f.name)) for f in fields(State)})
         self._like = StepArrays.allocate(envs, robots, rules.sensor_range, rware=True)
         self._dropout = chance(rules.sensor_dropout)
         self._floors = [self._floor(floor) for floor in self.maps]

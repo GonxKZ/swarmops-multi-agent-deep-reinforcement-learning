@@ -11,13 +11,18 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 from numpy.typing import NDArray
 from pydantic import JsonValue
+from recording import Restless
 from strategies import Game, games
 
 from swarmops import _core
 from swarmops.contracts.config import Component
+from swarmops.contracts.evaluation import Suite
 from swarmops.contracts.grid import CANCELLED, HEADING_SHIFT, NONE, Action, Cell, Counter, Event, Heading, Use
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Energy, Rules, Simulator, StepArrays, Tie
+from swarmops.controllers import CONTROLLERS
+from swarmops.dispatchers import DISPATCHERS
+from swarmops.evaluation.runner import play
 from swarmops.simulators import SIMULATORS
 
 EXAMPLES: dict[str, dict[str, JsonValue]] = {}  # options of a simulator that cannot be built without them
@@ -463,6 +468,41 @@ def test_the_same_orders_come_in_whatever_the_robots_do(name: str, game: Game) -
         opened.append(seen)
     assert opened[0] == opened[1]
     assert all(len(orders) > 20 for orders in opened[0])
+
+
+@every_simulator
+@pytest.mark.parametrize("arrivals", [None, 0.1])
+def test_two_controllers_get_the_same_orders(name: str, arrivals: float | None) -> None:
+    """Whoever compares them needs that. One goes for the orders, and the other one now and then does something else."""
+    floor = WarehouseMap.from_rows("one station", ["XX.XX", ".....", "XX.XX", "..G.."])
+    # In a closed loop, with one order at a time only repetitions are left out, whatever the robots carry.
+    most = 1 if arrivals is None else 1000
+    rules = Rules(robots=2, open_orders=most, arrivals_per_step=arrivals, reissue_lifted=True, episode_steps=300)
+    suite = Suite(
+        name="orders",
+        split="demo",
+        maps=(floor.name,),
+        fingerprints=(floor.fingerprint,),
+        rules=rules,
+        episodes_per_map=1,
+        first_env=5,
+        seed=11,
+        demand_seed=13,
+    )
+    asked, ended = list[list[tuple[int, int]]](), list[list[int]]()
+    for controller in (CONTROLLERS.build(Component(name="uncoordinated")), Restless()):
+        simulator = build(name, rules, Batch(1, suite.first_env, suite.seed, suite.demand_seed), [floor])
+        [trace] = play(simulator, DISPATCHERS.build(Component(name="nearest")), controller, suite)
+        orders = trace.orders[np.lexsort(trace.orders.T[:2])]
+        if arrivals is None:
+            orders[:, 1] = 0  # when it appears does depend on them
+        asked.append([(shelf, born) for shelf, born, *_ in orders.tolist()])
+        ended.append(orders[:, 2].tolist())
+    both = min(map(len, asked))
+    assert both > 5
+    assert ended[0][:both] != ended[1][:both]  # they have not done the same
+    assert asked[0][:both] == asked[1][:both]
+    assert arrivals is None or len(asked[0]) == len(asked[1])
 
 
 @pytest.mark.parametrize("name", SOLID)

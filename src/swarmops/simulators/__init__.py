@@ -6,4 +6,4 @@ from swarmops.contracts.simulation import SimulatorFactory
 from swarmops.registry import Registry
 
 SIMULATORS: Final[Registry[SimulatorFactory]] = Registry(__name__)
-DEFAULT: Final = "reference"  # for whoever does not choose
+DEFAULT: Final = "native"  # for whoever does not choose
