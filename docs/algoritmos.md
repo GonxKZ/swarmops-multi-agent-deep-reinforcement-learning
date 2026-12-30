@@ -28,6 +28,8 @@ Tiene dos capas de 128 números con ReLU y una salida por acción. Con `sharing 
 
 **Qué devuelve.** Una puntuación por acción. Las que no harían nada reciben menos infinito y no salen nunca, ni al sortear ni al elegir la mejor. Esperar siempre se puede.
 
+**La misma política juega igual en otro equipo.** Repartir una cuenta entre más hilos, o hacerla en otro procesador, cambia los últimos decimales. Por eso `NetworkPolicy` calcula en la CPU con números de 64 bits y, en cada paso, redondea a una millonésima las puntuaciones y lo que recuerda el robot: lo que cambia se pierde ahí. Al aprender se usan números de 32 bits, que ocupan la mitad.
+
 **Memoria** (`memory = 128`). Una [GRU](https://arxiv.org/abs/1406.1078) sustituye a la segunda capa. Se borra al empezar un episodio y el gradiente retrocede 20 pasos como mucho (`span`). La política y el crítico tienen cada uno la suya: con una sola para los dos, [Ni y otros](https://arxiv.org/abs/2110.05038) no consiguieron aprender ninguna de las dos tareas en las que lo probaron.
 
 **Mensajes** (nivel 3). En cada paso un robot dice ocho bits, y en el siguiente los oyen los que están a cinco casillas o menos, contadas por filas y columnas. Son 8 bits por robot y paso, los oiga quien los oiga. Quien escucha los junta con atención: cuatro cabezas comparan lo que buscan con los bits de cada mensaje y suman los que encajan. También pueden no hacer caso de ninguno. Hay dos clases:
@@ -134,7 +136,7 @@ Una curva que sube no demuestra nada: un algoritmo con un error también puede a
 
 - **A mano.** La ventaja, el objetivo de Q, la normalización y el recorte, con un corte y un final dentro.
 - **Contra [TorchRL](https://github.com/pytorch/rl)**, que solo se instala para esto. La ventaja y los dos mezcladores, con los mismos pesos, coinciden hasta 0,00001.
-- **Lo que tiene que cumplirse siempre.** El equipo nunca pierde cuando un robot gana. Una secuencia entera da lo mismo que paso a paso. Una acción inútil no sale. Un almacén, o una semilla, no altera a otro. Reordenar los robots reordena sus puntuaciones. Lo que sabe un robot solo llega a otro en un mensaje. Una política sin memoria da los mismos bits con otro lote y con otro número de hilos.
+- **Lo que tiene que cumplirse siempre.** El equipo nunca pierde cuando un robot gana. Una secuencia entera da lo mismo que paso a paso. Una acción inútil no sale. Un almacén, o una semilla, no altera a otro. Reordenar los robots reordena sus puntuaciones. Lo que sabe un robot solo llega a otro en un mensaje. Una política da los mismos bits con otro lote, con otro número de hilos y en otro procesador.
 - **Juegos con respuesta conocida:**
 
 | Juego | Qué tiene que pasar |

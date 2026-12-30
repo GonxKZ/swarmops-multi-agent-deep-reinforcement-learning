@@ -105,13 +105,18 @@ def run(tests: list[str]) -> int:
         out = os.open(COPY / "out.txt", os.O_WRONLY | os.O_CREAT | os.O_TRUNC)
         os.dup2(out, 1)
         os.dup2(out, 2)
+        import swarmops  # noqa: PLC0415 - the copy, or no fault would be noticed
+
+        if not swarmops.__file__.startswith(str(COPY)):
+            print("this is not the copy:", swarmops.__file__)
+            os._exit(9)
         code = pytest.main(["-x", "-q", "-p", "no:cacheprovider", "-p", "no:xdist", "--tb=line", "-m", "not slow", *tests])
         os._exit(int(code))
     _, status = os.waitpid(child, 0)
     return os.waitstatus_to_exitcode(status)
 
 
-sys.meta_path[:] = [finder for finder in sys.meta_path if type(finder).__name__ != "ScikitBuildInplaceFinder"]
+sys.meta_path[:] = [finder for finder in sys.meta_path if not type(finder).__name__.startswith("ScikitBuild")]
 sys.path[:] = [str(COPY / "src"), *(path for path in sys.path if path != str(HERE / "src"))]
 prepare()
 import pytest  # noqa: E402
