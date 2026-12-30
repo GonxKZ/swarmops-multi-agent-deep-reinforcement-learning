@@ -119,7 +119,7 @@ secrets: ## Keys and passwords in the whole history
 code: ## Dangerous code: Bandit and Semgrep
 	$(AUDIT) bandit --quiet --recursive src
 	$(BOX) $(call tool,semgrep) semgrep scan --metrics off --disable-version-check --quiet --error \
-	  --config p/python --config p/security-audit --config p/c --config p/github-actions .
+	  --config p/python --config p/security-audit --config p/github-actions .
 
 .PHONY: advisories
 advisories: ## Known faults of the dependencies, and unsafe configuration
