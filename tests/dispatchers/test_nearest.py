@@ -115,6 +115,20 @@ def test_the_turn_changes_with_the_episode() -> None:
     assert first == {(True, False), (False, True)}
 
 
+def test_the_turn_lasts_the_whole_episode() -> None:
+    """The order is for whoever chooses first. If the turn changed on the way, both would turn back again and again."""
+    simulator = stage(["X..", "G.."], [{"cell": (0, 1)}, {"cell": (0, 2)}], [[0]])
+    dispatcher, goals = DISPATCHERS.build(Component(name="nearest")), Goals.allocate(1, 2)
+    dispatcher.reset(simulator)
+    chosen = list[list[int]]()
+    for _ in range(20):
+        dispatcher.assign(simulator, goals)
+        chosen.append(goals.task[0].tolist())
+        simulator.step(np.zeros((1, 2), np.uint8), StepArrays())
+    assert sorted(chosen[0]) == [Task.IDLE, Task.FETCH]
+    assert chosen == chosen[:1] * 20
+
+
 @pytest.mark.parametrize("robots", [2, 3])
 def test_no_robot_chooses_first_for_being_who_it_is(robots: int) -> None:
     """One order, and robots that wait side by side: over many episodes, each gets it as often as the others."""

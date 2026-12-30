@@ -9,7 +9,7 @@ from strategies import Game, games
 
 from swarmops.contracts.config import Component
 from swarmops.contracts.control import Controller, Dispatcher, Goals
-from swarmops.contracts.grid import CANCELLED, NONE, Action, Event, Heading, Task
+from swarmops.contracts.grid import CANCELLED, NONE, Action, Cell, Event, Heading, Task
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, Simulator, StepArrays
 from swarmops.controllers import CONTROLLERS
@@ -59,9 +59,9 @@ def test_a_lone_robot_wastes_no_step(game: Game) -> None:
 @relaxed
 @given(game=games(maps=2, envs=2))
 def test_nobody_changes_its_way_because_of_the_others(game: Game) -> None:
-    """Each action leaves the robot one step nearer, had there been nobody else; and it advances whenever it can."""
+    """Each action leaves the robot one step nearer, had there been nobody else. It only turns if advancing does not."""
     simulator, dispatcher, controller = team(game.rules, game.batch, game.maps)
-    goals, state = Goals.allocate(2, game.rules.robots), simulator.state
+    goals, state, layout = Goals.allocate(2, game.rules.robots), simulator.state, simulator.layout
     actions = np.zeros((2, game.rules.robots), np.uint8)
     for noise in game.actions:
         dispatcher.assign(simulator, goals)
@@ -71,17 +71,20 @@ def test_nobody_changes_its_way_because_of_the_others(game: Game) -> None:
             if goal == NONE:
                 assert action == Action.WAIT
                 continue
-            index = (game.batch.first_env + env) % len(game.maps)
-            ways = simulator.distances(goal, loaded=bool(state.loads[env, robot] != NONE), map_index=index)
-            row, column = simulator.layout.position(int(state.cells[env, robot]))
+            index, loaded = (game.batch.first_env + env) % len(game.maps), bool(state.loads[env, robot] != NONE)
+            ways = simulator.distances(goal, loaded=loaded, map_index=index)
+            cell, (down, right) = int(state.cells[env, robot]), AHEAD[heading]
+            row, column = layout.position(cell)
             now = int(ways[row, column, heading])
             turned = {turn: int(ways[row, column, (heading + turn) % 4]) for turn in (1, -1)}
+            ahead = cell + down * layout.stride + right
+            there = int(state.codes[env].flat[ahead])
+            enters = not there & Cell.WALL and (not loaded or not there & Cell.STORAGE or ahead == goal)
             if now == 0:
                 lifts = goals.task[env, robot] in (Task.FETCH, Task.STOW)
                 assert action == (Action.TOGGLE if lifts else Action.WAIT)
-            elif action == Action.FORWARD:
-                down, right = AHEAD[heading]
-                assert ways[row + down, column + right, heading] == now - 1
+            elif enters and ways[row + down, column + right, heading] == now - 1:
+                assert action == Action.FORWARD
             else:
                 assert turned[{Action.RIGHT: 1, Action.LEFT: -1}[Action(action)]] == now - 1
         simulator.step(noise, StepArrays())
