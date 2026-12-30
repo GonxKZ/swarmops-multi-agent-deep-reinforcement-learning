@@ -1,22 +1,28 @@
 """What happens when nobody gives way: the floor for every method of coordination."""
 
 from collections.abc import Mapping
-from typing import Final
+from typing import Final, Literal
 
 import numpy as np
 from numpy.typing import NDArray
 
 from swarmops.contracts.config import Strict
-from swarmops.contracts.control import Goals, Level, Weights
+from swarmops.contracts.control import Controller, Goals, Level, Weights
 from swarmops.contracts.grid import NONE, Action, Cell, Task
 from swarmops.contracts.simulation import Simulator, StepArrays
 from swarmops.controllers import CONTROLLERS
+from swarmops.controllers.planner import Planner
 from swarmops.routes import Routes
 
 _MOVES: Final = np.array([Action.FORWARD, Action.LEFT, Action.RIGHT], np.uint8)  # in this order when they are as good
 
 
-@CONTROLLERS.add("uncoordinated", Strict)
+class Options(Strict):
+    # The tables hold the way from every cell to every goal. The other two look for each way from scratch in every step
+    # and find ways as short, so that the nodes that each one opens can be compared.
+    search: Literal["tables", "dijkstra", "astar"] = "tables"
+
+
 class Uncoordinated:
     """Each robot takes its own shortest way, turns included, and does not look at the others.
 
@@ -58,3 +64,10 @@ class Uncoordinated:
         actions[:] = _MOVES[np.argmin(ways, axis=0)]
         actions[left == 0] = np.where(lifts, Action.TOGGLE, Action.WAIT)[left == 0]
         actions[left == NONE] = Action.WAIT
+
+
+@CONTROLLERS.add("uncoordinated", Options)
+def uncoordinated(options: Options) -> Controller:
+    if options.search == "tables":
+        return Uncoordinated(options)
+    return Planner(options.search, ("opened_nodes",))
