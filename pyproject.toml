@@ -87,6 +87,7 @@ ignore = [
 "tests/**" = ["S101", "INP001"]
 "benchmarks/**" = ["INP001", "T201"]
 "src/swarmops/cli/**" = ["T201"]
+"tests/engine/mutants.py" = ["T201"]
 
 [tool.pyright]
 include = ["src", "tests"]

@@ -44,7 +44,7 @@ readme: ## Run the orders that the README marks as bash, as they are written
 	bash -euxo pipefail build/readme.sh
 
 .PHONY: check
-check: lint types test native fuzz tidy stubs-check ## All that a pull request has to pass, but for `security`
+check: lint types test native sanitized fuzz tidy stubs-check ## All that a pull request has to pass, but for `security`
 
 .PHONY: format
 format: ## Write the code as Ruff and clang-format want it
@@ -83,7 +83,33 @@ native: ## Tests written in C++, with each compiler: as published, and with the 
 fuzz: ## Random bytes against the native code, with Clang; FUZZ="-max_total_time=1200" for longer
 	cmake --preset fuzz -D "SWARMOPS_FUZZ_OPTIONS=$(FUZZ)" > /dev/null
 	cmake --build --preset fuzz
-	ctest --preset fuzz
+	ctest --preset fuzz --parallel $(JOBS)
+
+# The two that follow put another build of the package in front of the tests, with PYTHONPATH. It only comes first in an
+# environment where the package is not installed.
+BARE := build/bare/bin/python
+.PHONY: bare
+bare:
+	@UV_PROJECT_ENVIRONMENT=build/bare uv sync --locked --quiet --no-install-project
+
+.PHONY: sanitized
+sanitized: bare ## Tests of the engine written in Python, with the sanitizers of memory inside the modules
+	cmake --preset asan -B build/sanitized -D CMAKE_CXX_COMPILER=g++ -D SWARMOPS_PYTHON=ON -D SWARMOPS_TESTS=OFF \
+	  -D Python_EXECUTABLE="$(CURDIR)/$(BARE)" -D pybind11_DIR="$$($(BARE) -m pybind11 --cmakedir)" > /dev/null
+	cmake --build build/sanitized
+	mkdir -p build/sanitized/package
+	cp --recursive src/swarmops build/sanitized/package
+	cmake --install build/sanitized --prefix build/sanitized/package > /dev/null
+	# Python comes without the sanitizers, so they have to be there before it starts. It keeps some memory when it ends,
+	# and that is no leak of ours.
+	env LD_PRELOAD="$$(g++ -print-file-name=libasan.so):$$(g++ -print-file-name=libubsan.so)" \
+	  ASAN_OPTIONS=detect_leaks=0 PYTHONPATH=build/sanitized/package \
+	  $(BARE) -m pytest --numprocesses $(JOBS) -k "native or engine or everybody" \
+	  tests/engine tests/contracts/test_simulators.py tests/simulators/test_copies.py
+
+.PHONY: mutants
+mutants: bare ## Six mistakes put into the engine on purpose: some test has to see each of them
+	$(BARE) tests/engine/mutants.py
 
 .PHONY: tidy
 tidy: ## Static analysis of the native code
