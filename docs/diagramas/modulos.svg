@@ -454,8 +454,9 @@ rect.c-bg-rect { fill: var(--bg); }
         <path data-edge-from="controllers" data-edge-to="routes" data-edge-key="7" data-edge-id="shortest" data-composition-points="375,454;375,502;267,502;267,550" d="M 375 454 L 375 494 Q 375 502 367 502 L 275 502 Q 267 502 267 510 L 267 550" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         <path data-edge-from="observer" data-edge-to="simulators" data-edge-label="lee el estado" data-edge-key="8" data-edge-id="state" data-composition-points="605,550;605,454" d="M 605 550 L 605 454" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
         <path data-edge-from="observer" data-edge-to="routes" data-edge-label="por dónde se acerca" data-edge-key="9" data-edge-id="closer" data-composition-points="510,582;355,582" d="M 510 582 L 355 582" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="routes" data-edge-to="core" data-edge-label="distancias" data-edge-key="10" data-edge-id="distances" data-composition-points="260,614;260,638;313,638;313,712;337,712" d="M 260 614 L 260 630 Q 260 638 268 638 L 305 638 Q 313 638 313 646 L 313 704 Q 313 712 321 712 L 337 712" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="observer" data-edge-to="core" data-edge-label="señas" data-edge-key="11" data-edge-id="marks" data-composition-points="605,614;605,638;551,638;551,712;527,712" d="M 605 614 L 605 630 Q 605 638 597 638 L 559 638 Q 551 638 551 646 L 551 704 Q 551 712 543 712 L 527 712" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="routes" data-edge-to="core" data-edge-label="distancias" data-edge-key="10" data-edge-id="distances" data-composition-points="260,614;260,647;432,647;432,680" d="M 260 614 L 260 639 Q 260 647 268 647 L 424 647 Q 432 647 432 655 L 432 680" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="dispatchers" data-edge-to="core" data-edge-label="señas" data-edge-key="11" data-edge-id="turns" data-composition-points="50,422;26,422;26,712;337,712" d="M 50 422 L 34 422 Q 26 422 26 430 L 26 704 Q 26 712 34 712 L 337 712" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
+        <path data-edge-from="observer" data-edge-to="core" data-edge-label="señas" data-edge-key="12" data-edge-id="marks" data-composition-points="605,614;605,638;551,638;551,712;527,712" d="M 605 614 L 605 630 Q 605 638 597 638 L 559 638 Q 551 638 551 646 L 551 704 Q 551 712 543 712 L 527 712" class="a-default" stroke-width="1.5" marker-end="url(#arrowhead)"/>
 
         <!-- Components -->
         <g id="node-maps" data-node-id="maps" data-node-label="maps" tabindex="0" role="button" aria-label="Focus maps, planos y escenarios, Architecture component" aria-pressed="false" data-node-kind="database" data-node-sublabel="planos y escenarios" data-node-context="Architecture component">
@@ -611,10 +612,14 @@ rect.c-bg-rect { fill: var(--bg); }
           <text x="432.5" y="572" class="t-muted" font-size="8" text-anchor="middle">por dónde se acerca</text>
         </g>
         <g data-edge-from="routes" data-edge-to="core" data-edge-label="distancias" data-edge-key="10" data-edge-id="distances">
-          <rect x="257.5" y="618" width="58" height="14" rx="3" class="c-mask"/>
-          <text x="286.5" y="628" class="t-muted" font-size="8" text-anchor="middle">distancias</text>
+          <rect x="317" y="627" width="58" height="14" rx="3" class="c-mask"/>
+          <text x="346" y="637" class="t-muted" font-size="8" text-anchor="middle">distancias</text>
         </g>
-        <g data-edge-from="observer" data-edge-to="core" data-edge-label="señas" data-edge-key="11" data-edge-id="marks">
+        <g data-edge-from="dispatchers" data-edge-to="core" data-edge-label="señas" data-edge-key="11" data-edge-id="turns">
+          <rect x="9" y="547" width="34" height="14" rx="3" class="c-mask"/>
+          <text x="26" y="557" class="t-muted" font-size="8" text-anchor="middle">señas</text>
+        </g>
+        <g data-edge-from="observer" data-edge-to="core" data-edge-label="señas" data-edge-key="12" data-edge-id="marks">
           <rect x="561" y="618" width="34" height="14" rx="3" class="c-mask"/>
           <text x="578" y="628" class="t-muted" font-size="8" text-anchor="middle">señas</text>
         </g>

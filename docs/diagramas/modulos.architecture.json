@@ -33,7 +33,8 @@
     { "id": "shortest", "from": "controllers", "to": "routes", "fromSide": "bottom", "toSide": "top" },
     { "id": "state", "from": "observer", "to": "simulators", "label": "lee el estado", "fromSide": "top", "toSide": "bottom", "labelAt": [656, 512] },
     { "id": "closer", "from": "observer", "to": "routes", "label": "por dónde se acerca", "fromSide": "left", "toSide": "right" },
-    { "id": "distances", "from": "routes", "to": "core", "label": "distancias", "fromSide": "bottom", "toSide": "left" },
+    { "id": "distances", "from": "routes", "to": "core", "label": "distancias", "fromSide": "bottom", "toSide": "top" },
+    { "id": "turns", "from": "dispatchers", "to": "core", "label": "señas", "fromSide": "left", "toSide": "left" },
     { "id": "marks", "from": "observer", "to": "core", "label": "señas", "fromSide": "bottom", "toSide": "right" }
   ]
 }
