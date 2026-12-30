@@ -122,7 +122,17 @@ export function names(replays: readonly Replay[]): string[] {
 }
 
 export function count(number: number, one: string, many = `${one}s`): string {
-  return `${number === 0 ? "no" : number} ${number === 1 ? one : many}`;
+  return `${number} ${number === 1 ? one : many}`;
+}
+
+/** Names and values, as the rules have them, in a line that can be read. */
+export function listed(values: object): string {
+  return Object.entries(values)
+    .map(([name, value]) => {
+      const said = typeof value === "object" && value !== null ? `(${listed(value)})` : (value ?? "none");
+      return `${name.replaceAll("_", " ")} ${said}`;
+    })
+    .join(", ");
 }
 
 /** The whole episode in a line. */

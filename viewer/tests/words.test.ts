@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { Episode } from "../src/episode.ts";
 import { Event } from "../src/grid.ts";
 import type { Replay } from "../src/replay.ts";
-import { differences, names, neighbours, news, outcome, player, purpose, summary } from "../src/words.ts";
+import { differences, listed, names, neighbours, news, outcome, player, purpose, summary } from "../src/words.ts";
 import { build, type Robot } from "./build.ts";
 
 /** A plan with something of everything: shelves 0 and 1 in the first row, a station and a charger in the second. */
@@ -107,13 +107,23 @@ test("a player is named as on the command line", () => {
   );
 });
 
+test("the rules are told in a sentence, and not as they are in the file", () => {
+  const { rules } = build(PLAN, [{ cell: [2, 2] }]).recipe;
+  const { energy } = rules;
+  assert.equal(
+    listed({ open_orders: 2, arrivals_per_step: null, following: true, energy: { ...energy, move_loaded: 3 } }),
+    `open orders 2, arrivals per step none, following true, energy (capacity ${energy.capacity}, wait ${energy.wait}, ` +
+      `move ${energy.move}, move loaded 3, turn ${energy.turn}, toggle ${energy.toggle}, charge ${energy.charge})`,
+  );
+});
+
 test("the summary counts what there is, and does not talk about what there is not", () => {
   const quiet = new Episode("", build(["X.G"], [{ cell: [1, 2], events: [MOVED | DELIVERED] }]));
-  assert.equal(summary(quiet), "1 delivery, no faults and no waits of 10 steps or more");
+  assert.equal(summary(quiet), "1 delivery, 0 faults and 0 waits of 10 steps or more");
   const goal = Array(13).fill(2);
   const events = [...Array(11).fill(0), FAULT | BUSY];
   const stuck = new Episode("", build(["X.G"], [{ cell: Array(13).fill(1), goal, events }]));
-  assert.equal(summary(stuck), "no deliveries, 1 fault and 1 wait of 10 steps or more, the longest one of 11 steps");
+  assert.equal(summary(stuck), "0 deliveries, 1 fault and 1 wait of 10 steps or more, the longest one of 11 steps");
 });
 
 test("two episodes that do not play the same scenario say in what they differ", () => {

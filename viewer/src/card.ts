@@ -5,7 +5,7 @@ import { drawWindow, type Look, Plan } from "./draw.ts";
 import { type Episode, LONG } from "./episode.ts";
 import { HEADINGS } from "./grid.ts";
 import type { Replay } from "./replay.ts";
-import { count, LEVELS, neighbours, outcome, player, purpose, summary } from "./words.ts";
+import { count, LEVELS, listed, neighbours, outcome, player, purpose, summary } from "./words.ts";
 
 const COLUMNS = ["Robot", "Place", "Shelf", "Last step", "Orders", "Waits"];
 const WINDOW = 132; // px
@@ -198,9 +198,6 @@ function pending(episode: Episode): Uint32Array {
 
 function about(file: string, { author, floor, recipe, robots, steps }: Replay): HTMLElement[] {
   const { players, weights } = author;
-  const rules = Object.entries(recipe.rules).map(
-    ([name, value]) => `${name} ${typeof value === "object" ? JSON.stringify(value) : value}`,
-  );
   const facts: readonly (readonly [string, string])[] = [
     ["File", file],
     ["Moves the robots", player(players.controller)],
@@ -219,7 +216,7 @@ function about(file: string, { author, floor, recipe, robots, steps }: Replay): 
       `${floor.name}, ${floor.rows.length} rows by ${floor.rows[0]?.length} columns, ${floor.seconds_per_step} s per step`,
     ],
     ["Length", `${robots} robots and ${steps} steps`],
-    ["Rules", rules.join("; ")],
+    ["Rules", listed(recipe.rules)],
     [
       "Scenario",
       `warehouse ${recipe.env}, episode ${recipe.episode}, seed ${recipe.seed}, seed of the orders ${recipe.demand_seed}`,

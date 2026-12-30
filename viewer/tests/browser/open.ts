@@ -58,12 +58,17 @@ export async function open(html: string, options: BrowserContextOptions = {}): P
   return { page, noise };
 }
 
-/** Leaves a picture where SCREENSHOTS says, for somebody to look at. */
-export async function picture(page: Page, name: string, fullPage = false): Promise<void> {
+/** Leaves a picture where SCREENSHOTS says, for somebody to look at. If `whole`, of a window as tall as the page. */
+export async function picture(page: Page, name: string, whole = false): Promise<void> {
   const pictures = process.env.SCREENSHOTS;
   if (!pictures) return;
   mkdirSync(pictures, { recursive: true });
-  await page.screenshot({ path: join(pictures, `${name}.png`), fullPage });
+  if (whole) {
+    const [width, height] = await page.evaluate(() => [innerWidth, document.documentElement.scrollHeight] as const);
+    await page.setViewportSize({ width, height });
+    await settle(page);
+  }
+  await page.screenshot({ path: join(pictures, `${name}.png`) });
 }
 
 /** The page writes once per frame: this waits until it has said all that it had to say. */

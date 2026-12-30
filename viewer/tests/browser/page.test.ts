@@ -136,6 +136,7 @@ test("a second episode is opened with the keyboard, and both go together", async
   const { page, noise } = await open(bundle(jam));
   await tabTo(page, "beside");
   const chooser = page.waitForEvent("filechooser");
+  await settle(page); // Chrome is told in the meantime to give us the dialog, and a key may overtake that
   await page.keyboard.press("Enter");
   await (await chooser).setFiles(save("ghost.swarm.json.gz", episode("ghost")));
   await page.locator(".card").nth(1).waitFor();
@@ -316,21 +317,41 @@ for (const viewport of SIZES) {
   const name = `${viewport.width}x${viewport.height}`;
 
   test(`at ${name} nothing is left out, and every control can be used`, async () => {
-    const one = bundle(eventful);
-    for (const html of [one, bundle(both)]) {
+    for (const [what, html, step, follow, controlled] of [
+      ["one", bundle(eventful), 78, "3", 13], // a delivery
+      ["two", bundle(both), 300, "0", 15], // a jam that the other episode does not have
+    ] as const) {
       const { page } = await open(html, { viewport });
-      const step = html === one ? 78 : 300; // a delivery, and a jam that the other episode does not have
-      await page.locator("#follow").selectOption(html === one ? "3" : "0");
+      await page.locator("#follow").selectOption(follow);
       await page.locator("#step").fill(`${step}`);
       assert.equal(await stepOf(page), step);
-      await picture(page, `${html === one ? "one" : "two"}-${name}`);
+      await picture(page, `${what}-${name}`);
       const plan = await page.locator(".plan").first().boundingBox();
       const bar = await page.locator("#transport").boundingBox();
       assert.ok(plan && bar && plan.height > 150 && plan.y + plan.height <= bar.y, JSON.stringify([plan, bar]));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const table = await page
+        .locator(".scroll")
+        .first()
+        .evaluate((region) => {
+          const box = region.getBoundingClientRect();
+          const all = region.scrollWidth <= region.clientWidth;
+          region.scrollLeft = 1000;
+          const [title, totals] = ["caption", "tfoot th"].map((part) => {
+            return region.querySelector(part)?.getBoundingClientRect() ?? new DOMRect();
+          }) as [DOMRect, DOMRect];
+          region.scrollLeft = 0;
+          return {
+            all,
+            title: title.left >= box.left && title.right <= box.right,
+            totals: totals.bottom <= box.bottom,
+          };
+        });
+      // On a phone the table is moved to see its last columns, but not to know what it says nor how much it adds up to.
+      assert.deepEqual(table, { all: viewport.width >= 1280, title: true, totals: true });
       const controls = page.locator("button:visible, select:visible, input:visible, summary:visible");
       const count = await controls.count();
-      assert.equal(count, html === one ? 13 : 15); // none is hidden
+      assert.equal(count, controlled); // none is hidden
       for (let k = 0; k < count; k++) {
         const control = controls.nth(k);
         await control.focus();
@@ -362,7 +383,11 @@ for (const viewport of SIZES) {
     await empty.page.locator("#open").setInputFiles(save("bad.json", "bad"));
     await empty.page.locator("#problem").filter({ hasText: "bad.json" }).waitFor();
     await look(empty.page, "with a problem");
-    for (const html of [bundle(eventful), bundle(both), bundle({ ...jam, ...eventful })]) {
+    for (const [what, html] of [
+      ["one", bundle(eventful)],
+      ["two", bundle(both)],
+      ["unlike", bundle({ ...jam, ...eventful })],
+    ] as const) {
       const { page } = await open(html, { viewport });
       await page.locator("#step").fill("120");
       await look(page, "just opened");
@@ -370,7 +395,7 @@ for (const viewport of SIZES) {
       await page.locator("#heat").check();
       for (const summary of await page.locator("summary").all()) await summary.click();
       await look(page, "with everything open");
-      await picture(page, `whole-${name}`, true);
+      await picture(page, `${what}-${name}-whole`, true);
     }
   });
 }
