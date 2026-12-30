@@ -59,11 +59,11 @@ export async function open(html: string, options: BrowserContextOptions = {}): P
 }
 
 /** Leaves a picture where SCREENSHOTS says, for somebody to look at. */
-export async function picture(page: Page, name: string): Promise<void> {
+export async function picture(page: Page, name: string, fullPage = false): Promise<void> {
   const pictures = process.env.SCREENSHOTS;
   if (!pictures) return;
   mkdirSync(pictures, { recursive: true });
-  await page.screenshot({ path: join(pictures, `${name}.png`) });
+  await page.screenshot({ path: join(pictures, `${name}.png`), fullPage });
 }
 
 /** The page writes once per frame: this waits until it has said all that it had to say. */

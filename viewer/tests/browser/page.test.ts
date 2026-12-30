@@ -127,6 +127,7 @@ test("the map of waits says what its colours are, and is the same for both episo
   assert.equal(await text(page, "#least"), "Steps waited in each cell, in the whole episode: 1");
   assert.equal(await text(page, "#most"), `${jammed.heat[worst]}`);
   await settle(page);
+  await picture(page, "waits");
   assert.deepEqual(await middle(worst, 0), [0x52, 0x0a, 0x2e]); // the darkest one
   assert.notDeepEqual(await middle(worst, 1), [0x52, 0x0a, 0x2e]); // robots that go through each other never wait
 });
@@ -318,9 +319,10 @@ for (const viewport of SIZES) {
     const one = bundle(eventful);
     for (const html of [one, bundle(both)]) {
       const { page } = await open(html, { viewport });
-      await page.locator("#follow").selectOption("0");
-      await page.locator("#step").fill("120");
-      assert.equal(await stepOf(page), 120);
+      const step = html === one ? 78 : 300; // a delivery, and a jam that the other episode does not have
+      await page.locator("#follow").selectOption(html === one ? "3" : "0");
+      await page.locator("#step").fill(`${step}`);
+      assert.equal(await stepOf(page), step);
       await picture(page, `${html === one ? "one" : "two"}-${name}`);
       const plan = await page.locator(".plan").first().boundingBox();
       const bar = await page.locator("#transport").boundingBox();
@@ -368,6 +370,7 @@ for (const viewport of SIZES) {
       await page.locator("#heat").check();
       for (const summary of await page.locator("summary").all()) await summary.click();
       await look(page, "with everything open");
+      await picture(page, `whole-${name}`, true);
     }
   });
 }
