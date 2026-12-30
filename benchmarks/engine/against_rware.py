@@ -42,7 +42,8 @@ CASES: Final = (("tiny", 2), ("tiny", 4), ("small", 4), ("medium", 8), ("large",
 
 def pace(play: Callable[[], int]) -> float:
     """Steps of a warehouse per second of processor."""
-    steps, start = 0, time.thread_time()
+    start = time.thread_time()
+    steps = play()
     while (spent := time.thread_time() - start) < SECONDS:
         steps += play()
     return steps / spent

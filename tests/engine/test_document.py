@@ -34,7 +34,7 @@ def test_its_example_runs(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_the_race_with_rware_goes_on_working(monkeypatch: pytest.MonkeyPatch) -> None:
     race = benchmark("against_rware")
-    monkeypatch.setattr(race, "SECONDS", 1e-6)
+    monkeypatch.setattr(race, "SECONDS", 0)  # each one plays once
     monkeypatch.setattr(race, "TURNS", 1)
     monkeypatch.setattr(race, "mhz", lambda: 1000)  # a virtual machine may not say its own
     row = race.compare("tiny", 2)
