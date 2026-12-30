@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and platform_machine == 'x86_64' and sys_platform == 'linux'",
@@ -109,12 +109,12 @@ wheels = [
 
 [[package]]
 name = "clang-format"
-version = "21.1.8"
+version = "23.1.8"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/29/ed/019e682e9f8a5a5abf4258b293453092ef9524b540ada591ccfdff1246df/clang_format-21.1.8.tar.gz", hash = "sha256:99369fe76526ba6be6d7a8093fee6cd266bbf5ce72597a0d79a4ce9a625b28cf", size = 11509, upload-time = "2025-12-16T20:34:33.065Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/3c/906895ed91557fb4b22929445ccb4adcc251f976ba493a6b958fe2d56767/clang_format-23.1.8.tar.gz", hash = "sha256:406068d5d7cc02169060700c117a98b07101bf6df4df50be6c4e62eb8c6aa71a", size = 11561, upload-time = "2026-12-16T18:41:44.659Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/a8/c2/403e7371b1ab0f6175d708ecc93cf18085ea9f903e8fe7d17c43df698f06/clang_format-21.1.8-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d12b864b596b80810cdd7f97556c485dc09cfe2952503958535f01359e025fbb", size = 1804755, upload-time = "2025-12-16T20:34:14.813Z" },
-    { url = "https://files.pythonhosted.org/packages/53/61/1623382bc78ef139c196473a5c76b840a071c9002cb5cd2694ac50327db9/clang_format-21.1.8-py2.py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:9731aecf954651004f184347d0c589d4e91a39ccda21262ee17c60f80a4408b2", size = 2812487, upload-time = "2025-12-16T20:34:26.505Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/59/7b2f54f5ea4a46f6b89d9d514070202b5b75a7f7ca4c3da29376c1545bc3/clang_format-23.1.8-py2.py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c19d177badee30701cdfc7d943102a806bf8455bd5061efda2082f68752ef843", size = 1906809, upload-time = "2026-12-16T18:41:20.638Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/7e/4fd2d3003dba589b3319aadeda80eec399bc87d15260fcc9a8f2d307890e/clang_format-23.1.8-py2.py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:83605a6511a2ff222ef54b08b9fc685727397c62acb3d81dd9cfaeed1acfb693", size = 2920029, upload-time = "2026-12-16T18:41:38.144Z" },
 ]
 
 [[package]]
@@ -167,7 +167,7 @@ name = "cuda-bindings"
 version = "13.5.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cuda-pathfinder", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "cuda-pathfinder", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/84/66/e9c8ab43f7ebeeb0dadf575f76d3a277b7b52157c88c0e1e74a0d9a61611/cuda_bindings-13.5.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fb2dc7ec757658eaa49cabb6cc940fef6c52e896dfd1c26e13f34f389240e31b", size = 8371525, upload-time = "2026-12-08T01:03:28.746Z" },
@@ -196,30 +196,30 @@ wheels = [
 
 [package.optional-dependencies]
 cudart = [
-    { name = "nvidia-cuda-runtime", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cuda-runtime", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 cufft = [
-    { name = "nvidia-cufft", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-nvjitlink", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cufft", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-nvjitlink", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 cufile = [
-    { name = "nvidia-cufile", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cufile", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 cupti = [
-    { name = "nvidia-cuda-cupti", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cuda-cupti", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 cusparse = [
-    { name = "nvidia-cusparse", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-nvjitlink", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cusparse", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-nvjitlink", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 nvjitlink = [
-    { name = "nvidia-nvjitlink", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-nvjitlink", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 nvrtc = [
-    { name = "nvidia-cuda-nvrtc", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cuda-nvrtc", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 nvtx = [
-    { name = "nvidia-nvtx", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-nvtx", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 
 [[package]]
@@ -240,7 +240,7 @@ dependencies = [
     { name = "packageurl-python" },
     { name = "py-serializable" },
     { name = "sortedcontainers" },
-    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'extra-8-swarmops-cpu' and extra == 'extra-8-swarmops-cuda')" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/db/01/8f498378c712632b3f4d022c464412831ebf3485516f3cbf0e8e1cf08062/cyclonedx_python_lib-11.14.0.tar.gz", hash = "sha256:c8b4bf9c27c560e501b2070bb3f2513b653d65351e8516ae88fe3788efda30b9", size = 1469729, upload-time = "2026-11-30T16:19:33.122Z" }
 wheels = [
@@ -352,7 +352,7 @@ version = "0.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pyvers" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "extra == 'extra-8-swarmops-cpu'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/5f/e4/6b4a08168cd3c9dd804df68131e1dcd7ea9507ad78d548f63d3979a34e5c/hoptorch-0.1.4.tar.gz", hash = "sha256:958e22455460342f195c63f989543da6fcc66337b2f8fca1980454209d36d450", size = 15745, upload-time = "2026-06-05T10:02:12.697Z" }
@@ -638,7 +638,7 @@ name = "nvidia-cublas"
 version = "13.4.3.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-nvrtc", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cuda-nvrtc", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/42/4c/88be5ab23a60197dce6c4af7098be80fde0bbd146186d4908e50cc5823ab/nvidia_cublas-13.4.3.11-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:56682374ec2a1c386b20308a834ebb346c438db29db143e6e75b70b1b0009eea", size = 404880902, upload-time = "2026-10-28T16:05:56.301Z" },
@@ -681,7 +681,7 @@ name = "nvidia-cudnn-cu13"
 version = "9.28.1.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cublas", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/ef/6f/94535c450d44a68ef0b43d7a5e54c0e5ecda2ca3db7daec5d54c8d94e0d8/nvidia_cudnn_cu13-9.28.1.4-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:a54f205b1db1f2895d99f398754db1369816f0569dd459731f925635cf7b65ec", size = 516817937, upload-time = "2026-11-06T21:52:16.695Z" },
@@ -692,7 +692,7 @@ name = "nvidia-cufft"
 version = "12.2.0.57"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-nvjitlink", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/41/28/868ed0c6ade5e6a75b25166b3cf191f4a2ff58ad618c1e40befb776c97c5/nvidia_cufft-12.2.0.57-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:34da27fadf3979b0b042c43823f0530be8408b86df31ee0108e1ca0b621d4ef6", size = 218258101, upload-time = "2026-07-16T09:47:50.978Z" },
@@ -711,9 +711,9 @@ name = "nvidia-cusolver"
 version = "12.2.0.11"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cublas", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-cusparse", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-nvjitlink", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cublas", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-cusparse", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-nvjitlink", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e4/a4/90f7ade9992190788658c3c285f196fdb9bcc3a5bb93a325c245121d22fd/nvidia_cusolver-12.2.0.11-py3-none-manylinux_2_27_x86_64.whl", hash = "sha256:fab5778f6769947389a1a6abc07e635576825a08c0ffc68c3ae7f1392c794b42", size = 227913465, upload-time = "2026-07-16T09:50:56.976Z" },
@@ -724,7 +724,7 @@ name = "nvidia-cusparse"
 version = "12.7.10.12"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-nvjitlink", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-nvjitlink", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/bc/46/3a9700cc13f30c9279af9a862363535c814fa27597199b21fd93cad66237/nvidia_cusparse-12.7.10.12-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:25907c75e4db1581685f06f61cc6cdecc04611765516a52373e0a18ebd69fa00", size = 150999307, upload-time = "2026-07-16T09:52:17.727Z" },
@@ -759,7 +759,7 @@ name = "nvidia-nvshmem-cu13"
 version = "3.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "nvidia-cuda-cccl", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "nvidia-cuda-cccl", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/74/5d/674525ba89232e9f7ae71f393ee97a7855e82728099ebda4c377901300e2/nvidia_nvshmem_cu13-3.8.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:81a4d1f666543e6d34df6d2ff940c7da1435e34e186aab6f3c2b48861b64ef38", size = 182092449, upload-time = "2026-09-22T19:29:13.847Z" },
@@ -778,7 +778,7 @@ name = "optype"
 version = "0.20.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.13' or (extra == 'extra-8-swarmops-cpu' and extra == 'extra-8-swarmops-cuda')" },
+    { name = "typing-extensions", marker = "python_full_version < '3.13'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/b9/d9/c94b0041ad15e64d1fea0797cbdf7915fed9eab79b192eda8000093c703f/optype-0.20.0.tar.gz", hash = "sha256:6b4db663c10a503564f9a6d68e770c3abaf446cbb1c8fe8288bdede36ab35a74", size = 121088, upload-time = "2026-12-14T14:08:31.998Z" }
 wheels = [
@@ -1437,7 +1437,7 @@ provides-extras = ["cpu", "cuda", "envs", "ortools", "figures"]
 [package.metadata.requires-dev]
 dev = [
     { name = "bandit", specifier = "==1.9.4" },
-    { name = "clang-format", specifier = "==21.1.8" },
+    { name = "clang-format", specifier = "==23.1.8" },
     { name = "clang-tidy", specifier = "==21.1.6" },
     { name = "hypothesis", specifier = ">=6.178,<7" },
     { name = "pip-audit", specifier = "==2.10.1" },
@@ -1486,7 +1486,7 @@ dependencies = [
     { name = "cloudpickle" },
     { name = "numpy" },
     { name = "pyvers" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "extra == 'extra-8-swarmops-cpu'" },
 ]
 wheels = [
@@ -1534,21 +1534,21 @@ resolution-markers = [
 ]
 dependencies = [
     { name = "cuda-bindings", marker = "(python_full_version < '3.15' and extra != 'extra-8-swarmops-cpu') or (extra == 'extra-8-swarmops-cpu' and extra == 'extra-8-swarmops-cuda')" },
-    { name = "cuda-toolkit", extra = ["cudart", "cufft", "cufile", "cupti", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "filelock", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "fsspec", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "jinja2", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "networkx", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-cublas", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-cudnn-cu13", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-cusolver", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-cusparselt-cu13", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-nccl-cu13", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "nvidia-nvshmem-cu13", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "setuptools", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
-    { name = "sympy", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "cuda-toolkit", extra = ["cudart", "cufft", "cufile", "cupti", "cusparse", "nvjitlink", "nvrtc", "nvtx"], marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "filelock", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "fsspec", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "jinja2", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "networkx", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-cublas", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-cudnn-cu13", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-cusolver", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-cusparselt-cu13", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-nccl-cu13", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "nvidia-nvshmem-cu13", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "setuptools", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
+    { name = "sympy", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
     { name = "triton", marker = "(python_full_version < '3.16' and extra != 'extra-8-swarmops-cpu') or (extra == 'extra-8-swarmops-cpu' and extra == 'extra-8-swarmops-cuda')" },
-    { name = "typing-extensions", marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "typing-extensions", marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/9f/1a/932e9bdc4189c0546dd320f43c389e302da61e1432f63e138e03993397a9/torch-2.16.0-cp312-cp312-manylinux_2_28_x86_64.whl", hash = "sha256:a65d916fa7979bbd29200201754b53eeda68d6028b3ba93cff1efb6aea5ac56d", size = 547194962, upload-time = "2026-12-17T15:30:30.79Z" },
@@ -1597,7 +1597,7 @@ dependencies = [
     { name = "packaging" },
     { name = "pyvers" },
     { name = "tensordict" },
-    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-8-swarmops-cuda' or extra != 'extra-8-swarmops-cpu'" },
+    { name = "torch", version = "2.16.0", source = { registry = "https://pypi.org/simple" }, marker = "extra != 'extra-8-swarmops-cpu' or extra == 'extra-8-swarmops-cuda'" },
     { name = "torch", version = "2.16.0+cpu", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "extra == 'extra-8-swarmops-cpu'" },
 ]
 wheels = [
