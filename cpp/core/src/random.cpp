@@ -41,17 +41,28 @@ std::uint32_t bounded(std::uint64_t bits, std::uint32_t n) noexcept {
 }
 
 std::uint64_t draw(std::uint64_t seed, const Moment& moment, Use use, std::uint32_t index) noexcept {
-  const std::uint64_t purpose = static_cast<std::uint64_t>(use) << 32 | index / 4;
-  return philox4x64({moment.step, moment.episode, moment.env, purpose}, {seed, kDomain})[index % 4];
+  return Draws(seed, moment, use)[index];
+}
+
+Draws::Draws(std::uint64_t seed, const Moment& moment, Use use) noexcept
+    : first_{moment.step, moment.episode, moment.env, static_cast<std::uint64_t>(use) << 32}, key_{seed, kDomain} {}
+
+std::uint64_t Draws::operator[](std::uint32_t index) noexcept {
+  if (const std::uint32_t block = index / 4; block != block_) {
+    bits_ = philox4x64({first_[0], first_[1], first_[2], first_[3] | block}, key_);
+    block_ = block;
+  }
+  return bits_[index % 4];
 }
 
 void marks(std::uint64_t seed, const Moment& moment, std::span<std::uint8_t> out) {
   if (out.size() > kMarks) throw std::invalid_argument("a warehouse has at most 255 robots, one for each mark");
   std::array<std::uint8_t, kMarks> numbers{};
   std::iota(numbers.begin(), numbers.end(), std::uint8_t{1});
-  const Moment start{.env = moment.env, .episode = moment.episode, .step = 0};  // a mark lasts the whole episode
+  // A mark lasts the whole episode.
+  Draws choices(seed, {.env = moment.env, .episode = moment.episode, .step = 0}, Use::kMark);
   for (std::uint32_t robot = 0; robot < out.size(); ++robot) {  // Fisher-Yates shuffle, cut after the last robot
-    const std::uint32_t chosen = robot + bounded(draw(seed, start, Use::kMark, robot), kMarks - robot);
+    const std::uint32_t chosen = robot + bounded(choices[robot], kMarks - robot);
     std::swap(numbers[robot], numbers[chosen]);
     out[robot] = numbers[robot];
   }
