@@ -42,8 +42,8 @@ def test_the_robot_looks_ahead_whatever_its_heading(turns: int) -> None:
     def turned(window: Tensor) -> Tensor:
         return torch.rot90(window, -turns, dims=(-2, -1))  # clockwise, like the headings
 
-    robots, faces = before.window & Cell.ROBOT != 0, (before.window >> HEADING_SHIFT) + turns & 3
-    window = before.window & 0xFF | faces * robots << HEADING_SHIFT
+    robots, highest = before.window & Cell.ROBOT != 0, (len(Heading) << HEADING_SHIFT) - 1
+    window = (before.window + robots * (turns << HEADING_SHIFT) & highest).short()  # after west comes north
     body, side = before.body.clone(), 2 * spec.sensor_range + 1
     body[..., BODY.index("heading")] = (body[..., BODY.index("heading")] + turns) % 4
     gains = turned(before.route[..., len(ROUTE) :].unflatten(-1, (side, side))).flatten(-2)

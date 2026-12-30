@@ -89,6 +89,27 @@ def test_the_scores_are_probabilities_of_what_can_be_done(network: Network) -> N
         np.testing.assert_allclose(np.exp(scores.max(axis=-1))[several], 0.95, atol=1e-6)
 
 
+def test_the_scores_are_the_same_bits_with_another_batch_and_other_threads() -> None:
+    """That is why an evaluation that was published can be played again on another computer."""
+    network, envs, robots = Network(spec=GOAL), 20, 12
+    seen = scene(GOAL, envs, robots)
+
+    def scores(size: int, threads: int) -> NDArray[np.float32]:
+        torch.set_num_threads(threads)
+        parts = list[NDArray[np.float32]]()
+        for first in range(0, envs, size):
+            part = observed(seen.map(lambda field, first=first: field[first : first + size]))
+            policy = NetworkPolicy(network, weights(network))
+            policy.reset(len(part.allowed), robots)
+            parts.append(score(policy, part))
+        torch.set_num_threads(1)
+        return np.concatenate(parts)
+
+    whole = scores(envs, threads=1)
+    for size, threads in ((envs, 4), (1, 1), (7, 2)):
+        np.testing.assert_array_equal(scores(size, threads), whole)
+
+
 @pytest.mark.parametrize("name", ["memory", "messages"])
 def test_a_warehouse_that_begins_again_forgets_and_the_others_do_not(name: str) -> None:
     network = NETWORKS[name]

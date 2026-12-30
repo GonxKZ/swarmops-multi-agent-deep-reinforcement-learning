@@ -18,6 +18,8 @@ from swarmops.learning.ppo import Critic
 from swarmops.learning.types import Inputs, Learner, Shape
 
 GOAL, CENTRAL = ObservationSpec(level=2), 4
+# One step of the optimiser each time that it goes over the data, and few of them: enough to learn something easy.
+FAST: dict[str, JsonValue] = {"learning_rate": 0.02, "epochs": 2, "minibatches": 1}
 
 
 def shape(*seeds: int) -> Shape:
@@ -29,19 +31,19 @@ def build(name: str, *seeds: int, **options: JsonValue) -> Learner:
 
 
 def test_paying_for_entropy_keeps_the_options_open() -> None:
-    learner = build("ippo", 0, 0, entropy=[0.0, 1.0], learning_rate=0.01, discount=0.0)
+    learner = build("ippo", 0, 0, entropy=[0.0, 1.0], discount=0.0, **FAST)
     entropy: list[Tensor] = []
-    for step in range(60):
+    for step in range(30):
         seen = scene(GOAL, 1, 2, 32, 3, seed=step).map(lambda field: field.expand(2, *field.shape[1:]))
         data = play(learner, seen, lambda action: (action == Action.FORWARD).float())
         entropy.append(learner.learn(data)["entropy"])
     decided, undecided = plain(entropy[-1])
-    assert decided < 0.6 * undecided
+    assert decided < 0.3 * undecided
 
 
 @pytest.mark.parametrize("name", ["ippo", "mappo"])
 def test_the_critic_learns_to_foresee_what_the_robots_are_paid(name: str) -> None:
-    learner = build(name, 0, 1, learning_rate=0.01, discount=0.0)
+    learner = build(name, 0, 1, discount=0.0, **FAST)
     explained: list[Tensor] = []
     for step in range(60):
         seen = scene(GOAL, 2, 2, 32, 3, central=CENTRAL, seed=step)
@@ -49,6 +51,12 @@ def test_the_critic_learns_to_foresee_what_the_robots_are_paid(name: str) -> Non
         explained.append(learner.learn(play(learner, seen, lambda _, pay=loaded: pay))["explained_variance"])
     assert explained[0].max() < 0.5
     assert explained[-1].min() > 0.9
+
+
+def test_a_critic_that_doubts_when_all_are_paid_the_same_is_as_bad_as_it_gets() -> None:
+    learner = build("ippo", 0, discount=0.0)
+    data = play(learner, scene(GOAL, 1, 3, 8, 3), lambda action: torch.ones(action.shape))
+    assert plain(learner.learn(data)["explained_variance"]) == [-1.0]
 
 
 def critic(*, central: bool) -> Critic:

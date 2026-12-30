@@ -113,13 +113,28 @@ Un bit no tiene pendiente, así que no hay gradiente que llegue a quien habló. 
 
 La atención viene de [TarMAC](https://arxiv.org/abs/1810.11187), donde cada robot envía, además de lo que dice, una firma para que le encuentren. Aquí los bits hacen de las dos cosas y no se envía nada más.
 
+## Qué cuenta cada actualización
+
+`learn` devuelve estas cifras, una por semilla:
+
+| Cifra | Quién la da | Qué dice |
+|---|---|---|
+| `value` | Todos | Lo que se espera cobrar, de media |
+| `gradient` | Todos | Cuánto mide el gradiente antes de recortarlo |
+| `return` | `ippo` y `mappo` | A lo que apunta el crítico |
+| `explained_variance` | `ippo` y `mappo` | 1, el crítico acierta cada retorno; 0, no sabe más que su media. No baja de −1 |
+| `entropy` | `ippo` y `mappo` | Lo indecisa que está la política. Si se acerca a 0 muy pronto, ha dejado de probar |
+| `divergence` y `clipped` | `ippo` y `mappo` | Cuánto se ha alejado la política de la que jugó, y qué parte de las acciones ha llegado al tope de `clip` |
+| `policy_loss` y `value_loss` | `ippo` y `mappo` | El primer sumando de L y el último, este sin multiplicar por v |
+| `loss` y `target` | `idqn`, `vdn` y `qmix` | L y la media de y |
+
 ## Cómo se sabe que están bien
 
 Una curva que sube no demuestra nada: un algoritmo con un error también puede aprender algo. Estas pruebas van en `tests/learning/` y `tests/contracts/test_learners.py`, y el CI las pasa en cada cambio.
 
 - **A mano.** La ventaja, el objetivo de Q, la normalización y el recorte, con un corte y un final dentro.
 - **Contra [TorchRL](https://github.com/pytorch/rl)**, que solo se instala para esto. La ventaja y los dos mezcladores, con los mismos pesos, coinciden hasta 0,00001.
-- **Lo que tiene que cumplirse siempre.** El equipo nunca pierde cuando un robot gana. Una secuencia entera da lo mismo que paso a paso. Una acción inútil no sale. Un almacén, o una semilla, no altera a otro. Reordenar los robots reordena sus puntuaciones. Lo que sabe un robot solo llega a otro en un mensaje.
+- **Lo que tiene que cumplirse siempre.** El equipo nunca pierde cuando un robot gana. Una secuencia entera da lo mismo que paso a paso. Una acción inútil no sale. Un almacén, o una semilla, no altera a otro. Reordenar los robots reordena sus puntuaciones. Lo que sabe un robot solo llega a otro en un mensaje. Una política sin memoria da los mismos bits con otro lote y con otro número de hilos.
 - **Juegos con respuesta conocida:**
 
 | Juego | Qué tiene que pasar |

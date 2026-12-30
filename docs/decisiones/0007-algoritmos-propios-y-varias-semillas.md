@@ -37,4 +37,4 @@ Tres semillas juntas acaban con los pesos que tendrían por separado, y si una s
 - **TorchRL y BenchMARL.** Traen los cinco algoritmos, pero cada ejecución entrena una semilla. Además, el proyecto dependería de `tensordict`, que cambia de una versión menor a otra: TorchRL 0.15 exige la 0.15.
 - **EPyMARL**, que es de donde salen las cifras publicadas de RWARE. Recoge los datos con un proceso de Python por almacén, y aquí el simulador ya da miles de almacenes en un solo paso.
 - **`torch.func.vmap`.** Hace lo mismo sin escribir la dimensión de la semilla. A cambio, los números al azar de cada semilla y el recorte por semilla quedan escondidos, y son justo lo que hay que poder comprobar. A mano es un `torch.baddbmm` en una sola clase, `Dense`.
-- **Un proceso por semilla.** Cada uno reserva su propia memoria en la tarjeta, y se turnan para usarla.
+- **Un proceso por semilla.** Cada uno reserva su propia memoria en la tarjeta, que tiene que ir cambiando de uno a otro. NVIDIA tiene [MPS](https://docs.nvidia.com/deploy/mps/index.html) para reducir esos cambios, a cambio de tener otro servicio en marcha.

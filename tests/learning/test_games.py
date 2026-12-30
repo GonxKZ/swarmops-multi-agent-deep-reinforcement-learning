@@ -63,10 +63,10 @@ def at(state: Tensor) -> Inputs:
 @pytest.mark.parametrize(("name", "pay"), [("idqn", 7), ("vdn", 7), ("qmix", 8)])
 def test_only_a_mixture_finds_the_best_pay_of_the_two_step_game(name: str, pay: int) -> None:
     seeds, envs = 5, 32
-    learner = build(name, 2, seeds=seeds, hidden=64, learning_rate=1e-3)
+    learner = build(name, 2, seeds=seeds, hidden=32, learning_rate=3e-3)
     random = torch.Generator().manual_seed(0)
     ended = torch.tensor([False, True]).view(1, 2, 1).expand(seeds, 2, envs)
-    for _ in range(2000):
+    for _ in range(1000):
         action = torch.randint(0, 2, (seeds, 2, envs, 2), generator=random)  # everything is tried equally often
         table = action[:, 0, :, 0]
         first, nothing = torch.zeros_like(table), torch.zeros(seeds, envs)
@@ -94,7 +94,7 @@ def test_a_warehouse_that_always_pays_one_is_worth_a_hundred() -> None:
     learner = build("ippo", 1, seeds=seeds, hidden=32, learning_rate=3e-3)
     seen, right = empty(seeds, steps + 1, envs, 1, allowed=(Action.WAIT,)), torch.tensor([True, False]).view(2, 1, 1)
     figures: Mapping[str, Tensor] = {}
-    for segment in range(120):
+    for segment in range(60):
         over = torch.zeros(seeds, steps, envs, dtype=torch.bool)
         over[:, -1, segment % envs] = True
         data = play(learner, seen, lambda action: torch.ones(action.shape), ended=over & ~right, cut=over & right)
@@ -125,8 +125,9 @@ def crossing(action: Tensor) -> Tensor:
 
 @pytest.mark.parametrize("name", LEARNERS.names())
 def test_robots_that_can_tell_each_other_apart_learn_to_give_way(name: str) -> None:
-    seeds, envs, updates = 3, 64, 400
-    learner = build(name, 2, seeds=seeds, hidden=64, learning_rate=2e-3)
+    seeds, envs = 3, 64
+    learner = build(name, 2, seeds=seeds, hidden=32, learning_rate=3e-3)
+    updates = 100 if learner.on_policy else 300  # PPO goes over the same data four times
     random = torch.Generator().manual_seed(0)
     once = torch.ones(seeds, 1, envs, dtype=torch.bool)
     for update in range(updates):
@@ -136,14 +137,14 @@ def test_robots_that_can_tell_each_other_apart_learn_to_give_way(name: str) -> N
         assert crossing(favourite(learner, run, never_seen)).mean() > 0.95
 
 
-@pytest.mark.parametrize("name", ["ippo", "idqn"])
-def test_only_a_network_with_memory_remembers_a_signal(name: str) -> None:
+@pytest.mark.parametrize(("name", "options"), [("ippo", {"entropy": 0.05}), ("idqn", {})])
+def test_only_a_network_with_memory_remembers_a_signal(name: str, options: dict[str, JsonValue]) -> None:
     """Only in the first step does the robot see whether it is loaded. Three steps later it has to turn left if it was,
-    and to move forward if not."""
+    and to move forward if not. What it does before that is not paid for: the discount is 0."""
     seeds, envs, steps, updates = 2, 64, 4, 300
     hits: dict[int, Tensor] = {}
     for memory in (0, 32):
-        learner = build(name, 1, seeds=seeds, memory=memory, hidden=32, learning_rate=3e-3)
+        learner = build(name, 1, seeds=seeds, memory=memory, hidden=32, learning_rate=3e-3, discount=0.0, **options)
         random = torch.Generator().manual_seed(0)
         ended = torch.zeros(seeds, steps, envs, dtype=torch.bool)
         ended[:, -1] = True

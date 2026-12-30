@@ -112,13 +112,14 @@ class PPO(Runs):
             for part in self.chance.orders(envs).tensor_split(options.minibatches, dim=1):
                 for name, figure in self._update(data, restart, better, target, part).items():
                     figures[name].append(figure)
-        spread = target.flatten(1).var(dim=1, correction=0).clamp(min=1e-8)
+        wrong, spread = (x.flatten(1).var(dim=1, correction=0) for x in (advantage, target))
         return {
             **{name: torch.stack(figure).mean(dim=0) for name, figure in figures.items()},
             "value": expected[:, :-1].flatten(1).mean(dim=1),
             "return": target.flatten(1).mean(dim=1),
-            # 1, the critic foresaw every return; 0, it did no better than their mean.
-            "explained_variance": 1 - advantage.flatten(1).var(dim=1, correction=0) / spread,
+            # 1, the critic foresaw every return; 0, it did no better than their mean. If they are all alike there is
+            # nothing to explain, and any doubt would give a huge number: it stops at -1.
+            "explained_variance": (1 - wrong / spread.clamp(min=1e-8)).clamp(min=-1),
         }
 
     @torch.no_grad()
