@@ -44,7 +44,7 @@ readme: ## Run the orders that the README marks as bash, as they are written
 	bash -euxo pipefail build/readme.sh
 
 .PHONY: check
-check: lint types test native sanitized fuzz tidy stubs-check ## All that a pull request has to pass, but for `security`
+check: lint types test native sanitized fuzz tidy stubs-check ## What a pull request has to pass, with `security` and, if the engine changes, `mutants`
 
 .PHONY: format
 format: ## Write the code as Ruff and clang-format want it
