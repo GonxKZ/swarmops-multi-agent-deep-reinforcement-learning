@@ -71,7 +71,7 @@ def _read_plans(plans: dict[str, Plan], floors: dict[str, WarehouseMap]) -> Iter
 
 
 def _misnamed(kind: str, names: Iterable[str]) -> Iterator[str]:
-    """Whoever keeps a result by suite and by plan calls its files like them."""
+    """The folder with the results of a suite is called like it, and both names go to the files and to the screen."""
     for name in names:
         if not _NAME.fullmatch(name):
             yield f"{kind} {name!r} is not a name for a file: use lowercase letters, digits and dashes"

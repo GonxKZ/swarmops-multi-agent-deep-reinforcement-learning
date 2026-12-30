@@ -68,7 +68,7 @@ Cada bloque tiene dos estanterías de ancho y pasillo alrededor. Lo demás se el
 | `pillars` | Muros de una casilla repartidos por los pasillos | 0 |
 | `seed` | Decide qué bloques faltan y dónde caen los muros | 0 |
 
-En un solo archivo caben muchos planos, uno por línea: `yard-2 = { columns = 2, heights = [3, 3] }`. Así está escrito `plans/train.toml`, con 128. El nombre de cada uno es entonces el que tiene delante, no el del archivo. No puede repetirse, y solo lleva minúsculas sin acento, cifras y guiones, porque con él se nombran los archivos de resultados. Lo mismo vale para los conjuntos.
+En un solo archivo caben muchos planos, uno por línea: `yard-2 = { columns = 2, heights = [3, 3] }`. Así está escrito `plans/train.toml`, con 128. El nombre de cada uno es entonces el que tiene delante, no el del archivo. No puede repetirse, y solo lleva minúsculas sin acento, cifras y guiones.
 
 ### Qué se le exige
 
@@ -96,6 +96,8 @@ first_env = 2_900_000
 robots = 3
 open_orders = 3
 ```
+
+El nombre del conjunto es el del archivo, y sirve también para la carpeta donde se guardan sus resultados. Por eso solo lleva minúsculas sin acento, cifras y guiones.
 
 Las huellas son las que enseña `maps show`. Si alguien cambia un plano, la suya deja de coincidir y el conjunto no se abre: nadie compara sin querer dos almacenes distintos.
 

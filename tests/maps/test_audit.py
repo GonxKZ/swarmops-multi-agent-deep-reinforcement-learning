@@ -139,7 +139,6 @@ def test_a_file_that_nobody_can_parse_is_said_once(copy: Path) -> None:
 
 @pytest.mark.parametrize("name", ["../../x", "my plan", "\\u001b[2J", "Demo", "-a", "a/b", ".."])
 def test_a_name_that_is_not_good_for_a_file_is_refused(copy: Path, name: str) -> None:
-    """Whoever keeps a result by plan writes in a file that is called so."""
     (copy / "plans" / "mine.toml").write_text(f'"{name}" = {{ rows = ["X.G"] }}\n')
     (problem,) = problems()
     assert re.search("^plan .* is not a name for a file: use lowercase letters, digits and dashes", problem)
@@ -147,6 +146,7 @@ def test_a_name_that_is_not_good_for_a_file_is_refused(copy: Path, name: str) ->
 
 
 def test_neither_is_that_of_a_suite(copy: Path) -> None:
+    """The folder with its results is called so."""
     (copy / "suites" / "demo.toml").rename(copy / "suites" / "my demo.toml")
     (problem,) = problems()
     assert problem.startswith("suite 'my demo' is not a name")
