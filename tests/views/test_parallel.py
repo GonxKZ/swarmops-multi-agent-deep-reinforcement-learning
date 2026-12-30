@@ -99,6 +99,8 @@ def test_the_state_is_all_that_changes_in_the_warehouse() -> None:
     env = WarehouseParallelEnv(short("battery"))
     stored = sum(row.count("X") for row in load_map("battery-000").rows)
     env.reset(seed=4)
+    for number, robot in enumerate(env.agents):
+        env.action_space(robot).seed(number)
     for _ in range(STEPS):
         there, view, simulator = env.state(), env.simulator.state, env.simulator
         robots, shelves = there[: 6 * 12].reshape(12, 6), there[6 * 12 :].reshape(-1, 3)
