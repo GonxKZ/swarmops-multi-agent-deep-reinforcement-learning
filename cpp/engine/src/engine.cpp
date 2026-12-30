@@ -115,7 +115,6 @@ void Engine::restart(int env, std::uint32_t episode) {
 void Engine::set_priority(std::span<const std::uint32_t> keys) {
   if (game_.rules.tie != Tie::kGiven)
     throw std::invalid_argument("nobody would read these keys: the rules do not say that the priority is given");
-  if (keys.size() != keys_.size()) throw std::invalid_argument("it takes one key for each robot");
   const Turn turn(taken_);
   keys_.assign(keys.begin(), keys.end());
 }

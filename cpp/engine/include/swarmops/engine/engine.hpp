@@ -12,7 +12,8 @@
 
 namespace swarmops::engine {
 
-// Memory that the caller lends. An empty span is an array that nobody wants; V is the side of a window.
+// Memory that the caller lends. An empty span is an array that nobody wants; V is the side of a window. The binding
+// looks at the size of all that comes from Python, and the engine does not look again.
 struct Outputs {
   std::span<std::uint16_t> window;  // [E, A, V, V]
   std::span<std::uint8_t> allowed;  // [E, A]
