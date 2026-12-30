@@ -33,6 +33,16 @@ class Engine::Turn {
   std::atomic_flag& taken_;
 };
 
+namespace {
+
+void require_goal(const Layout& layout, int goal) {
+  const int row = layout.row(goal), column = layout.column(goal);
+  if (row < 0 || row >= layout.height || column < 0 || column >= layout.width)
+    throw std::invalid_argument("cell " + std::to_string(goal) + " is not on the map");
+}
+
+}  // namespace
+
 Notes::Notes(const Game& game) : cells(static_cast<std::size_t>(game.layout.cells()), kNone) {}
 
 Engine::Engine(Rules rules, const Batch& batch, std::vector<FloorPlan> maps)
@@ -123,11 +133,13 @@ std::uint64_t Engine::digest(int env) const {
 }
 
 std::vector<std::uint16_t> Engine::distances(int map, int goal, Walk walk) const {
+  require_goal(game_.layout, goal);
   if (map < 0 || map >= std::ssize(game_.maps)) throw std::out_of_range("there is no map " + std::to_string(map));
   return swarmops::distances(game_.maps[static_cast<std::size_t>(map)], goal, walk);
 }
 
 std::vector<std::uint16_t> Engine::distances_now(int env, int goal, Walk walk) const {
+  require_goal(game_.layout, goal);
   require(env);
   const Turn turn(taken_);
   const Reader row = state_.read(game_, env);

@@ -78,14 +78,19 @@ void questions_about_what_is_not_there() {
   engine::Engine engine = Plan{}.build();
   test::check_throws<std::runtime_error>([&] { engine.step(std::vector<std::uint8_t>(2, 0), {}); }, "not started");
   engine.reset({}, {});
+  const int inside = engine.game().layout.cell(0, 0), outside = engine.game().layout.cells();
+  for (const int goal : {-1, 0, inside - 1, outside - 1, outside, 1'000'000}) {
+    test::check_throws<std::invalid_argument>([&] { engine.distances(0, goal, {}); }, "the border is no goal");
+    test::check_throws<std::invalid_argument>([&] { engine.distances_now(0, goal, {}); }, "nor now");
+  }
   for (const int env : {-1, 1}) {
     test::check_throws<std::out_of_range>([&] { engine.restart(env, 0); }, "restart");
     test::check_throws<std::out_of_range>([&] { engine.orders(env); }, "orders");
     test::check_throws<std::out_of_range>([&] { engine.digest(env); }, "digest");
     test::check_throws<std::out_of_range>([&] { engine.snapshot(env); }, "snapshot");
     test::check_throws<std::out_of_range>([&] { engine.restore(env, {}); }, "restore");
-    test::check_throws<std::out_of_range>([&] { engine.distances_now(env, 0, {}); }, "distances");
-    test::check_throws<std::out_of_range>([&] { engine.distances(env, 0, {}); }, "a map");
+    test::check_throws<std::out_of_range>([&] { engine.distances_now(env, inside, {}); }, "distances");
+    test::check_throws<std::out_of_range>([&] { engine.distances(env, inside, {}); }, "a map");
   }
   test::check_throws<std::invalid_argument>([&] { engine.set_priority({}); }, "nobody would read the keys");
 }
