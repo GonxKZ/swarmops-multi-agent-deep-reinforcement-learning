@@ -1,10 +1,13 @@
 """What would have come out with other seeds and with other maps."""
 
+from typing import NamedTuple
+
 import numpy as np
 import pytest
 from numpy.typing import NDArray
 from scipy import stats
 
+from swarmops.evaluation.statistics.estimates import mean, welch
 from swarmops.evaluation.statistics.resampling import middle_mean, percentiles, resample
 
 
@@ -23,10 +26,10 @@ def test_the_seeds_and_the_maps_are_drawn_together() -> None:
 
 
 def test_a_map_goes_with_all_its_scenarios() -> None:
-    """Between its own episodes a map varies a lot; between maps, nothing. Then other maps change nothing either."""
-    table = np.tile([0.0, 100], (1, 6))
-    names = [name for name in "abcdef" for _ in range(2)]
-    assert resample([table], names)[0] == pytest.approx(50)
+    """Between its own episodes a map varies a lot; between maps, nothing, although some have more episodes than others.
+    Then other maps change nothing either."""
+    names = [name for times, name in enumerate("abcd", 1) for _ in range(2 * times)]
+    assert resample([np.tile([0.0, 100], (1, 10))], names)[0] == pytest.approx(50)
 
 
 def test_with_a_single_map_it_is_about_other_episodes_there() -> None:
@@ -57,26 +60,51 @@ def test_it_comes_out_the_same_again() -> None:
     assert percentiles(resample([table], list("abcd"))[0]) != percentiles(resample([table], list("abcd"), seed=1)[0])
 
 
-def episodes_alone(table: NDArray[np.float64], random: np.random.Generator) -> tuple[float, float]:
-    """What must not be done: every episode counts as if it were independent of the others."""
-    values = table.ravel()
-    return percentiles(random.choice(values, (400, len(values))).mean(axis=1))
+class Mistakes(NamedTuple):
+    """The share of the times in which an interval of 95 % leaves the true value out. It should be 0.05."""
+
+    episodes: float  # each one counts as if it had nothing to do with the others, which is what must not be done
+    seeds: float  # the t interval, with the mean of each training seed
+    both: float  # the seeds and the maps, drawn again
+
+
+def mistakes(seeds: int, times: int) -> tuple[Mistakes, Mistakes]:
+    """About the mean of a method, and about the difference between two that are equally good.
+
+    What they get is made up: one on average, on twenty maps of four episodes, and it varies as in the plan of the
+    study. The tables of docs/decisiones/0005 come from here, with 1000 times.
+    """
+    random, names = np.random.default_rng(20_261_230), [str(k) for k in range(20) for _ in range(4)]
+
+    def loose(table: NDArray[np.float64]) -> NDArray[np.float64]:
+        """The mean of as many episodes as there are, drawn from all of them without looking whose they are."""
+        return table.ravel()[random.integers(table.size, size=(400, table.size), dtype=np.uint16)].mean(axis=1)
+
+    wrong = np.zeros((2, 3))
+    for _ in range(times):
+        maps, tables = random.normal(0, 0.25, (1, 20)), list[NDArray[np.float64]]()
+        for _ in range(2):
+            of_each_seed = random.normal(0, 0.10, (seeds, 1)) + random.normal(0, 0.08, (seeds, 20))
+            means = 1 + maps + random.normal(0, 0.05, (1, 20)) + of_each_seed
+            tables.append(np.repeat(means, 4, axis=1) + random.normal(0, 0.15, (seeds, 80)))
+        a, b = (table.mean(axis=1) for table in tables)
+        alone = [loose(table) for table in tables]
+        drawn = resample(tables, names, repetitions=400, seed=int(random.integers(2**32)))
+        one = percentiles(alone[0]), mean(a).interval(), percentiles(drawn[0])
+        difference = percentiles(alone[1] - alone[0]), welch(b, a).interval(), percentiles(drawn[1] - drawn[0])
+        for row, true, intervals in ((0, 1, one), (1, 0, difference)):
+            wrong[row] += [not low <= true <= high for low, high in intervals]
+    one, difference = (wrong / times).tolist()
+    return Mistakes(*one), Mistakes(*difference)
 
 
 def test_the_interval_is_right_as_often_as_it_says() -> None:
-    """Ten seeds and twenty maps of four episodes, that vary as in the plan of the study. The true mean is one."""
-    random, names = np.random.default_rng(20_261_230), [str(k) for k in range(20) for _ in range(4)]
-    times, right, alone = 500, 0, 0
-    for seed in range(times):
-        seeds, maps = random.normal(0, 0.10, (10, 1)), random.normal(0, 0.25, (1, 20))
-        both = random.normal(0, 0.08, (10, 20))
-        table = 1 + np.repeat(seeds + maps + both, 4, axis=1) + random.normal(0, 0.15, (10, 80))
-        low, high = percentiles(resample([table], names, repetitions=400, seed=seed)[0])
-        right += low <= 1 <= high
-        low, high = episodes_alone(table, random)
-        alone += low <= 1 <= high
-    assert 0.90 <= right / times <= 0.97
-    assert alone / times < 0.5
+    one, difference = mistakes(seeds=10, times=400)
+    assert 0.03 <= one.both <= 0.10
+    assert one.episodes > 0.5
+    assert one.seeds > 0.2  # it is right about these maps, and the true mean is that of all of them
+    assert difference.seeds < 0.1  # that the maps are easy or hard does not matter here
+    assert difference.episodes > 0.4  # half of the times it sees something that does not exist
 
 
 @pytest.mark.parametrize("size", [1, 2, 3, 4, 7, 8, 80])

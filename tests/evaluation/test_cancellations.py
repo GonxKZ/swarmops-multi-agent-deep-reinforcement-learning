@@ -1,5 +1,6 @@
 """Advances that came to nothing."""
 
+import numpy as np
 import pytest
 from evaluation.scenes import measure, scene
 
@@ -7,23 +8,18 @@ from swarmops.contracts.grid import Event
 
 
 def test_each_one_has_its_cause() -> None:
-    events = [
-        [Event.MOVED, Event.MOVED],
-        [Event.HIT_WALL, Event.LOST_RACE],
-        [Event.SWAP, Event.SWAP],
-        [Event.QUEUED, Event.DRAGGED],
-        [Event.TURNED, Event.HIT_SHELF],
-    ]
-    assert measure("cancellations", scene(["XX..G"], [[(0, 1), (0, 2)]] * 6, events=events)) == {
-        "advances": 9,
-        "cancelled": 7,
-        "cancelled_rate": pytest.approx(7 / 9),
+    causes = [Event.HIT_WALL, Event.HIT_SHELF, Event.LOST_RACE, Event.SWAP, Event.QUEUED, Event.DRAGGED]
+    events = np.repeat([*causes, Event.MOVED, Event.TURNED], [1, 2, 3, 4, 5, 6, 8, 1]).reshape(15, 2)
+    assert measure("cancellations", scene(["XX..G"], [[(0, 1), (0, 2)]] * 16, events=events)) == {
+        "advances": 29,
+        "cancelled": 21,
+        "cancelled_rate": pytest.approx(21 / 29),
         "cancelled_wall": 1,
-        "cancelled_shelf": 1,
-        "cancelled_race": 1,
-        "cancelled_swap": 2,
-        "cancelled_queue": 1,
-        "cancelled_drag": 1,
+        "cancelled_shelf": 2,
+        "cancelled_race": 3,
+        "cancelled_swap": 4,
+        "cancelled_queue": 5,
+        "cancelled_drag": 6,
     }
 
 

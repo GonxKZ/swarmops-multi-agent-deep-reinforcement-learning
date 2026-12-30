@@ -46,6 +46,7 @@ def test_the_same_rows_give_the_same_file(tmp_path: Path) -> None:
     for name in ("one", "other"):
         write(tmp_path / name, [row(deliveries=5)])
     assert (tmp_path / "one").read_bytes() == (tmp_path / "other").read_bytes()
+    assert (tmp_path / "one").read_bytes()[4:8] == bytes(4)  # that is where gzip says when it was compressed
 
 
 def test_several_files_one_after_the_other_are_a_file_too(tmp_path: Path) -> None:

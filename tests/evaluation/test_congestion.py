@@ -66,6 +66,19 @@ def test_a_trip_starts_when_the_robot_gets_its_last_order() -> None:
     assert measure("congestion", trace)["trip_delay"] == pytest.approx((13 + 6) / (9 + 5))
 
 
+def test_a_nearer_place_to_leave_the_shelf_is_not_another_trip() -> None:
+    trace = a_round_trip()
+    trace.goals[18:21] = trace.layout.cell(0, 2)
+    assert measure("congestion", trace) == measure("congestion", a_round_trip())
+
+
+def test_a_shelf_that_nobody_had_asked_for_goes_back_in_a_trip_of_its_own() -> None:
+    """On its way to one, the robot has lifted another. It never gets to the first one, so that trip does not end."""
+    trace = a_round_trip()
+    trace.tasks[5:21], trace.events[14] = Task.STOW, 0
+    assert measure("congestion", trace)["trip_delay"] == pytest.approx(16 / 8)
+
+
 def test_an_order_for_the_shelf_that_it_carries_is_another_trip() -> None:
     """With `reissue_lifted` the station asks again for a shelf that has not gone back."""
     trace = a_round_trip()
