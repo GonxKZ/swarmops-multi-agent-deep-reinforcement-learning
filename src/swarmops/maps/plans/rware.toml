@@ -1,0 +1,5 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+rware-tiny = { columns = 3, heights = [8], gap = true }
+rware-small = { columns = 3, heights = [8, 8], gap = true }
+rware-medium = { columns = 5, heights = [8, 8], gap = true }
+rware-large = { columns = 5, heights = [8, 8, 8], gap = true }

@@ -1,0 +1,17 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+validation-000 = { columns = 2, heights = [2, 6, 2, 5], stations = 3 }
+validation-001 = { columns = 2, heights = [8, 2, 5] }
+validation-002 = { columns = 3, heights = [4, 7] }
+validation-003 = { columns = 2, heights = [2, 4, 6, 3] }
+validation-004 = { columns = 2, heights = [7, 5, 4] }
+validation-005 = { columns = 3, heights = [7, 5], stations = 3 }
+validation-006 = { columns = 2, heights = [6, 2, 2, 4], stations = 3 }
+validation-007 = { columns = 2, heights = [4, 4, 6] }
+validation-008 = { columns = 3, heights = [8, 4], stations = 4 }
+validation-009 = { columns = 2, heights = [2, 3, 5, 4], stations = 3 }
+validation-010 = { columns = 2, heights = [8, 3, 4] }
+validation-011 = { columns = 3, heights = [8, 2], stations = 3 }
+validation-012 = { columns = 2, heights = [2, 4, 3, 3] }
+validation-013 = { columns = 2, heights = [4, 5, 5], stations = 3 }
+validation-014 = { columns = 3, heights = [8, 3] }
+validation-015 = { columns = 2, heights = [4, 4, 5, 2] }

@@ -1,0 +1,49 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "test"
+maps = [
+  "test-large-000",
+  "test-large-001",
+  "test-large-002",
+  "test-large-003",
+  "test-large-004",
+  "test-large-005",
+  "test-large-006",
+  "test-large-007"
+]
+fingerprints = [
+  "8db2be29943162630ecfc48cf2be2843616b4a55e72d17892058a923b8a6c353",
+  "5c54a45b57099f4f1c6c87d27a27928a5459ee8e7ebd6e7f9f6c203c07d217b0",
+  "fcac1bf5b35622d8e99f27db7d5db201377fab23a89cf2e61209cfc1ea137e2c",
+  "975e1d8182423ff355c5ffb9f481f1ba2cbffc08139ede512cfde59acb02c884",
+  "7f4442fd954ed551ae75fa9d3ee2b11e1cb1237612325e0422710a375a3a6381",
+  "3535a90447d0e303af1f5219251ba55a3af65f9595e15eb4ff76eff4538fac18",
+  "52ff262cf3ea4e98a2eeb9e414b74673b29c9d6326df7a6a5eda8bffef27726b",
+  "06cab3eecc72b7d78f83c0eae5cc4478d8c53d96bd4d9cc44f2a769a813b6a15"
+]
+episodes_per_map = 40
+first_env = 3_001_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 24
+open_orders = 24
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

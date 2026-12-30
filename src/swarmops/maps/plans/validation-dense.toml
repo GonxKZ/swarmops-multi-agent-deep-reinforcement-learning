@@ -1,0 +1,5 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+validation-dense-000 = { columns = 3, heights = [4, 6, 8, 5], stations = 3 }
+validation-dense-001 = { columns = 4, heights = [3, 2, 4, 8], stations = 3 }
+validation-dense-002 = { columns = 2, heights = [6, 2, 2, 6], aisle = 2, stations = 4 }
+validation-dense-003 = { columns = 5, heights = [3, 6, 2] }

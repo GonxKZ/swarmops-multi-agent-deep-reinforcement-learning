@@ -8,20 +8,11 @@ import pytest
 from swarmops.contracts.evaluation import Suite
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules
-from swarmops.maps import catalogue
-from swarmops.maps.catalogue import load_map, load_suite, open_suite
+from swarmops.maps.catalogue import load_map, load_plans, load_suite, names, open_suite
+from swarmops.maps.generator import BlockPlan, DrawnPlan
 from swarmops.simulators.reference import Reference
 
 PACKAGE = Path(str(files("swarmops.maps")))
-
-
-@pytest.fixture
-def shelf(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """An empty catalogue."""
-    for name in ("plans", "suites"):
-        (tmp_path / name).mkdir()
-    monkeypatch.setattr(catalogue, "_FOLDER", tmp_path)
-    return tmp_path
 
 
 def suite_of(maps: list[WarehouseMap], **changes: object) -> Suite:
@@ -48,10 +39,11 @@ def maps(shelf: Path) -> list[WarehouseMap]:
     return floors
 
 
-@pytest.mark.parametrize("path", sorted(PACKAGE.glob("plans/*")), ids=lambda path: path.name)
-def test_every_plan_of_the_package_is_a_warehouse(path: Path) -> None:
-    assert path.suffix == ".toml"
-    assert load_map(path.stem).name == path.stem
+def test_every_plan_of_the_package_is_a_warehouse() -> None:
+    assert all(path.suffix == ".toml" for path in PACKAGE.glob("plans/*"))
+    assert len(names("plans")) > len(list(PACKAGE.glob("plans/*")))
+    for name, plan in zip(names("plans"), load_plans(names("plans")), strict=True):
+        assert plan.build(name).name == name
 
 
 @pytest.mark.parametrize("path", sorted(PACKAGE.glob("suites/*")), ids=lambda path: path.name)
@@ -67,6 +59,31 @@ def test_a_plan_is_a_drawing_in_a_file(shelf: Path) -> None:
     (shelf / "plans" / "small.toml").write_text('seconds_per_step = 2.5\nrows = ["X.", ".G"]\n')
     floor = load_map("small")
     assert (floor.name, floor.rows, floor.seconds_per_step) == ("small", ("X.", ".G"), 2.5)
+
+
+def test_or_the_numbers_that_the_generator_takes(shelf: Path) -> None:
+    (shelf / "plans" / "mine.toml").write_text("columns = 2\nheights = [2]\n")
+    assert load_plans(["mine"]) == [BlockPlan(columns=2, heights=(2,))]
+    assert load_map("mine").rows == (".......", ".XX.XX.", ".XX.XX.", ".......", "..GG...")
+
+
+def test_a_whole_set_fits_in_a_file_with_a_table_for_each_plan(shelf: Path) -> None:
+    (shelf / "plans" / "some.toml").write_text(
+        'some-0 = { columns = 2, heights = [2, 3] }\n[some-1]\nrows = ["X.G"]\n[other]\nrows = ["XG"]\n'
+    )
+    (shelf / "plans" / "alone.toml").write_text('rows = ["X..G"]\n')
+    assert names("plans") == ("alone", "other", "some-0", "some-1")
+    assert load_plans(["some-1", "some-0"]) == [DrawnPlan(rows=("X.G",)), BlockPlan(columns=2, heights=(2, 3))]
+    assert [load_map(name).rows for name in ("other", "alone")] == [("XG",), ("X..G",)]
+    with pytest.raises(ValueError, match=r"'some' is not one of the plans: alone, other, some-0 to some-1$"):
+        load_map("some")
+
+
+def test_two_plans_cannot_have_the_same_name(shelf: Path) -> None:
+    (shelf / "plans" / "some.toml").write_text('twice = { rows = ["XG"] }\n')
+    (shelf / "plans" / "twice.toml").write_text('rows = ["X.G"]\n')
+    with pytest.raises(ValueError, match=r"plans/twice.toml: there is already another plan called 'twice'"):
+        load_map("twice")
 
 
 @pytest.mark.parametrize(
@@ -89,7 +106,11 @@ def test_only_names_of_the_catalogue_open_a_file(name: str) -> None:
         ('rows = ["X.G"]\nseconds_per_step = 0', "seconds_per_step"),
         ('rows = ["X.G"]\nseconds_per_step = inf', "seconds_per_step"),
         ('rows = "X.G"', "rows"),
-        ("rows = [", "odd.toml"),
+        ("rows = [", r"^plans/odd\.toml: "),
+        ("", "rows"),
+        ("columns = 2\nheights = [2, 20]", "heights"),
+        ("columns = 2\nheights = [2]\nrow = 3", "row"),
+        ("columns = 2\nheights = [2]\ngap = true", "map 'odd'.*odd number"),
     ],
 )
 def test_a_wrong_plan_says_what_is_wrong(shelf: Path, text: str, reason: str) -> None:
@@ -101,6 +122,9 @@ def test_a_wrong_plan_says_what_is_wrong(shelf: Path, text: str, reason: str) ->
 def test_a_wrong_suite_says_what_is_wrong(shelf: Path) -> None:
     (shelf / "suites" / "odd.toml").write_text('split = "holiday"\nmaps = ["demo"]\nepisode = 4\n')
     with pytest.raises(ValueError, match=r"(?s)split.*fingerprints.*episode\b.*Extra inputs"):
+        load_suite("odd")
+    (shelf / "suites" / "odd.toml").write_bytes(b'split = "caf\xe9"')  # not UTF-8
+    with pytest.raises(ValueError, match=r"^suites/odd\.toml: .*0xe9"):
         load_suite("odd")
 
 

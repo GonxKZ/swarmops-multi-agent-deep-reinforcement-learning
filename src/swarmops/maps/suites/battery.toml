@@ -1,0 +1,49 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "validation"
+maps = [
+  "battery-000",
+  "battery-001",
+  "battery-002",
+  "battery-003",
+  "battery-004",
+  "battery-005",
+  "battery-006",
+  "battery-007"
+]
+fingerprints = [
+  "d0d3b772a0c522b5987de7c907c975c915d8b076b155ff176f6596d98a0b49f4",
+  "923dc933e781f7b50b0a7672a425716da28ddff3b42f57d8453320d27d0bc5ce",
+  "c3f4258a90b6a9c3300306670a0ba6fe6f25b54a27d8f765cc64fc4a74b2bd40",
+  "505645fcba789f7e0c0ea096097f678612082524813c1df43db5749e23059812",
+  "06dff0046bb5331e546e3deb3e117d3766817648bd9619e27dd2b3c582704586",
+  "3f943af673d7e60734a333e7ecbd3a6a3d725d4a9175c3163eac6e9fe123feda",
+  "9c42503e93f9967dad36c8fed95f6e00f368a48be2d20ddc59fad1bc83ef0e88",
+  "bb2a5f6ecab0249f373285e90b67b99fd990cb3fd2e525bc4ac3323d1df70516"
+]
+episodes_per_map = 10
+first_env = 2_003_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 12
+open_orders = 12
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 600
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

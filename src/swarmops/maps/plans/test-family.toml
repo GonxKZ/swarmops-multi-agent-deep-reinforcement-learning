@@ -1,0 +1,33 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+test-family-000 = { columns = 2, heights = [3, 4, 3, 3], stations = 4 }
+test-family-001 = { columns = 2, heights = [4, 5, 7], stations = 3 }
+test-family-002 = { columns = 3, heights = [6, 2] }
+test-family-003 = { columns = 2, heights = [2, 4, 6, 2], stations = 4 }
+test-family-004 = { columns = 2, heights = [4, 4, 7], stations = 4 }
+test-family-005 = { columns = 3, heights = [6, 6] }
+test-family-006 = { columns = 2, heights = [2, 4, 4, 5], stations = 4 }
+test-family-007 = { columns = 2, heights = [2, 7, 4], stations = 4 }
+test-family-008 = { columns = 3, heights = [6, 3] }
+test-family-009 = { columns = 2, heights = [2, 5, 6, 2], stations = 4 }
+test-family-010 = { columns = 2, heights = [7, 2, 5] }
+test-family-011 = { columns = 3, heights = [4, 4], stations = 4 }
+test-family-012 = { columns = 2, heights = [4, 5, 3, 2], stations = 3 }
+test-family-013 = { columns = 2, heights = [3, 7, 5], stations = 4 }
+test-family-014 = { columns = 3, heights = [6, 4] }
+test-family-015 = { columns = 2, heights = [4, 4, 2, 3], stations = 4 }
+test-family-016 = { columns = 2, heights = [8, 8], stations = 4 }
+test-family-017 = { columns = 3, heights = [4, 3, 2], stations = 4 }
+test-family-018 = { columns = 4, heights = [4, 3], stations = 3 }
+test-family-019 = { columns = 2, heights = [8, 7], stations = 4 }
+test-family-020 = { columns = 3, heights = [2, 3, 3], stations = 3 }
+test-family-021 = { columns = 4, heights = [3, 4] }
+test-family-022 = { columns = 2, heights = [5, 3], aisle = 2, stations = 4 }
+test-family-023 = { columns = 3, heights = [2, 2, 5] }
+test-family-024 = { columns = 4, heights = [3, 3], stations = 4 }
+test-family-025 = { columns = 2, heights = [6, 2], aisle = 2, stations = 4 }
+test-family-026 = { columns = 3, heights = [3, 2, 2], stations = 4 }
+test-family-027 = { columns = 4, heights = [2, 5], stations = 4 }
+test-family-028 = { columns = 2, heights = [7, 8], stations = 4 }
+test-family-029 = { columns = 3, heights = [4, 2, 3] }
+test-family-030 = { columns = 4, heights = [5, 2], stations = 3 }
+test-family-031 = { columns = 2, heights = [3, 5], aisle = 2, stations = 4 }

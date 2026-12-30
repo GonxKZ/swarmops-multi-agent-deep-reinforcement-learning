@@ -1,0 +1,17 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+train-dense-000 = { columns = 3, heights = [4, 6, 7, 7], stations = 3 }
+train-dense-001 = { columns = 4, heights = [6, 3, 5, 4], stations = 4 }
+train-dense-002 = { columns = 2, heights = [4, 6, 5, 3], aisle = 2, stations = 3 }
+train-dense-003 = { columns = 5, heights = [6, 2, 4], stations = 4 }
+train-dense-004 = { columns = 4, heights = [2, 7, 7] }
+train-dense-005 = { columns = 2, heights = [8, 2, 8], aisle = 2, stations = 4 }
+train-dense-006 = { columns = 5, heights = [5, 3, 2, 3], stations = 3 }
+train-dense-007 = { columns = 6, heights = [6, 3, 2], stations = 3 }
+train-dense-008 = { columns = 7, heights = [5, 3], stations = 3 }
+train-dense-009 = { columns = 6, heights = [5, 8], stations = 4 }
+train-dense-010 = { columns = 3, heights = [8, 4], aisle = 2 }
+train-dense-011 = { columns = 5, heights = [5, 2], aisle = 2, stations = 3 }
+train-dense-012 = { columns = 7, heights = [4, 2, 2] }
+train-dense-013 = { columns = 5, heights = [8], aisle = 2 }
+train-dense-014 = { columns = 6, heights = [7], aisle = 2, stations = 4 }
+train-dense-015 = { columns = 6, heights = [2, 2, 2, 2], stations = 3 }

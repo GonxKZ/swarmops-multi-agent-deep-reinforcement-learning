@@ -1,0 +1,35 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "calibration"
+maps = [
+  "rware-small"
+]
+fingerprints = [
+  "8676ca93998a9fdc90120ebb8b31bfd9ef4ec024f968a2d21ff45072db6cb58e"
+]
+episodes_per_map = 20
+first_env = 2_024_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 4
+open_orders = 24
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

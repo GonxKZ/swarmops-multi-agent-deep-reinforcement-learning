@@ -1,0 +1,9 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+test-dense-000 = { columns = 3, heights = [4, 3, 6, 8], stations = 4 }
+test-dense-001 = { columns = 4, heights = [5, 3, 5, 4] }
+test-dense-002 = { columns = 2, heights = [3, 8, 4, 3], aisle = 2 }
+test-dense-003 = { columns = 5, heights = [3, 7, 2] }
+test-dense-004 = { columns = 4, heights = [4, 5, 8] }
+test-dense-005 = { columns = 2, heights = [7, 8, 2], aisle = 2 }
+test-dense-006 = { columns = 5, heights = [3, 2, 3, 3], stations = 3 }
+test-dense-007 = { columns = 6, heights = [4, 5, 2], stations = 3 }

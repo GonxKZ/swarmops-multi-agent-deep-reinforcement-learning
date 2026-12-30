@@ -1,0 +1,65 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "validation"
+maps = [
+  "validation-000",
+  "validation-001",
+  "validation-002",
+  "validation-003",
+  "validation-004",
+  "validation-005",
+  "validation-006",
+  "validation-007",
+  "validation-008",
+  "validation-009",
+  "validation-010",
+  "validation-011",
+  "validation-012",
+  "validation-013",
+  "validation-014",
+  "validation-015"
+]
+fingerprints = [
+  "0aaa738a66e0804511f416ec858a098d8732b0a25d782c4379e424b809c56edd",
+  "0a6d81a7577b86e2f51c09797485cf81ebab550f40e912970c90d51fe987c80c",
+  "b7211ccb362c270fb0a6f1260604212d0b99b34acd6f1e4c1dd1bf4b5ed92e3b",
+  "8f30fabf7037b2a136e429c0029cde7ba821776645d8e89adfab296b1b84769b",
+  "8400978a303059e0c549cc189210ce344d14d31e316443d6044bf01b0420412e",
+  "7d95dd00478ce4ba35fe25b7ccba960505568e1aae65a4b6b5906119b5a84945",
+  "fc6523f7977b5d617bcbcf2e04eecdcd5cc3477c910059abdd36ff4d006536d3",
+  "738d7a2343b4745c43d4f53ee75c2bda4bf2b291b21b0df473fbfd1a7112b59e",
+  "25a83e9f591fc6ea6963d579346db5b413205380d2b1715aa445c30eced74bac",
+  "93135ae8f481cb54b76e9ad3e1e94385078f4d6cf37d0a49a864258d85bf441d",
+  "446274c329b46ae2a7d553c9b7c86c5176c2cef1c59115188fb6a9081446d265",
+  "4ecadacac543cfa33c8f61ab2b4256166388ccb1bea1cb162dd38907fff052a6",
+  "e3c8a08f28dae109342dfae5c2f3ead107923909885a9f68ec982e002a8d9e9c",
+  "ea6ff71b681ebec6286e19aafd0e94872af5a89b06c92c3b808f1be7678f926f",
+  "72c06886ae224ba1af2dfb4753c095a13df204464ebc2bc4f24603378464c78b",
+  "2133215cc80799ac33b244d0dc79ee4a7fe8244513f6215cb57093943312ab1e"
+]
+episodes_per_map = 2
+first_env = 2_000_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 12
+open_orders = 12
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

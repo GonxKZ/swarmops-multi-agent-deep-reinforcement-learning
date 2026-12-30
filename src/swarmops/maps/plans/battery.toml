@@ -1,0 +1,9 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+battery-000 = { columns = 2, heights = [2, 6, 2, 5], stations = 3, chargers = 4 }
+battery-001 = { columns = 2, heights = [8, 2, 5], chargers = 4 }
+battery-002 = { columns = 3, heights = [4, 7], chargers = 4 }
+battery-003 = { columns = 2, heights = [2, 4, 6, 3], chargers = 4 }
+battery-004 = { columns = 2, heights = [7, 5, 4], chargers = 4 }
+battery-005 = { columns = 3, heights = [7, 5], stations = 3, chargers = 4 }
+battery-006 = { columns = 2, heights = [6, 2, 2, 4], stations = 3, chargers = 4 }
+battery-007 = { columns = 2, heights = [4, 4, 6], chargers = 4 }

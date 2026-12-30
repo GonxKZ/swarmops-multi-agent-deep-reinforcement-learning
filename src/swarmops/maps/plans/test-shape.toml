@@ -1,0 +1,9 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+test-shape-000 = { columns = 2, heights = [2, 2, 3, 2], stations = 4, two_sided = true, missing = 1, pillars = 4, seed = 8 }
+test-shape-001 = { columns = 2, heights = [2, 2, 6], stations = 3, two_sided = true, missing = 2, pillars = 3, seed = 31 }
+test-shape-002 = { columns = 3, heights = [4, 4], stations = 3, two_sided = true, missing = 1, pillars = 2, seed = 42 }
+test-shape-003 = { columns = 2, heights = [5, 2, 2, 3], stations = 4, two_sided = true, missing = 1, pillars = 2, seed = 48 }
+test-shape-004 = { columns = 2, heights = [5, 2, 5], two_sided = true, missing = 1, pillars = 3, seed = 70 }
+test-shape-005 = { columns = 3, heights = [4, 4], two_sided = true, missing = 1, pillars = 3, seed = 88 }
+test-shape-006 = { columns = 2, heights = [5, 2, 2, 2], two_sided = true, missing = 1, pillars = 2, seed = 102 }
+test-shape-007 = { columns = 2, heights = [4, 4, 2], stations = 4, two_sided = true, missing = 1, pillars = 3, seed = 124 }

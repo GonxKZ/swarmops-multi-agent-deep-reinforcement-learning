@@ -1,0 +1,129 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+train-000 = { columns = 2, heights = [2, 3, 4, 2], stations = 3 }
+train-001 = { columns = 2, heights = [4, 7, 5] }
+train-002 = { columns = 3, heights = [4, 8], stations = 4 }
+train-003 = { columns = 2, heights = [8], aisle = 2 }
+train-004 = { columns = 4, heights = [7], stations = 3 }
+train-005 = { columns = 5, heights = [6], stations = 3 }
+train-006 = { columns = 5, heights = [2, 2], stations = 3 }
+train-007 = { columns = 6, heights = [4], stations = 3 }
+train-008 = { columns = 2, heights = [5, 2, 2, 3], stations = 4 }
+train-009 = { columns = 2, heights = [7, 6, 4], stations = 3 }
+train-010 = { columns = 3, heights = [4, 6], stations = 4 }
+train-011 = { columns = 2, heights = [8], aisle = 2, stations = 4 }
+train-012 = { columns = 4, heights = [7], stations = 4 }
+train-013 = { columns = 5, heights = [4], stations = 4 }
+train-014 = { columns = 5, heights = [2, 2] }
+train-015 = { columns = 6, heights = [3] }
+train-016 = { columns = 2, heights = [2, 4, 5, 3], stations = 4 }
+train-017 = { columns = 2, heights = [4, 7, 6], stations = 4 }
+train-018 = { columns = 3, heights = [7, 3], stations = 4 }
+train-019 = { columns = 2, heights = [8], aisle = 2, stations = 3 }
+train-020 = { columns = 4, heights = [7] }
+train-021 = { columns = 5, heights = [5], stations = 3 }
+train-022 = { columns = 5, heights = [2, 2], stations = 4 }
+train-023 = { columns = 6, heights = [4], stations = 4 }
+train-024 = { columns = 2, heights = [3, 4, 2, 4] }
+train-025 = { columns = 2, heights = [5, 7, 4], stations = 4 }
+train-026 = { columns = 3, heights = [5, 4], stations = 3 }
+train-027 = { columns = 4, heights = [8] }
+train-028 = { columns = 5, heights = [6], stations = 4 }
+train-029 = { columns = 6, heights = [3], stations = 4 }
+train-030 = { columns = 2, heights = [3, 5, 2, 3], stations = 4 }
+train-031 = { columns = 2, heights = [6, 5, 2], stations = 3 }
+train-032 = { columns = 3, heights = [5, 3], stations = 3 }
+train-033 = { columns = 4, heights = [8], stations = 4 }
+train-034 = { columns = 5, heights = [4], stations = 3 }
+train-035 = { columns = 6, heights = [4] }
+train-036 = { columns = 2, heights = [2, 6, 3, 2], stations = 3 }
+train-037 = { columns = 2, heights = [4, 8, 2], stations = 3 }
+train-038 = { columns = 3, heights = [5, 5] }
+train-039 = { columns = 4, heights = [8], stations = 3 }
+train-040 = { columns = 5, heights = [5], stations = 4 }
+train-041 = { columns = 6, heights = [3], stations = 3 }
+train-042 = { columns = 2, heights = [4, 3, 4, 2], stations = 3 }
+train-043 = { columns = 2, heights = [5, 8, 4] }
+train-044 = { columns = 3, heights = [4, 5], stations = 4 }
+train-045 = { columns = 5, heights = [5] }
+train-046 = { columns = 2, heights = [2, 7, 2, 2], stations = 3 }
+train-047 = { columns = 2, heights = [6, 2, 5] }
+train-048 = { columns = 3, heights = [5, 6] }
+train-049 = { columns = 5, heights = [4] }
+train-050 = { columns = 2, heights = [4, 6, 2, 2] }
+train-051 = { columns = 2, heights = [2, 8, 7], stations = 3 }
+train-052 = { columns = 3, heights = [4, 6] }
+train-053 = { columns = 5, heights = [6] }
+train-054 = { columns = 2, heights = [3, 3, 4, 2], stations = 4 }
+train-055 = { columns = 2, heights = [4, 6, 6], stations = 4 }
+train-056 = { columns = 3, heights = [5, 5], stations = 3 }
+train-057 = { columns = 2, heights = [2, 7, 3, 2], stations = 3 }
+train-058 = { columns = 2, heights = [8, 3, 6], stations = 4 }
+train-059 = { columns = 3, heights = [5, 7], stations = 4 }
+train-060 = { columns = 2, heights = [5, 2, 4, 3], stations = 3 }
+train-061 = { columns = 2, heights = [7, 4, 5] }
+train-062 = { columns = 3, heights = [3, 5], stations = 4 }
+train-063 = { columns = 2, heights = [3, 5, 2, 5], stations = 3 }
+train-064 = { columns = 2, heights = [6, 4, 7], stations = 3 }
+train-065 = { columns = 3, heights = [3, 6] }
+train-066 = { columns = 2, heights = [2, 4, 2, 4], stations = 3 }
+train-067 = { columns = 2, heights = [2, 5, 6] }
+train-068 = { columns = 3, heights = [3, 8] }
+train-069 = { columns = 2, heights = [5, 2, 2, 2] }
+train-070 = { columns = 2, heights = [3, 3, 7], stations = 4 }
+train-071 = { columns = 3, heights = [5, 6], stations = 4 }
+train-072 = { columns = 2, heights = [2, 2, 2, 4], stations = 3 }
+train-073 = { columns = 2, heights = [4, 8, 2] }
+train-074 = { columns = 3, heights = [3, 8], stations = 4 }
+train-075 = { columns = 2, heights = [3, 3, 5, 3], stations = 4 }
+train-076 = { columns = 2, heights = [7, 2, 8] }
+train-077 = { columns = 3, heights = [2, 7], stations = 3 }
+train-078 = { columns = 2, heights = [3, 3, 2, 3] }
+train-079 = { columns = 2, heights = [4, 8, 3], stations = 3 }
+train-080 = { columns = 3, heights = [7, 4], stations = 4 }
+train-081 = { columns = 2, heights = [4, 4, 2, 5], stations = 4 }
+train-082 = { columns = 2, heights = [7, 4, 6], stations = 3 }
+train-083 = { columns = 3, heights = [3, 8], stations = 3 }
+train-084 = { columns = 2, heights = [2, 7, 3, 2], stations = 4 }
+train-085 = { columns = 2, heights = [7, 5, 2], stations = 4 }
+train-086 = { columns = 3, heights = [3, 6], stations = 3 }
+train-087 = { columns = 2, heights = [4, 2, 3, 5], stations = 4 }
+train-088 = { columns = 2, heights = [5, 3, 8], stations = 3 }
+train-089 = { columns = 3, heights = [7, 3], stations = 3 }
+train-090 = { columns = 2, heights = [2, 3, 4, 5] }
+train-091 = { columns = 2, heights = [7, 2, 7] }
+train-092 = { columns = 3, heights = [6, 5], stations = 4 }
+train-093 = { columns = 2, heights = [5, 4, 4, 2], stations = 3 }
+train-094 = { columns = 2, heights = [6, 6, 2], stations = 4 }
+train-095 = { columns = 3, heights = [3, 5] }
+train-096 = { columns = 2, heights = [3, 3, 4, 2] }
+train-097 = { columns = 2, heights = [3, 5, 6] }
+train-098 = { columns = 3, heights = [5, 4] }
+train-099 = { columns = 2, heights = [4, 2, 3, 4] }
+train-100 = { columns = 2, heights = [2, 5, 8], stations = 4 }
+train-101 = { columns = 3, heights = [2, 8], stations = 4 }
+train-102 = { columns = 2, heights = [5, 3, 4, 2], stations = 4 }
+train-103 = { columns = 2, heights = [6, 4, 7] }
+train-104 = { columns = 3, heights = [2, 8] }
+train-105 = { columns = 2, heights = [2, 4, 2, 6], stations = 3 }
+train-106 = { columns = 2, heights = [6, 5, 4] }
+train-107 = { columns = 3, heights = [3, 5], stations = 3 }
+train-108 = { columns = 2, heights = [4, 3, 5, 3], stations = 4 }
+train-109 = { columns = 2, heights = [2, 6, 7] }
+train-110 = { columns = 3, heights = [3, 6], stations = 4 }
+train-111 = { columns = 2, heights = [4, 4, 3, 2], stations = 4 }
+train-112 = { columns = 2, heights = [5, 7, 2], stations = 4 }
+train-113 = { columns = 3, heights = [3, 7], stations = 3 }
+train-114 = { columns = 2, heights = [4, 3, 4, 2] }
+train-115 = { columns = 2, heights = [5, 4, 4], stations = 3 }
+train-116 = { columns = 3, heights = [4, 8], stations = 3 }
+train-117 = { columns = 2, heights = [2, 6, 4, 3], stations = 4 }
+train-118 = { columns = 2, heights = [7, 5, 5] }
+train-119 = { columns = 3, heights = [3, 7], stations = 4 }
+train-120 = { columns = 2, heights = [4, 2, 6, 3] }
+train-121 = { columns = 2, heights = [4, 6, 7] }
+train-122 = { columns = 3, heights = [2, 7], stations = 4 }
+train-123 = { columns = 2, heights = [5, 2, 2, 6], stations = 4 }
+train-124 = { columns = 2, heights = [8, 5, 3], stations = 3 }
+train-125 = { columns = 3, heights = [5, 5], stations = 4 }
+train-126 = { columns = 2, heights = [4, 3, 6, 2] }
+train-127 = { columns = 2, heights = [3, 4, 7], stations = 3 }

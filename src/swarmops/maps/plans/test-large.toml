@@ -1,0 +1,9 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+test-large-000 = { columns = 3, heights = [7, 4, 8, 7] }
+test-large-001 = { columns = 4, heights = [4, 3, 5, 5] }
+test-large-002 = { columns = 2, heights = [5, 7, 2, 4], aisle = 2, stations = 4 }
+test-large-003 = { columns = 5, heights = [2, 6, 6], stations = 3 }
+test-large-004 = { columns = 4, heights = [5, 3, 8] }
+test-large-005 = { columns = 2, heights = [3, 8, 5], aisle = 2 }
+test-large-006 = { columns = 5, heights = [3, 2, 2, 3], stations = 4 }
+test-large-007 = { columns = 6, heights = [4, 2, 5] }

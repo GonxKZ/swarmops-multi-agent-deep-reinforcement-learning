@@ -1,0 +1,35 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "train"
+maps = [
+  "train-000"
+]
+fingerprints = [
+  "fef539e7d313e7bf8c8bbdc6f10f88cc73778c3537f3be0c9b4a36420cd5e958"
+]
+episodes_per_map = 1_000_000
+first_env = 0
+seed = 2
+demand_seed = 2
+
+[rules]
+robots = 12
+open_orders = 12
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20
