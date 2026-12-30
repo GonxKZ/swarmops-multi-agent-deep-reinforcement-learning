@@ -151,6 +151,14 @@ class Diligent(Restless):
         return {"forward": int(self._forward[env])}
 
 
+class Lazy(Diligent):
+    """It waits in one step out of two."""
+
+    def act(self, simulator: Simulator, step: StepArrays, goals: Goals, actions: NDArray[np.uint8]) -> None:
+        super().act(simulator, step, goals, actions)
+        actions[simulator.state.step % 2 == 0] = Action.WAIT
+
+
 def told(trace: EpisodeTrace) -> dict[str, object]:
     """All that a trace says, but for the time that it took, written so that two of them can be compared."""
     values = {field.name: getattr(trace, field.name) for field in fields(trace) if field.name != "decision_ms"}
@@ -164,15 +172,28 @@ def test_traces_can_be_asked_for_while_something_else_is_played(drawn_maps: dict
     game = Game(rules, Batch(3), [drawn_maps["open"]], np.zeros((0, 3, 2), np.uint8))
 
     def two_players() -> tuple[Iterator[EpisodeTrace], Iterator[EpisodeTrace]]:
-        """On the same simulator: the second one gets the next episode of each warehouse."""
+        """On the same simulator, and the second one with less to do."""
         simulator, suite = open_game(game)
-        dispatcher, controller = DISPATCHERS.build(Component(name="nearest")), Diligent()
-        return play(simulator, dispatcher, controller, suite), play(simulator, dispatcher, controller, suite)
+        dispatcher = DISPATCHERS.build(Component(name="nearest"))
+        return play(simulator, dispatcher, Diligent(), suite), play(simulator, dispatcher, Lazy(), suite)
 
     first, second = two_players()
     apart = [list(map(told, first)), list(map(told, second))]
+    assert apart[0] != apart[1]
     pairs = list(zip(*two_players(), strict=True))
     assert [[told(pair[player]) for pair in pairs] for player in range(2)] == apart
+
+
+def test_a_simulator_that_has_played_gives_the_same_scenarios_again(drawn_maps: dict[str, WarehouseMap]) -> None:
+    """A suite is a closed list: there is no second episode of a warehouse in it."""
+    rules = Rules(robots=2, open_orders=4, arrivals_per_step=0.5, episode_steps=40)
+    simulator, suite = open_game(Game(rules, Batch(3), [drawn_maps["open"]], np.zeros((0, 3, 2), np.uint8)))
+    dispatcher = DISPATCHERS.build(Component(name="nearest"))
+    first = list(play(simulator, dispatcher, Diligent(), suite))
+    simulator.restart(1, 7)  # nor does it matter what somebody else has done with it
+    second = list(play(simulator, dispatcher, Diligent(), suite))
+    assert [trace.scenario.episode for trace in second] == [0, 0, 0]
+    assert list(map(told, second)) == list(map(told, first))
 
 
 class Thinker(Restless):
