@@ -91,7 +91,7 @@ Una zona está congestionada cuando hay más robots y pasan menos. Eso no se ve 
 
 Para saber cuánto se pierde por estorbarse, se juega lo mismo con `--simulator ghost`, donde los robots se atraviesan, y se comparan los dos. Lo que falta para llegar a 1 en la línea `B / A` es lo que se pierde.
 
-`trip_delay` dice cuántas veces más han tardado los viajes terminados que si no hubiera habido nadie en medio. Un viaje de ida va desde que el robot recibe el último pedido hasta que lo entrega, y uno de vuelta, desde ahí hasta que suelta la estantería. Lo que habría tardado es `Goals.remaining` al empezar. Los pasos en los que el robot no obedece, porque levanta una estantería, le están sirviendo o está averiado, no son tráfico y no se cuentan.
+`trip_delay` dice cuántas veces más han tardado los viajes terminados que si no hubiera habido nadie en medio. Un viaje de ida va desde que el robot recibe el encargo hasta que lo entrega, y si se lo cambian por el camino, desde el cambio. Uno de vuelta va desde la entrega hasta que suelta la estantería. Lo que habría tardado es `Goals.remaining` al empezar. Los pasos en los que el robot no obedece, porque levanta una estantería, le están sirviendo o está averiado, no son tráfico y no se cuentan.
 
 ## Reparto del trabajo
 
@@ -129,7 +129,7 @@ Solo aparecen con `--batch 1 --threads 1`. Si juegan 32 almacenes a la vez, divi
 | `deadlocks` | **Bloqueo mutuo**: no puede acercarse a su meta aunque todos cooperen, porque espera a un corro de robots que se esperan entre sí | 10 pasos |
 | `obstructions` | **Obstrucción**: tampoco, pero a quien espera es a un robot sin tarea que está parado en medio | 10 pasos |
 | `jams` | **Atasco**: tiene una tarea y no cambia de casilla, sea por lo que sea | 20 pasos |
-| `livelocks` | **Marcha sin progreso**: se mueve, pero no se acerca a su meta más de lo que ya ha estado | 40 pasos |
+| `livelocks` | **Marcha sin progreso**: tiene una tarea y se mueve, pero no se acerca a su meta más de lo que ya ha estado | 40 pasos |
 
 Cada nombre cuenta las rachas que llegan a esa longitud, por cada 1000 pasos de robot. `deadlock_share`, `obstruction_share`, `jam_share` y `livelock_share` son la parte de los pasos de robot que caen dentro de una de ellas.
 
@@ -152,7 +152,7 @@ mutuo        mutuo                         que avanza
 
 El corro de cuatro sí es un bloqueo cuando no se permite seguir de cerca. Todos estos casos, y otros, están dibujados en `tests/evaluation/test_stalls.py`, donde además se compara el detector con otra versión, escrita al pie de la letra, en cientos de situaciones al azar.
 
-En un atasco pueden coincidir varias cosas: quien espera 20 pasos en un bloqueo mutuo está también atascado. No cuenta quien está cargando o trabajando en su sitio, pero sí quien se ha averiado. Una marcha sin progreso, en cambio, no incluye los atascos.
+En un atasco pueden coincidir varias cosas: quien espera 20 pasos en un bloqueo mutuo está también atascado. Una marcha sin progreso, en cambio, no incluye los atascos. En ninguno de los dos cuenta quien está cargando o trabajando en su sitio, pero sí quien se ha averiado.
 
 Los umbrales son una elección, y están en `Thresholds`: lo bastante largos para que una cola que avanza no cuente. Los resultados que se comparen tienen que llevar los mismos.
 
@@ -174,16 +174,18 @@ De cada método salen la media, la desviación, el intervalo del 95 % y el valor
 
 | Línea | Qué dice |
 |---|---|
-| `with other training seeds` | Entre qué valores estaría la diferencia al entrenar otra vez, en estos mismos escenarios: intervalo de Welch, o de la t pareada si las redes son las mismas y solo cambia quien las usa |
+| `with other training seeds` | Entre qué valores está la diferencia que saldría de media al entrenar muchas veces, en estos mismos escenarios: intervalo de Welch, o de la t pareada si las redes son las mismas y solo cambia quien las usa |
 | `and with other maps too` | Lo mismo si además cambian los planos: se vuelven a sortear 10.000 veces las semillas y los planos, cada plano con todos sus episodios |
 | `B / A` | Qué parte de lo que consigue el primero consigue el otro, también con otras semillas y otros planos |
-| `p` | Probabilidad de ver una diferencia así si no hubiera ninguna. Con varias comparaciones va corregida por Holm. Al lado, la exacta: en qué parte de las formas de repartir los valores entre los dos salen igual de separados |
+| `p` | Probabilidad de ver una diferencia así de grande, o más, si no hubiera ninguna. Con varias comparaciones va corregida por Holm. Al lado, la exacta: en qué parte de las formas de repartir los valores entre los dos quedan tan separados como están, o más |
 | `answer` | Una de tres respuestas |
 
-Las tres respuestas dependen de un **margen**: la diferencia más pequeña que importa. Si no se dice otra cosa, es el 10 % de lo que consigue el primero.
+Si se comparan varios métodos con el primero, los intervalos se ensanchan para que todas las respuestas juntas fallen como mucho el 5 % de las veces: con tres, cada uno es del 98,33 %.
+
+Las tres respuestas dependen de un **margen**: la diferencia más pequeña que importa. Si no se dice otra cosa, es el 10 % de lo que consigue el primero. Se responde con el intervalo de la primera línea:
 
 - **`different`**: el intervalo entero cae más allá del margen.
-- **`equivalent`**: cabe dentro del margen, a los dos lados del cero.
+- **`equivalent`**: cabe dentro del margen, a los dos lados del cero. Aquí se mira el del 90 %, algo más corto que el que sale en la línea, que es lo mismo que hacer dos contrastes al 5 %, uno por cada lado.
 - **`not enough data`**: ni una cosa ni la otra. Puede que se sepa que la diferencia no es cero y no si importa.
 
 «No hay diferencia significativa» no es ninguna de las tres: con pocas semillas sale casi siempre, y no significa que dos métodos sean iguales.
@@ -206,5 +208,5 @@ Un conjunto de prueba solo se abre con `--final`, cuando ya no queda nada que de
 ## Lo que estas medidas no dicen
 
 - Cuánto tardaría un almacén de verdad. Un robot de aquí avanza una casilla por paso y gira en el sitio, sin acelerar ni frenar.
-- Con menos de cinco semillas, el intervalo que sortea otra vez semillas y planos se queda corto. El de Welch no.
+- Con tres semillas, el intervalo que habla de otros planos ve una diferencia que no existe el 14 % de las veces, y no el 5. [La decisión 0005](decisiones/0005-la-unidad-es-la-semilla.md) trae la tabla.
 - `compare` hace una pregunta cada vez. Quien prueba veinte medidas y enseña la que sale bien está haciendo veinte comparaciones, y la corrección no se entera.
