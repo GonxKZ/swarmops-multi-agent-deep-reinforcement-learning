@@ -9,10 +9,10 @@ permissions:
   contents: read
 
 jobs:
-  faults:
-    name: Deliberate faults
+  cost:
+    name: Cost of 64 bits
     runs-on: ubuntu-26.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -21,10 +21,34 @@ jobs:
         with:
           version-file: uv.lock
       - run: make setup
-      - run: uv run --no-sync python tmp/digest.py write
       - run: |
-          for shard in 0 1 2 3; do
-            uv run --no-sync python tmp/mutants.py "$RUNNER_TEMP/faults" "$shard/4" > "faults-$shard.log" 2>&1 &
-          done
-          wait
-          cat faults-*.log
+          grep --max-count 1 'model name' /proc/cpuinfo
+          uv run --no-sync python tmp/cost.py
+
+  warehouse:
+    name: ${{ matrix.learner }}, ${{ matrix.decisions }}, ${{ matrix.gains }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { learner: qmix, seeds: 2, decisions: 400000, options: '{}', gains: '{"last": 0.01, "weights": 0.4, "combine": 0.4, "shift": 0.01, "offset": 0.01}' }
+          - { learner: qmix, seeds: 2, decisions: 400000, options: '{}', gains: '{"last": 0.01, "shift": 0.01, "offset": 0.01}' }
+          - { learner: qmix, seeds: 2, decisions: 400000, options: '{}', gains: '{"hidden": 0.577, "last": 0.577, "weights": 0.577, "combine": 0.577, "shift": 0.577, "offset": 0.577}' }
+          - { learner: vdn, seeds: 2, decisions: 190000, options: '{"exploration_decay": 0.3}', gains: '{"last": 0.01}' }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - env:
+          LEARNER: ${{ matrix.learner }}
+          SEEDS: ${{ matrix.seeds }}
+          DECISIONS: ${{ matrix.decisions }}
+          OPTIONS: ${{ matrix.options }}
+          GAINS: ${{ matrix.gains }}
+        run: timeout 2400 uv run --no-sync python tmp/warehouse.py "$LEARNER" 2 "$SEEDS" 16 "$DECISIONS" "$OPTIONS"

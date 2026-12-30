@@ -1,6 +1,7 @@
 """Throwaway: train a learner in the 10 x 5 demo warehouse with the Python simulator, more or less as P09 will."""
 
 import json
+import os
 import sys
 import time
 from pathlib import Path
@@ -23,6 +24,27 @@ from swarmops.observer import Observer
 name, level, seeds, envs, decisions = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])
 options = json.loads(sys.argv[6]) if len(sys.argv) > 6 else {}
 torch.set_num_threads(4)
+GAINS = json.loads(os.environ.get("GAINS") or "{}")
+if GAINS:  # other sizes of the first weights
+    from swarmops.learning import q_learning
+    from swarmops.learning.actor import Actor
+    from swarmops.learning.mixers import Monotonic
+
+    usual = q_learning.initialise
+
+    def initialise(network, generators):
+        if isinstance(network, Actor):
+            places = {"hidden": [network.body.first, network.body.second], "last": [network.body.last]}
+        else:
+            assert isinstance(network, Monotonic)
+            places = {"hidden": [network.first, network.offset[0]], "weights": [network.weights], "combine": [network.combine],
+                      "shift": [network.shift], "offset": [network.offset[2]]}
+        for place, layers in places.items():
+            for layer in layers:
+                layer.gain = GAINS.get(place, layer.gain)
+        usual(network, generators)
+
+    q_learning.initialise = initialise
 suite, floor = load_suite("demo"), load_map("demo")
 rules, spec = suite.rules, ObservationSpec(level=level)
 ROBOTS, SCALE = rules.robots, 30.0
