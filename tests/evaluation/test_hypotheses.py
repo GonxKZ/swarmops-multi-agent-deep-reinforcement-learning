@@ -65,6 +65,19 @@ def test_nobody_changes_them_on_the_way(clone: Path, change: str | None) -> None
         hypotheses.commit()
 
 
+def test_somebody_has_deleted_them(clone: Path) -> None:
+    """The last commit that touched them is not the one that wrote them, and what there is now is in none."""
+    commit(clone, "experiments/hipotesis.md", "H1\n")
+    git(clone, "rm", "--quiet", "experiments/hipotesis.md")
+    commit(clone, ".gitignore", "experiments/\n")
+    with pytest.raises(ValueError, match="not in a commit"):
+        hypotheses.commit()
+    (clone / "experiments").mkdir()
+    (clone / "experiments" / "hipotesis.md").write_text("H1, now that I have seen the results\n")
+    with pytest.raises(ValueError, match="not in a commit"):
+        hypotheses.commit()
+
+
 def test_a_clone_without_its_history_does_not_know(
     clone: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

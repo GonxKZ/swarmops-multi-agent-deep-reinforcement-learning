@@ -14,14 +14,15 @@ def commit() -> str:
     It is an error if they are not in a commit just as they are now, or if nobody can tell.
     """
     try:
-        changed = _git("status", "--porcelain", "--ignored", "--", f":/{_FILE}")
+        tracked = _git("ls-files", "--", f":/{_FILE}")
+        changed = _git("status", "--porcelain", "--", f":/{_FILE}")
         shallow = _git("rev-parse", "--is-shallow-repository") == "true"
         written = _git("log", "-1", "--format=%H", "--", f":/{_FILE}")
     except (OSError, subprocess.SubprocessError) as error:
         raise ValueError(f"only a clone of the repository says which commit wrote {_FILE}") from error
     if shallow:
         raise ValueError(f"this clone does not say which commit wrote {_FILE}: run `git fetch --unshallow` first")
-    if changed or not written:
+    if changed or not tracked:
         raise ValueError(f"{_FILE} is not in a commit as it is now, and a test suite is opened to answer it")
     return written
 
