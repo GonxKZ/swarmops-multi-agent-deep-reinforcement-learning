@@ -38,10 +38,11 @@ def one_robot(
     return simulator
 
 
-def guide(simulator: Simulator, goals: Goals) -> NDArray[np.int8]:
+def guide(simulator: Simulator, goals: Goals, seen: NDArray[np.bool_] | None = None) -> NDArray[np.int8]:
+    """With a sensor that shows every cell, unless the test says otherwise."""
     side = 2 * simulator.rules.sensor_range + 1
     route = np.full((*goals.cell.shape, len(ROUTE) + side * side), 99, np.int8)
-    Guide(simulator).write(goals, route)
+    Guide(simulator).write(goals, np.ones((*goals.cell.shape, side, side), np.bool_) if seen is None else seen, route)
     return route
 
 
@@ -68,6 +69,16 @@ def test_without_a_goal_there_are_only_the_cells_that_it_cannot_enter(drawn_maps
     assert guide(simulator, Goals.allocate(1, 1))[0, 0].tolist() == [0, 0, 0, 0, NO, 0, NO, NO, 0, 0, NO, 0, 0]
 
 
+def test_a_shelf_that_the_sensor_has_missed_is_not_in_the_guide(drawn_maps: dict[str, WarehouseMap]) -> None:
+    """There is one ahead, to the right. The wall on the other side does not depend on the sensor: it is in the map."""
+    simulator = one_robot(drawn_maps["open"], (3, 0), Heading.NORTH, load=3)
+    goals, seen = Goals.allocate(1, 1), np.ones((1, 1, 3, 3), np.bool_)
+    goals.task[0], goals.cell[0], goals.remaining[0] = Task.FETCH, simulator.layout.cell(1, 1), 9
+    assert guide(simulator, goals, seen)[0, 0, 4:].tolist() == [NO, 1, NO, NO, 0, -1, NO, -1, -2]
+    seen[0, 0, 0] = False
+    assert guide(simulator, goals, seen)[0, 0, 4:].tolist() == [NO, 1, 2, NO, 0, -1, NO, -1, -2]
+
+
 def test_a_robot_can_always_stand_where_it_is() -> None:
     """Even with its shelf over another one on the floor. That only happens when robots go through each other."""
     floor = WarehouseMap.from_rows("small", ["XX", ".G"])
@@ -75,7 +86,7 @@ def test_a_robot_can_always_stand_where_it_is() -> None:
     assert guide(simulator, Goals.allocate(1, 1))[0, 0].tolist() == [0, 0, 0, 0, NO, NO, NO, NO, 0, 0, NO, 0, 0]
 
 
-def by_definition(simulator: Simulator, goals: Goals) -> NDArray[np.int64]:
+def by_definition(simulator: Simulator, goals: Goals, seen: NDArray[np.bool_]) -> NDArray[np.int64]:
     state, layout, reach = simulator.state, simulator.layout, simulator.rules.sensor_range
     route = np.zeros((*goals.cell.shape, len(ROUTE) + (2 * reach + 1) ** 2), np.int64)
     for env, robot in product(range(simulator.batch.envs), range(simulator.rules.robots)):
@@ -97,7 +108,8 @@ def by_definition(simulator: Simulator, goals: Goals) -> NDArray[np.int64]:
         for k, (i, j) in enumerate(product(range(-reach, reach + 1), repeat=2)):
             there = (row + i, column + j)
             enters = 0 <= there[0] < flags.shape[0] and 0 <= there[1] < flags.shape[1] and flags[there] != Cell.WALL
-            if not enters or (loaded and there in resting and (i, j) != (0, 0)):
+            shelf = there in resting and (i, j) != (0, 0) and seen[env, robot, i + reach, j + reach]
+            if not enters or (loaded and shelf):
                 route[env, robot, 4 + k] = NO
             else:
                 route[env, robot, 4 + k] = min(max(left[row, column] - left[there], -127), 127)
@@ -118,4 +130,6 @@ def test_every_value_is_what_its_name_says(game: Game, noise: int) -> None:
             goals.cell[env, robot] = simulator.layout.cell(*anywhere(floor, random))
             goals.task[env, robot] = random.integers(1, 5)
             goals.remaining[env, robot] = random.choice([0, 7, 253, 254, 300, NONE])
-    np.testing.assert_array_equal(guide(simulator, goals), by_definition(simulator, goals))
+    side = 2 * game.rules.sensor_range + 1
+    seen = random.random((*goals.cell.shape, side, side)) < 0.7
+    np.testing.assert_array_equal(guide(simulator, goals, seen), by_definition(simulator, goals, seen))

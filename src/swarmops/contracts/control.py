@@ -80,8 +80,9 @@ class ObservationSpec(Strict):
 
 
 BODY = ("heading", "loaded", "energy", "busy")  # energy goes from 0 to 255; busy stops at 255
-# Offsets are cells in the frame of the robot; `remaining` counts pairs of actions. Then one value per visible cell,
-# in the order of the window: how many cells closer to the goal it is, or -128 when the robot cannot stand there.
+# Offsets are cells in the frame of the robot; `remaining` counts pairs of actions. Then one value per cell of the
+# window, in its order: how many cells closer to the goal it is, or -128 when the robot cannot stand there. Walls and
+# distances come from the map; a shelf in the way of a loaded robot only counts where the sensor has not failed.
 ROUTE = ("task", "forward", "right", "remaining")
 
 

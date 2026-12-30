@@ -67,7 +67,7 @@ Lo que sabe cada robot es un factor de los experimentos, no un detalle de cada m
 | Nivel | Qué recibe |
 |---|---|
 | 1, local | Una ventana de 3×3 casillas alrededor de él (el tamaño se puede cambiar), su orientación, si va cargado, su energía, los pasos que le quedan ocupado y la seña de los robots que ve |
-| 2, objetivo | Además, qué le toca hacer, dónde, cuánto le falta y cuántas casillas se acercaría desde cada una de las que ve |
+| 2, objetivo | Además, qué le toca hacer, dónde, cuánto le falta y cuánto más cerca de la meta está cada casilla de su ventana. Eso sale del plano, así que lo sabe también donde el sensor falla. Las estanterías que le cierran el paso cuando va cargado solo las conoce donde las ve |
 | 3, mensajes | Además, lo que envían los robots cercanos, con un paso de retraso |
 | 4, global | Todo. Es lo que usa un planificador |
 
@@ -75,7 +75,7 @@ El objetivo lo pone el mismo reparto que usan los planificadores, como lo daría
 
 Una política local decide con su propia historia de observaciones y acciones. En el **entrenamiento independiente**, el crítico (la red que estima cuánto vale una situación) también ve solo eso. En el **entrenamiento centralizado con ejecución descentralizada**, conocido como CTDE por sus siglas en inglés, el crítico ve el estado entero mientras se entrena, y la política no lo ve nunca.
 
-Que una política no hace trampa no depende de la buena voluntad de quien la escriba. Solo recibe un `Observation`, que no lleva a ningún sitio desde el que se pueda preguntar al simulador, y `tests/observer/test_observer.py` cambia el resto del almacén y exige que la observación de nivel 1 sea la misma.
+Que una política no hace trampa no depende de la buena voluntad de quien la escriba. Solo recibe un `Observation`, que no lleva a ningún sitio desde el que se pueda preguntar al simulador, y `tests/observer/test_observer.py` cambia todo lo que un robot no ve, también donde le ha fallado el sensor, y exige que en los niveles 1 y 2 siga recibiendo lo mismo.
 
 ### La seña
 

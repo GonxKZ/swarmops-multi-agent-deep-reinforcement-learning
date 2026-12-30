@@ -1,6 +1,6 @@
 """What a policy receives, and above all what it does not."""
 
-from typing import Any
+from typing import Any, Literal
 
 import numpy as np
 import pytest
@@ -8,12 +8,12 @@ from hypothesis import assume, given, settings
 from hypothesis import strategies as st
 from numpy.typing import NDArray
 from staging import look, rearrange
-from strategies import Game, games, words
+from strategies import Game, anywhere, games, words
 
 from swarmops import _core
 from swarmops.contracts.config import Component
 from swarmops.contracts.control import BODY, ROUTE, Goals, Observation, ObservationSpec
-from swarmops.contracts.grid import NONE, Cell
+from swarmops.contracts.grid import NONE, Action, Cell, Task
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Energy, Rules, Simulator, StepArrays
 from swarmops.guide import Guide
@@ -37,23 +37,43 @@ def observe(simulator: Simulator, spec: ObservationSpec, goals: Goals | None = N
     return observation
 
 
+@pytest.mark.parametrize("level", [1, 2])
 @settings(deadline=None, max_examples=200)
-@given(game=games(), noise=words)
-def test_what_is_out_of_the_window_does_not_exist_for_a_robot(game: Game, noise: int) -> None:
-    """Move there all that can be moved, orders included: at level 1 the robot still receives the same."""
-    simulator, step = start(game)
+@given(game=games(marks="..XXXX#G"), noise=words, dropout=st.sampled_from([0.0, 0.7]))
+def test_what_a_robot_does_not_see_does_not_exist_for_it(
+    level: Literal[1, 2], game: Game, noise: int, dropout: float
+) -> None:
+    """Move all that can be moved out of its window and where its sensor has failed, orders included: the robot still
+    receives the same. At level 2 that has its goal, which does not change here, and at level 1 nothing of it."""
+    simulator, step = start(game._replace(rules=game.rules.model_copy(update={"sensor_dropout": dropout})))
     random = np.random.default_rng(noise)
     for actions in game.actions[: random.integers(0, len(game.actions))]:
         simulator.step(actions, step)
-    layout, reach = simulator.layout, game.rules.sensor_range
-    me = int(random.integers(game.rules.robots))
-    row, column = layout.position(int(simulator.state.cells[0, me]))
+    layout, state, reach = simulator.layout, simulator.state, game.rules.sensor_range
+    # Whoever has a shelf underneath lifts it, because the shelves only get in the way of the robots that carry one.
+    simulator.step(np.where(state.loads == NONE, Action.TOGGLE, Action.WAIT).astype(np.uint8), step)
+    loaded = np.flatnonzero(state.loads[0] != NONE).tolist()
+    me = int(random.choice(loaded if loaded and random.random() < 0.8 else game.rules.robots))
+    row, column = layout.position(int(state.cells[0, me]))
+    down, right = [(-1, 0), (0, 1), (1, 0), (0, -1)][int(state.headings[0, me])]
+    assert step.window is not None
+    sight = {
+        (row + i - reach, column + j - reach)
+        for (i, j), code in np.ndenumerate(step.window[0, me])
+        if code != Cell.UNSEEN
+    }
     free = [(int(r), int(c)) for r, c in np.argwhere(game.maps[0].flags != Cell.WALL)]
-    hidden = [cell for cell in free if max(abs(cell[0] - row), abs(cell[1] - column)) > reach]
+    hidden = [cell for cell in free if cell not in sight]
+    # Its useful actions tell a robot with a shelf whether there is another one ahead, also where the sensor fails.
+    known = {(row + down, column + right)} if me in loaded else set[tuple[int, int]]()
 
     def stir(state: dict[str, Any]) -> None:
         robots, shelves, orders = state["robots"], state["shelves"], state["orders"]
         carried = {robot["load"] for robot in robots}
+        stores = [cell for cell in hidden if game.maps[0].flags[cell] == Cell.STORAGE and cell not in known]
+        loose = [s for s, cell in enumerate(shelves) if tuple(cell) in stores and s not in carried]
+        for s, k in zip(loose, random.permutation(len(stores)), strict=False):
+            shelves[s] = stores[k]
         places = [hidden[int(k)] for k in random.permutation(len(hidden))]
         away = [robot for robot in robots if tuple(robot["cell"]) in hidden]
         for robot in sorted(away, key=lambda robot: robot["load"] is None):
@@ -67,25 +87,20 @@ def test_what_is_out_of_the_window_does_not_exist_for_a_robot(game: Game, noise:
             robot["busy"] = 0
             if robot["load"] is not None:
                 shelves[robot["load"]] = robot["cell"]
-        loose = [s for s, cell in enumerate(shelves) if tuple(cell) in hidden and s not in carried]
-        resting = [shelves[s] for s in loose]
         asked = [s for s, cell in enumerate(shelves) if tuple(cell) in hidden]
         lists = [orders[s] for s in asked]
-        for s, k in zip(loose, random.permutation(len(loose)), strict=True):
-            shelves[s] = resting[k]
         for s, k in zip(asked, random.permutation(len(asked)), strict=True):
             orders[s] = lists[k]
 
-    spec = ObservationSpec(level=1, sensor_range=reach)
-    before, digest = observe(simulator, spec), simulator.digest(0)
+    spec, goals = ObservationSpec(level=level, sensor_range=reach), Goals.allocate(1, game.rules.robots)
+    goals.task[:], goals.cell[:], goals.remaining[:] = Task.FETCH, layout.cell(*anywhere(game.maps[0], random)), 40
+    before, digest = observe(simulator, spec, goals if level > 1 else None), simulator.digest(0)
     rearrange(simulator, 0, stir)
     assume(simulator.digest(0) != digest)
-    goals = Goals.allocate(1, game.rules.robots)
-    goals.cell[:], goals.remaining[:] = layout.cell(*free[0]), 40
     after = observe(simulator, spec, goals)
-    for name in ("window", "allowed", "body", "marks"):
+    for name in ("window", "allowed", "body", "marks", *(["route"] if level > 1 else [])):
         np.testing.assert_array_equal(getattr(after, name)[0, me], getattr(before, name)[0, me], err_msg=name)
-    assert after.route is None
+    assert (after.route is None) == (level == 1)
     assert after.position is None
 
 
@@ -127,7 +142,7 @@ def test_every_field_is_what_the_contract_says(game: Game, simulator_name: str) 
         for (e, a), cell in np.ndenumerate(state.cells):
             assert tuple(observation.position[e, a]) == layout.position(int(cell))
         route = np.empty_like(observation.route)
-        Guide(simulator).write(goals, route)
+        Guide(simulator).write(goals, observation.window != Cell.UNSEEN, route)
         np.testing.assert_array_equal(observation.route, route)
         simulator.step(actions, step)
 

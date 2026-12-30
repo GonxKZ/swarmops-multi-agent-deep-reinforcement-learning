@@ -67,7 +67,7 @@ class Observer:
         if self._guide is not None:
             if observation.route is None:
                 raise ValueError(f"a policy of level {self._spec.level} needs `route`")
-            self._guide.write(goals, observation.route)
+            self._guide.write(goals, seen, observation.route)
         if self._places:
             if observation.position is None:
                 raise ValueError("this policy needs `position`")

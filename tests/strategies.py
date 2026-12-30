@@ -11,10 +11,11 @@ from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Energy, Rules, Tie
 
 words = st.integers(0, 2**64 - 1)
+_MARKS = "...#XXGC"  # each cell takes one of them: writing one twice makes it twice as likely
 
 
 @st.composite
-def floors(draw: st.DrawFn, *, largest: int = 7, marks: str = "...#XXGC") -> WarehouseMap:
+def floors(draw: st.DrawFn, *, largest: int = 7, marks: str = _MARKS) -> WarehouseMap:
     """Any map that is a warehouse: it does not promise a way between two cells."""
     height, width = draw(st.integers(1, largest)), draw(st.integers(2, largest))
     drawing = list(draw(st.text(marks, min_size=height * width, max_size=height * width)))
@@ -38,9 +39,9 @@ class Game(NamedTuple):
 
 
 @st.composite
-def games(draw: st.DrawFn, *, maps: int = 1, envs: int = 1, longest: int = 25, crowd: int = 12) -> Game:
+def games(draw: st.DrawFn, *, maps: int = 1, envs: int = 1, crowd: int = 12, marks: str = _MARKS) -> Game:
     """Every rule turned on now and then. Robots mostly try to advance: turning in place they never meet."""
-    plans = draw(st.lists(floors(), min_size=1, max_size=maps))
+    plans = draw(st.lists(floors(marks=marks), min_size=1, max_size=maps))
     robots = draw(st.integers(1, min(crowd, *(int((plan.flags != Cell.WALL).sum()) for plan in plans))))
     shelves = min(int((plan.flags == Cell.STORAGE).sum()) for plan in plans)
     closed = shelves > 1 and draw(st.booleans())
@@ -50,7 +51,7 @@ def games(draw: st.DrawFn, *, maps: int = 1, envs: int = 1, longest: int = 25, c
         open_orders=draw(st.integers(1, shelves - (1 if reissue else robots) if closed else 6)),
         arrivals_per_step=None if closed else draw(st.sampled_from([0.0, 0.3, 2.0])),
         reissue_lifted=reissue,
-        episode_steps=draw(st.integers(1, longest)),
+        episode_steps=draw(st.integers(1, 25)),
         sensor_range=draw(st.integers(1, 2)),
         following=draw(st.sampled_from([True, True, False])),
         tie=draw(st.sampled_from([Tie.RANDOM, Tie.INDEX])),
