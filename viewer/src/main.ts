@@ -30,7 +30,8 @@ const page = {
   speed: get("speed", HTMLSelectElement),
   heat: get("heat", HTMLInputElement),
   scale: get("scale", HTMLElement),
-  least: get("least", HTMLElement),
+  waited: get("waited", HTMLElement),
+  ramp: get("ramp", HTMLElement),
   colours: get("colours", HTMLCanvasElement),
   most: get("most", HTMLElement),
   cards: get("cards", HTMLElement),
@@ -194,9 +195,9 @@ function show(episodes: readonly Episode[]): void {
   write(page.warning, `These two episodes are not the same scenario: they differ in the ${unlike.join(", the ")}.`);
 
   hottest = most(episodes.map(({ heat }) => most(heat)));
-  write(page.least, hottest === 0 ? "Nobody has waited." : "Steps waited in each cell, in the whole episode: 1");
-  page.colours.hidden = hottest === 0;
-  write(page.most, hottest === 0 ? "" : `${hottest}`);
+  write(page.waited, hottest === 0 ? "Nobody has waited." : "Steps waited in each cell, in the whole episode:");
+  page.ramp.hidden = hottest === 0;
+  write(page.most, `${hottest}`);
 
   const chosen = page.follow.value;
   const robots = most(episodes.map((episode) => episode.robots));

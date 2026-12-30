@@ -100,7 +100,10 @@ export function paintScene(context: Context, episode: Episode, view: View, size:
   const { follow } = look;
   const mine = places[follow];
   const there = goal.at(follow, step);
-  if (mine && there !== -1) paintGoal(context, mine, place(there), size);
+  if (mine && there !== -1) {
+    if (look.heat === 0) paintWay(context, mine, place(there), size); // it would cross out the numbers of the waits
+    paintGoal(context, place(there), size);
+  }
 
   // Over a map of waits robots are small and in a corner, and leave its colours and its numbers in sight. Otherwise,
   // as large as they can be without any of their marks going out of the cell, because the plan ends there.
@@ -181,7 +184,7 @@ function paintHeat(context: Context, x: number, y: number, size: number, waited:
   context.textAlign = "right";
   context.textBaseline = "top";
   context.font = `600 ${size * 0.24}px ${FONT}`;
-  context.fillText(`${waited}`, x + size * 0.93, y + size * 0.08);
+  context.fillText(`${waited}`, x + size * 0.84, y + size * 0.17); // inside the marks of a goal, and over the robots
 }
 
 /** Orange and with a hole when somebody has asked for it. */
@@ -259,16 +262,19 @@ export function paintRobot(context: Context, x: number, y: number, size: number,
   }
 }
 
-/** Where a robot goes, and from where. Under the robots, so that it crosses nobody out. */
-function paintGoal(context: Context, from: [number, number], [x, y]: [number, number], size: number): void {
+/** From a robot to where it goes. Under the robots, so that it crosses nobody out. */
+function paintWay(context: Context, from: [number, number], to: [number, number], size: number): void {
   context.lineWidth = size * 0.07;
   context.strokeStyle = INK;
   context.setLineDash([size * 0.18, size * 0.12]);
   context.beginPath();
   context.moveTo(...from);
-  context.lineTo(x, y);
+  context.lineTo(...to);
   context.stroke();
   context.setLineDash([]);
+}
+
+function paintGoal(context: Context, [x, y]: [number, number], size: number): void {
   for (const [colour, width] of [
     [PAPER, 0.16],
     [INK, 0.07],

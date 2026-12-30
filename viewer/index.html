@@ -26,13 +26,8 @@
       <label>Follow <select id="follow"></select></label>
       <label>Speed <select id="speed"></select></label>
       <label><input id="heat" type="checkbox"> Map of waits</label>
-      <p id="scale" class="scale" hidden><span id="least"></span> <canvas id="colours" aria-hidden="true"></canvas> <span id="most"></span></p>
+      <p id="scale" class="scale" hidden><span id="waited"></span> <span id="ramp" class="ramp">1 <canvas id="colours" aria-hidden="true"></canvas> <span id="most"></span></span></p>
     </div>
-    <div id="cards" class="cards"></div>
-    <section class="key" aria-labelledby="key">
-      <h2 id="key">What the signs mean</h2>
-      <ul id="signs"></ul>
-    </section>
     <section id="transport" class="transport" aria-label="Playback">
       <div id="lanes" class="lanes" aria-hidden="true"></div>
       <input id="step" type="range" min="0" value="0" step="1" aria-label="Step">
@@ -51,6 +46,11 @@
         </span>
       </div>
       <p id="status" class="status" role="status"></p>
+    </section>
+    <div id="cards" class="cards"></div>
+    <section class="key" aria-labelledby="key">
+      <h2 id="key">What the signs mean</h2>
+      <ul id="signs"></ul>
     </section>
   </div>
 </main>

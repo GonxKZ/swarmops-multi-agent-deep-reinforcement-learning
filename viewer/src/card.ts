@@ -167,7 +167,7 @@ export class Card {
       this.#rows.push(row);
     }
     const foot = element("tr");
-    const title = element("th", "All of them");
+    const title = element("th", `Total of ${count(this.episode.robots, "robot")}`);
     title.scope = "row";
     title.colSpan = 4;
     foot.append(title);

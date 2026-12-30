@@ -63,7 +63,8 @@ export async function picture(page: Page, name: string, whole = false): Promise<
   const pictures = process.env.SCREENSHOTS;
   if (!pictures) return;
   mkdirSync(pictures, { recursive: true });
-  if (whole) {
+  for (let k = 0; whole && k < 2; k++) {
+    // Twice, because with more room the plans grow.
     const [width, height] = await page.evaluate(() => [innerWidth, document.documentElement.scrollHeight] as const);
     await page.setViewportSize({ width, height });
     await settle(page);

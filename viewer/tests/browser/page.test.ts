@@ -124,8 +124,7 @@ test("the map of waits says what its colours are, and is the same for both episo
   assert.equal(await page.locator("#scale").isVisible(), false);
   await page.locator("#heat").focus();
   await page.keyboard.press("Space");
-  assert.equal(await text(page, "#least"), "Steps waited in each cell, in the whole episode: 1");
-  assert.equal(await text(page, "#most"), `${jammed.heat[worst]}`);
+  assert.match(await text(page, "#scale"), new RegExp(`^Steps waited in each cell.*:\\s+1\\s+${jammed.heat[worst]}$`));
   await settle(page);
   await picture(page, "waits");
   assert.deepEqual(await middle(worst, 0), [0x52, 0x0a, 0x2e]); // the darkest one
@@ -279,6 +278,32 @@ test("every robot is drawn in its cell, and nobody in the others", async () => {
   }
 });
 
+test("the numbers of the map of waits can be read, whoever is followed and wherever it goes", async () => {
+  const { page } = await open(bundle(eventful), { viewport: { width: 1280, height: 720 } });
+  await page.locator("#heat").check();
+  await page.locator("#step").fill("120");
+  /** What there is in the upper right part of each cell, where its number goes. */
+  const numbers = async (): Promise<number[]> => {
+    await settle(page);
+    return page.locator(".plan").evaluate((node) => {
+      const canvas = node as HTMLCanvasElement;
+      const paper = canvas.getContext("2d") as CanvasRenderingContext2D;
+      const size = canvas.width / 10;
+      return Array.from({ length: 50 }, (_, cell) => {
+        const [x, y] = [((cell % 10) + 0.4) * size, (Math.floor(cell / 10) + 0.15) * size];
+        const { data } = paper.getImageData(x, y, size * 0.45, size * 0.25);
+        return data.reduce((sum, value) => (sum * 31 + value) % 1_000_003, 1);
+      });
+    });
+  };
+  const alone = await numbers();
+  assert.ok(new Set(alone).size >= 5); // as many as numbers there are
+  for (const robot of ["0", "1", "2", "3"]) {
+    await page.locator("#follow").selectOption(robot);
+    assert.deepEqual(await numbers(), alone, `robot ${robot}`);
+  }
+});
+
 test("robots glide between two steps, unless the system asks for no motion", async () => {
   for (const [reducedMotion, least, most] of [
     ["no-preference", 5, 100],
@@ -307,6 +332,51 @@ test("robots glide between two steps, unless the system asks for no motion", asy
   }
 });
 
+test("wherever a long table is scrolled to, it says what it is and what it adds up to", async () => {
+  const crowded = bundle({ "crowded.swarm.json.gz": episode("crowded") });
+  const { page } = await open(crowded, { viewport: { width: 360, height: 640 } });
+  const cut = await page.locator(".scroll").evaluate((region) => {
+    region.scrollTo(1000, 1000);
+    if (region.scrollLeft === 0 || region.scrollTop === 0) return ["nothing, because it does not move"];
+    const { left, right, top, bottom } = region.getBoundingClientRect();
+    const place = (part: string): DOMRect => region.querySelector(part)?.getBoundingClientRect() ?? new DOMRect();
+    return [
+      ["what it is", place("caption").left > left - 1 && place("caption").right < right + 1],
+      ["the columns", place("thead th").top > top - 1],
+      ["the totals", place("tfoot th").bottom < bottom + 1],
+    ].flatMap(([what, seen]) => (seen ? [] : [what]));
+  });
+  assert.deepEqual(cut, []);
+  assert.equal(await text(page, "tfoot th"), "Total of 64 robots"); // even if only some are in sight
+  // And none of that comes out over the controls.
+  const over = await page.locator("thead").evaluate((head) => {
+    const bar = document.querySelector("#transport") as HTMLElement;
+    scrollBy(0, head.getBoundingClientRect().top - bar.getBoundingClientRect().top - 5);
+    return bar.contains(document.elementFromPoint(innerWidth / 2, head.getBoundingClientRect().top + 10));
+  });
+  assert.ok(over);
+});
+
+test("in a window with little height the controls do not cover the plan", async () => {
+  // A phone that lies down, and what is left of 1280x1024 when the page is seen four times as large.
+  for (const [width, height] of [
+    [640, 360],
+    [320, 256],
+  ] as const) {
+    const { page } = await open(bundle(both), { viewport: { width, height } });
+    const seen = await page.locator(".plan").evaluateAll((plans) =>
+      plans.map((plan) => {
+        plan.scrollIntoView();
+        const box = plan.getBoundingClientRect();
+        const at = (part: number): Element | null =>
+          document.elementFromPoint(box.left + box.width / 2, box.top + box.height * part);
+        return at(0.01) === plan && at(0.99) === plan;
+      }),
+    );
+    assert.deepEqual(seen, [true, true], `${width}x${height}`);
+  }
+});
+
 const SIZES = [
   { width: 360, height: 640 },
   { width: 1280, height: 720 },
@@ -330,25 +400,12 @@ for (const viewport of SIZES) {
       const bar = await page.locator("#transport").boundingBox();
       assert.ok(plan && bar && plan.height > 150 && plan.y + plan.height <= bar.y, JSON.stringify([plan, bar]));
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      const table = await page
-        .locator(".scroll")
-        .first()
-        .evaluate((region) => {
-          const box = region.getBoundingClientRect();
-          const all = region.scrollWidth <= region.clientWidth;
-          region.scrollLeft = 1000;
-          const [title, totals] = ["caption", "tfoot th"].map((part) => {
-            return region.querySelector(part)?.getBoundingClientRect() ?? new DOMRect();
-          }) as [DOMRect, DOMRect];
-          region.scrollLeft = 0;
-          return {
-            all,
-            title: title.left >= box.left && title.right <= box.right,
-            totals: totals.bottom <= box.bottom,
-          };
-        });
-      // On a phone the table is moved to see its last columns, but not to know what it says nor how much it adds up to.
-      assert.deepEqual(table, { all: viewport.width >= 1280, title: true, totals: true });
+      const table = page.locator(".scroll").first();
+      const [wide, tall] = await table.evaluate(({ scrollWidth, clientWidth, scrollHeight, clientHeight }) => {
+        return [scrollWidth - clientWidth, scrollHeight - clientHeight] as const;
+      });
+      assert.equal(tall, 0); // so few robots are all in sight
+      if (viewport.width >= 1280) assert.equal(wide, 0);
       const controls = page.locator("button:visible, select:visible, input:visible, summary:visible");
       const count = await controls.count();
       assert.equal(count, controlled); // none is hidden

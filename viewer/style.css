@@ -167,6 +167,12 @@ main > :not(#shown) {
   align-items: center;
 }
 
+.ramp:not([hidden]) {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
 .cards {
   display: grid;
   gap: 0 1.5rem;
@@ -233,10 +239,14 @@ h3 {
 }
 
 .scroll {
-  max-height: 24rem;
   overflow: auto;
   background: var(--paper);
   container-type: inline-size;
+}
+
+/* With more than eight robots the table moves inside its place, or the rest of the page would be too far down. */
+.scroll:has(tbody tr:nth-child(9)) {
+  max-height: 24rem;
 }
 
 table {
@@ -265,31 +275,37 @@ td {
 }
 
 /* The titles of the columns and the totals are always in sight, however many robots there are. */
-thead th,
-tfoot th,
-tfoot td {
+thead,
+tfoot {
   position: sticky;
   background: var(--paper);
 }
 
-thead th {
+thead {
   top: 0;
-  font-weight: 600;
 }
 
-tbody tr.chosen {
-  box-shadow: inset 0.3rem 0 var(--ink);
+thead th {
+  font-weight: 600;
 }
 
 .words {
   min-width: 6.5rem;
 }
 
+tfoot {
+  bottom: 0;
+}
+
 tfoot th,
 tfoot td {
-  bottom: 0;
   border-top: 2px solid var(--ink);
   font-weight: 700;
+}
+
+.chosen th {
+  padding-left: 0.2rem;
+  border-left: 0.3rem solid var(--ink);
 }
 
 summary {
@@ -336,6 +352,7 @@ dd {
   right: 0;
   bottom: 0;
   left: 0;
+  z-index: 1; /* over what sticks in the tables */
   padding: 0.5rem clamp(0.75rem, 2vw, 2rem);
   background: var(--paper);
   border-top: 2px solid var(--ink);
@@ -370,9 +387,8 @@ dd {
   top: 0;
   bottom: 0;
   left: 0;
-  width: 2px;
   margin-left: -1px;
-  background: var(--ink);
+  border-left: 2px solid var(--ink);
   pointer-events: none;
 }
 
@@ -386,21 +402,22 @@ input[type="range"] {
   cursor: pointer;
 }
 
+/* Lines, and not backgrounds: whoever chooses the colours of the system does not see any background. */
 input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
-  background: var(--ink);
+  height: 0;
+  border-top: 4px solid var(--ink);
 }
 
 input[type="range"]::-moz-range-track {
-  height: 4px;
-  background: var(--ink);
+  height: 0;
+  border-top: 4px solid var(--ink);
 }
 
 /* Sixteen pixels wide, as src/lanes.ts takes for granted to put each mark over its step. */
 input[type="range"]::-webkit-slider-thumb {
   width: 16px;
   height: 24px;
-  margin-top: -10px;
+  margin-top: -14px;
   background: var(--tape);
   border: 2px solid var(--ink);
   border-radius: 2px;
@@ -523,17 +540,18 @@ input[type="checkbox"] {
   }
 }
 
-/* A window with little height, or a page seen much larger than it is: the plan needs the room more than the marks. */
+/* A phone that lies down, or a page seen much larger than it is: floating over the plan, they would leave no room. */
 @media (max-height: 30rem) {
-  .lanes {
-    display: none;
+  :root {
+    scroll-padding-bottom: 0;
   }
 
-  .status {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    white-space: nowrap;
-    clip-path: inset(50%);
+  body {
+    padding-bottom: 0;
+  }
+
+  .transport {
+    position: static;
+    border-bottom: 2px solid var(--ink);
   }
 }
