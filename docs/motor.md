@@ -162,6 +162,8 @@ NumPy trae el mismo generador, y la referencia usa el suyo: los números del mot
 
 Durante un paso, el motor suelta el cerrojo global de Python y los demás hilos del programa siguen. Si uno de ellos llama al mismo simulador, recibe un error en vez de esperar, porque lo que encontraría después no es lo que espera. Leer `simulator.state` no pasa por esa puerta: hacerlo desde otro hilo durante un paso es cosa de quien llama.
 
+Los hilos no pasan a un proceso hijo creado con `fork`. Un simulador que tenga más de uno se quedaría allí esperándolos para siempre, así que cada proceso construye el suyo.
+
 ## Cuánto cuesta un paso
 
 Se cuentan instrucciones y no segundos. El número no depende de la frecuencia del procesador ni de lo que haga a la vez, y se puede comparar entre dos versiones. Instrucciones de un paso, con un hilo y un solo almacén por llamada. «Solo jugar» no escribe nada para quien llama; las otras dos columnas incluyen también la máscara, los sucesos, la recompensa y la espera.
