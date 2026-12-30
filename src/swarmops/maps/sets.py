@@ -167,6 +167,8 @@ def suites(sets: Mapping[str, Mapping[str, BlockPlan]]) -> list[Suite]:
         suite("tune-tiny-4", "validation", ["rware-tiny"], 4, 32, 2_002_000, reissue_lifted=True),
         suite("battery", "validation", names["battery"], 12, 80, 2_003_000, energy=Energy(capacity=600)),
         suite("faults", "validation", validation[:8], 12, 80, 2_004_000, **faulty),
+        # From 2,005,000 to 2,007,999 there is room for `open-50`, `open-80` and `open-95`. They are files of their own,
+        # because their pace is a share of what the planner delivers, and somebody has to measure that first.
         *(
             suite(
                 name, "calibration", [f"rware-{size}"], robots, 320, first_env, open_orders=orders, reissue_lifted=True
