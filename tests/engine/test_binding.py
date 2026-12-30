@@ -8,7 +8,7 @@ from typing import Any, Final
 import numpy as np
 import pytest
 
-from swarmops import _engine
+from swarmops import _core, _engine
 from swarmops.contracts.config import Component
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, Simulator, StepArrays
@@ -132,5 +132,5 @@ def test_there_is_no_episode_after_the_last_one(drawn_maps: dict[str, WarehouseM
 
 
 def test_it_says_how_it_was_built() -> None:
-    assert "-O3" in _engine.compiler()
     assert "-ffp-contract=off" in _engine.compiler()
+    assert _engine.compiler() == _core.compiler()

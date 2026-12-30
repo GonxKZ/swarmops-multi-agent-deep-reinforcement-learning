@@ -1,6 +1,5 @@
 // swarmops._engine: the engine, for swarmops/simulators/native.py. Here there are no rules of the game. It looks at the
 // arrays before anybody touches them, and lets the other threads of Python run during a step.
-#include <pybind11/native_enum.h>
 #include <pybind11/numpy.h>
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
@@ -50,6 +49,25 @@ struct type_caster<Given<T>> {
   bool load(handle source, bool /*convert*/) {
     value.array = source;
     return isinstance<array>(source);
+  }
+};
+
+// The words of `contracts.simulation.Tie`.
+template <>
+struct type_caster<engine::Tie> {
+  PYBIND11_TYPE_CASTER(engine::Tie, const_name("str"));
+  bool load(handle source, bool /*convert*/) {
+    const auto word = isinstance<str>(source) ? source.cast<std::string>() : std::string();
+    if (word == "random") {
+      value = engine::Tie::kRandom;
+    } else if (word == "index") {
+      value = engine::Tie::kIndex;
+    } else if (word == "given") {
+      value = engine::Tie::kGiven;
+    } else {
+      return false;
+    }
+    return true;
   }
 };
 
@@ -111,7 +129,7 @@ engine::Outputs lend(const Engine& engine, const Lent<std::uint16_t>& window, co
                      const Lent<std::uint32_t>& events, const Lent<float>& reward, const Lent<std::uint32_t>& wait,
                      const Lent<bool>& truncated, const Lent<float>& rware) {
   const Shape robots = per_robot(engine);
-  const py::ssize_t side = 2 * engine.game().rules.sensor_range + 1;
+  const auto side = static_cast<py::ssize_t>(engine.game().rules.side());
   return {.window = write("window", window, {robots[0], robots[1], side, side}),
           .allowed = write("allowed", allowed, robots),
           .events = write("events", events, robots),
@@ -202,12 +220,6 @@ PYBIND11_MODULE(_engine, m) {
   m.doc() = "The engine: many warehouses that play at once. `swarmops.simulators.native` makes a `Simulator` of it.";
   m.attr("RULES_VERSION") = engine::kRulesVersion;
   m.def("compiler", [] { return std::string(SWARMOPS_COMPILER); }, "Compiler, version and options of this module.");
-
-  py::native_enum<engine::Tie>(m, "Tie", "enum.Enum")
-      .value("RANDOM", engine::Tie::kRandom)
-      .value("INDEX", engine::Tie::kIndex)
-      .value("GIVEN", engine::Tie::kGiven)
-      .finalize();
 
   py::class_<engine::Energy>(m, "Energy")
       .def(py::init<int, int, int, int, int, int, int>(), py::kw_only(), "capacity"_a, "wait"_a, "move"_a,

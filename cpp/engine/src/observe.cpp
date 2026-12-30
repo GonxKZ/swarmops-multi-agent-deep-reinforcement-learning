@@ -24,7 +24,7 @@ std::span<T> part_of(std::span<T> array, int env, std::size_t size) {
 
 // The codes around each robot, one row of the window after another.
 void write_windows(const Game& game, const Reader& row, std::span<std::uint16_t> windows) noexcept {
-  const auto side = static_cast<std::size_t>(2 * game.rules.sensor_range + 1);
+  const std::size_t side = game.rules.side();
   const auto stride = static_cast<std::size_t>(game.layout.stride());
   std::size_t at = 0;
   for (const std::uint16_t cell : row.cells) {
@@ -50,7 +50,7 @@ void write_allowed(const Game& game, const Reader& row, std::span<std::uint8_t> 
     unsigned works = bit(Action::kWait);
     if (row.busy[robot] == 0) {
       const std::uint16_t at = row.cells[robot];
-      const auto ahead = static_cast<std::size_t>(at + game.layout.step(static_cast<Heading>(row.headings[robot])));
+      const auto ahead = static_cast<std::uint16_t>(at + game.layout.step(static_cast<Heading>(row.headings[robot])));
       const bool loaded = row.loads[robot] != kNone;
       works |= bit(Action::kLeft) | bit(Action::kRight);
       if (row.floor.flags()[ahead] != cell::kWall && (!loaded || row.shelf_at[ahead] == kNone))
@@ -87,7 +87,7 @@ constexpr std::size_t rware_bits(std::uint16_t code) noexcept {
 
 // The vector of RWARE 2.0.0. It takes nothing from the sensor that fails, which RWARE does not have.
 void write_rware(const Game& game, const Reader& row, std::span<float> vectors) noexcept {
-  const auto side = static_cast<std::size_t>(2 * game.rules.sensor_range + 1);
+  const std::size_t side = game.rules.side();
   const auto stride = static_cast<std::size_t>(game.layout.stride());
   auto to = vectors.begin();
   for (std::size_t robot = 0; robot < row.cells.size(); ++robot) {
@@ -120,7 +120,7 @@ void report(const Game& game, const Reader& row, const Notes& notes, const Outpu
 
 void observe(const Game& game, const Reader& row, const Outputs& out, int env) noexcept {
   const std::size_t robots = row.cells.size();
-  const auto side = static_cast<std::size_t>(2 * game.rules.sensor_range + 1);
+  const std::size_t side = game.rules.side();
   if (!out.window.empty()) {
     const std::span<std::uint16_t> windows = part_of(out.window, env, robots * side * side);
     write_windows(game, row, windows);

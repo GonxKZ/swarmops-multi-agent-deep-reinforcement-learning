@@ -4,19 +4,11 @@ The engine: many warehouses that play at once. `swarmops.simulators.native` make
 
 from __future__ import annotations
 import collections.abc
-import enum
 import numpy
 import numpy.typing
 import typing
 
-__all__: list[str] = ["Batch", "Energy", "Engine", "RULES_VERSION", "Rules", "Tie", "compiler"]
-
-class Tie(enum.Enum):
-    GIVEN: typing.ClassVar[Tie]
-    INDEX: typing.ClassVar[Tie]
-    RANDOM: typing.ClassVar[Tie]
-    @classmethod
-    def __new__(cls, value): ...
+__all__: list[str] = ["Batch", "Energy", "Engine", "RULES_VERSION", "Rules", "compiler"]
 
 class Energy:
     def __init__(
@@ -45,7 +37,7 @@ class Rules:
         episode_steps: typing.SupportsInt | typing.SupportsIndex,
         sensor_range: typing.SupportsInt | typing.SupportsIndex,
         following: bool,
-        tie: Tie,
+        tie: str,
         energy: Energy,
         lift_steps: typing.SupportsInt | typing.SupportsIndex,
         service_steps: typing.SupportsInt | typing.SupportsIndex,

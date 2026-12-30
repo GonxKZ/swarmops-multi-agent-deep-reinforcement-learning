@@ -43,7 +43,7 @@ class Native:
                 episode_steps=rules.episode_steps,
                 sensor_range=rules.sensor_range,
                 following=rules.following,
-                tie=_engine.Tie[rules.tie.name],
+                tie=rules.tie,
                 energy=_engine.Energy(**rules.energy.model_dump()),
                 lift_steps=rules.lift_steps,
                 service_steps=rules.service_steps,

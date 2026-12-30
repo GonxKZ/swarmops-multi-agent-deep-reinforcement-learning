@@ -2,6 +2,7 @@
 // swarmops/contracts/simulation.py, with every probability as a threshold for a draw of 64 bits.
 #pragma once
 #include <array>
+#include <cstddef>
 #include <cstdint>
 #include <optional>
 #include <vector>
@@ -35,6 +36,8 @@ struct Rules {
   std::uint64_t fault = 0;  // a robot breaks down when its draw is below
   int fault_steps = 1;
   std::uint64_t dropout = 0;  // a cell comes out unseen when its draw is below
+
+  std::size_t side() const noexcept { return 2 * static_cast<std::size_t>(sensor_range) + 1; }  // of a window, in cells
 };
 
 struct Batch {

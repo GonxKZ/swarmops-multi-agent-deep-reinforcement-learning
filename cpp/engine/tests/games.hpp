@@ -42,7 +42,7 @@ struct Memory {
   explicit Memory(const engine::Game& game) {
     const auto envs = static_cast<std::size_t>(game.batch.envs);
     const std::size_t robots = envs * static_cast<std::size_t>(game.rules.robots);
-    const auto side = static_cast<std::size_t>(2 * game.rules.sensor_range + 1);
+    const std::size_t side = game.rules.side();
     window.resize(robots * side * side);
     allowed.resize(robots);
     events.resize(robots);
