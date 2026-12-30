@@ -1,0 +1,43 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Qué pasa dentro de un paso del motor",
+    "quality_profile": "showcase",
+    "legend": { "mode": "hidden" }
+  },
+  "lanes": [
+    { "id": "python", "label": "Quien llama, en Python" },
+    { "id": "batch", "label": "El lote entero" },
+    { "id": "warehouse", "label": "Cada almacén, de principio a fin en un hilo" },
+    { "id": "memory", "label": "Lo que se lee y dónde se escribe" }
+  ],
+  "mainPath": ["native", "module", "engine", "pool", "listen", "settle", "work", "observe", "arrays"],
+  "nodes": [
+    { "id": "native", "lane": "python", "col": 0, "type": "frontend", "label": "native.py", "sublabel": "step(actions, out)", "width": 128 },
+    { "id": "arrays", "lane": "python", "col": 5, "type": "frontend", "label": "NumPy", "sublabel": "ventana, sucesos…", "width": 128 },
+    { "id": "module", "lane": "batch", "col": 0, "type": "security", "label": "module.cpp", "sublabel": "tipo, forma y permiso", "width": 140 },
+    { "id": "engine", "lane": "batch", "col": 1, "type": "security", "label": "Engine::step", "sublabel": "un solo hilo a la vez", "width": 140 },
+    { "id": "pool", "lane": "batch", "col": 2, "type": "backend", "label": "Pool", "sublabel": "reparte los almacenes", "width": 140 },
+    { "id": "listen", "lane": "warehouse", "col": 2, "type": "cloud", "label": "listen", "sublabel": "quién obedece", "width": 128 },
+    { "id": "settle", "lane": "warehouse", "col": 3, "type": "cloud", "label": "settle, move", "sublabel": "quién pasa", "width": 128 },
+    { "id": "work", "lane": "warehouse", "col": 4, "type": "cloud", "label": "work, deliver", "sublabel": "carga y pedidos", "width": 128 },
+    { "id": "observe", "lane": "warehouse", "col": 5, "type": "cloud", "label": "report, observe", "sublabel": "qué ve cada robot", "width": 140 },
+    { "id": "game", "lane": "memory", "col": 2, "type": "database", "label": "Game", "sublabel": "reglas y mapas, fijos", "width": 140 },
+    { "id": "notes", "lane": "memory", "col": 3, "type": "database", "label": "Notes", "sublabel": "una por hilo", "width": 128 },
+    { "id": "state", "lane": "memory", "col": 4, "type": "database", "label": "State", "sublabel": "una fila por almacén", "width": 140 }
+  ],
+  "edges": [
+    { "id": "call", "from": "native", "to": "module" },
+    { "id": "checked", "from": "module", "to": "engine" },
+    { "id": "split", "from": "engine", "to": "pool" },
+    { "id": "play", "from": "pool", "to": "listen" },
+    { "id": "wants", "from": "listen", "to": "settle" },
+    { "id": "moves", "from": "settle", "to": "work", "fromSide": "right", "toSide": "left", "route": "straight" },
+    { "id": "after", "from": "work", "to": "observe" },
+    { "id": "out", "from": "observe", "to": "arrays", "label": "escribe" },
+    { "id": "rules", "from": "game", "to": "listen", "label": "lee", "variant": "dashed" },
+    { "id": "who", "from": "settle", "to": "notes", "fromSide": "bottom", "toSide": "top", "route": "straight" },
+    { "id": "write", "from": "work", "to": "state", "fromSide": "bottom", "toSide": "top", "route": "straight" }
+  ]
+}

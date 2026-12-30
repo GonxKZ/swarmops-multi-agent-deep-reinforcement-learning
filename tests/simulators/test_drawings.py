@@ -1,4 +1,4 @@
-"""The rules of movement as drawings. The reference plays them all, and RWARE 2.0.0 those where it has the same rule.
+"""The rules of movement as drawings. Our simulators play them all, and RWARE 2.0.0 those where it has the same rule.
 
     > < ^ v   empty robot that wants to advance    e w n s   the same, under a shelf
     E W N S   loaded robot that wants to advance   o  robot that waits    x  shelf on the floor
@@ -6,15 +6,20 @@
 After the step, the drawing shows where everybody is, and one letter per robot, in reading order, what became of it.
 """
 
-from typing import NamedTuple
+import re
+from pathlib import Path
+from typing import Any, NamedTuple
 
+import numpy as np
 import pytest
 from published import HEADINGS, warehouse_of
+from simulators.situations import REARRANGE
 
+from swarmops.contracts.config import Component
 from swarmops.contracts.grid import Action, Event, Heading
 from swarmops.contracts.maps import WarehouseMap
-from swarmops.contracts.simulation import Batch, Rules, Tie
-from swarmops.simulators.warehouse import Warehouse
+from swarmops.contracts.simulation import Batch, Rules, StepArrays, Tie
+from swarmops.simulators import SIMULATORS
 
 OUTCOMES = {
     Event.MOVED: "M",
@@ -117,18 +122,26 @@ def rules_of(scene: Scene, *, following: bool = True) -> Rules:
     return Rules(robots=len(scene.actors), open_orders=1, arrivals_per_step=0.0, tie=Tie.INDEX, following=following)
 
 
-def in_the_reference(scene: Scene, *, following: bool) -> tuple[list[Place], list[int], list[Place], str]:
-    warehouse = Warehouse(rules_of(scene, following=following), scene.floor, Batch(), env=0)
-    for robot, actor in zip(warehouse.robots, scene.actors, strict=True):
-        robot.cell, robot.heading, robot.load = actor.place, actor.heading, actor.load
-    warehouse.shelves = list(scene.shelves)
-    warehouse.step([actor.action for actor in scene.actors])
-    outcomes = "".join(OUTCOMES[robot.events] for robot in warehouse.robots)
+def in_our_simulator(name: str, scene: Scene, *, following: bool) -> tuple[list[Place], list[int], list[Place], str]:
+    rules = rules_of(scene, following=following)
+    simulator = SIMULATORS.build(Component(name=name))(rules, Batch(), [scene.floor])
+    simulator.reset(StepArrays())
+
+    def arrange(state: dict[str, Any]) -> None:
+        for robot, actor in zip(state["robots"], scene.actors, strict=True):
+            robot.update(cell=list(actor.place), heading=actor.heading, load=actor.load)
+        state["shelves"] = [list(place) for place in scene.shelves]
+
+    REARRANGE[name](simulator, 0, arrange)
+    out = StepArrays.allocate(1, rules.robots, rules.sensor_range)
+    simulator.step(np.array([[actor.action for actor in scene.actors]], np.uint8), out)
+    assert out.events is not None
+    state, place = simulator.state, simulator.layout.position
     return (
-        [robot.cell for robot in warehouse.robots],
-        [r.heading for r in warehouse.robots],
-        warehouse.shelves,
-        outcomes,
+        [place(cell) for cell in state.cells[0].tolist()],
+        state.headings[0].tolist(),
+        [place(cell) for cell in state.shelf_cells[0].tolist()],
+        "".join(OUTCOMES[Event(events)] for events in out.events[0].tolist()),
     )
 
 
@@ -145,16 +158,29 @@ def in_rware(scene: Scene) -> tuple[list[Place], list[int], list[Place]]:
     return [(a.y, a.x) for a in robots], [HEADINGS.index(a.dir) for a in robots], [(s.y, s.x) for s in shelves]
 
 
-@pytest.mark.parametrize("name", CASES)
-def test_the_reference_plays_it_as_drawn(name: str) -> None:
-    case = CASES[name]
+@pytest.mark.parametrize("name", [name for name in SIMULATORS.names() if name != "ghost"])
+@pytest.mark.parametrize("title", CASES)
+def test_every_simulator_plays_it_as_drawn(name: str, title: str) -> None:
+    case = CASES[title]
     scene = Scene.read(case.before)
-    places, headings, shelves, outcomes = in_the_reference(scene, following=case.following)
+    places, headings, shelves, outcomes = in_our_simulator(name, scene, following=case.following)
     assert (scene.draw(case.before, places, headings, shelves), outcomes) == (case.after, case.outcomes)
 
 
-@pytest.mark.parametrize("name", [name for name, case in CASES.items() if case.in_rware])
-def test_rware_plays_it_as_drawn(name: str) -> None:
-    case = CASES[name]
+@pytest.mark.parametrize("title", [title for title, case in CASES.items() if case.in_rware])
+def test_rware_plays_it_as_drawn(title: str) -> None:
+    case = CASES[title]
     scene = Scene.read(case.before)
     assert scene.draw(case.before, *in_rware(scene)) == case.after
+
+
+def test_the_document_draws_some_of_them() -> None:
+    """In docs/motor.md, what a drawing means comes first, and then, two spaces apart, how it was and how it ends."""
+    document = (Path(__file__).parents[2] / "docs" / "motor.md").read_text(encoding="utf-8")
+    drawings = re.findall(r"^```text\n(.*?)^```$", document, re.MULTILINE | re.DOTALL)[0]
+    drawn = set[tuple[str, ...]]()
+    for drawing in drawings.split("\n\n"):
+        rows = [columns for line in drawing.splitlines() if (columns := re.split(" {2,}", line)[1:])]
+        drawn.add(tuple("/".join(side) for side in zip(*rows, strict=True)))
+    assert len(drawn) == 10
+    assert drawn <= {(case.before, case.after) for case in CASES.values()}

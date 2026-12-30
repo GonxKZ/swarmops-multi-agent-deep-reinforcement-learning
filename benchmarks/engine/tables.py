@@ -21,7 +21,7 @@ PARTS: Final = {
     "events and rewards": "Escribir sucesos y recompensa",
     "what each robot sees": "Escribir lo que ve cada robot",
     "obeying, moving, turning and lifting": "Ver quién obedece, mover, girar y levantar",
-    "sharing out the warehouses": "Repartir los almacenes",
+    "sharing out the warehouses": "Repartir los almacenes y buscar la memoria de cada uno",
 }
 
 
@@ -43,7 +43,7 @@ def table(titles: list[str], rows: list[list[str]]) -> str:
 
 
 def origin(environment: dict[str, Any]) -> str:
-    return f"commit `{environment['commit'][:7]}`, {environment['compiler'].split(' -')[0]}"
+    return f"el commit `{environment['commit'][:7]}`, compilado con {environment['compiler'].split(' -')[0]}"
 
 
 def instructions(found: dict[str, Any]) -> str:
@@ -52,7 +52,9 @@ def instructions(found: dict[str, Any]) -> str:
         for row in found["instructions_per_step"]
     ]
     titles = ["Casillas", "Robots", "Alcance del sensor", "Solo jugar", "Con la ventana", "Con el vector de RWARE"]
-    source = f"Media de {number(found['steps'])} pasos. {origin(found['environment'])}, {found['valgrind']}."
+    source = (
+        f"Media de {number(found['steps'])} pasos en {origin(found['environment'])}. Contado con {found['valgrind']}."
+    )
     return f"{table(titles, rows)}\n\n{source}"
 
 
@@ -77,8 +79,8 @@ def speed(found: dict[str, Any] | None) -> str:
     environment = found["environment"]
     clocks = [clock for row in found["steps_per_second"] for clock in row["clock_mhz"]]
     source = (
-        f"Pasos de un almacén por segundo de un hilo, mediana de {found['turns']} turnos. {origin(environment)}, "
-        f"{environment['cpu']} entre {min(clocks)} y {max(clocks)} MHz."
+        f"Pasos de un almacén por segundo de un hilo, mediana de {found['turns']} turnos en {origin(environment)}. "
+        f"{environment['cpu']}, entre {min(clocks)} y {max(clocks)} MHz."
     )
     return f"{table(titles, rows)}\n\n{source}"
 
@@ -92,9 +94,10 @@ def filled(document: str) -> str:
         "speed": speed(json.loads(timed.read_text(encoding="utf-8")) if timed.exists() else None),
     }
     for name, block in blocks.items():
-        first, last = f"<!-- {name} -->\n", f"\n<!-- end of {name} -->"
+        first, last = f"<!-- {name} -->\n", f"<!-- end of {name} -->"
         before, rest = document.split(first)
-        document = before + first + block + last + rest.split(last)[1]
+        _, after = rest.split(last)
+        document = f"{before}{first}{block}\n{last}{after}"
     return document
 
 
