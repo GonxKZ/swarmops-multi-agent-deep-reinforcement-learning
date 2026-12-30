@@ -16,9 +16,9 @@ SwarmOps es un programa local: no abre puertos ni usa la red.
 | Archivos TOML de planos y conjuntos | Se validan claves, tipos y límites. El plano tiene que dar la huella que apuntó el conjunto |
 | Opciones de la línea de órdenes | Se validan con los tipos del componente antes de construirlo |
 | Reglas del almacén | Cada número tiene un límite, para que ningún contador del estado se desborde |
-| Copias de un almacén, en `Simulator.restore` | Son JSON, no objetos de Python. Se comprueba que no estén dañadas, que vengan del mismo almacén y que el estado sea posible |
+| Copias de un almacén, en `Simulator.restore` | Son JSON, no objetos de Python. Se comprueba que no estén dañadas, que vengan del mismo almacén y que sus cuentas cuadren: dónde está cada robot y cada estantería, los totales y la energía con los pasos jugados, y los pedidos con los que se han creado |
 
-La huella de una copia sirve para detectar daños, no engaños: quien cambie el archivo puede volver a calcularla. Por eso se revisa además lo que dice. Lo que eso no puede evitar es que alguien ponga un estado posible que no ocurrió.
+La huella de una copia sirve para detectar daños, no engaños: quien cambie el archivo puede volver a calcularla. Por eso se revisa además lo que dice. Lo que pasa esa revisión se puede jugar hasta el final sin que se desborde ningún contador, pero nada demuestra que el almacén llegara a ese estado.
 
 Los componentes son código de Python que se ejecuta al descubrirlos. No copies en `src/swarmops` archivos que no hayas leído.
 

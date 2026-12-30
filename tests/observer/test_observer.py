@@ -13,7 +13,7 @@ from strategies import Game, anywhere, games, words
 from swarmops import _core
 from swarmops.contracts.config import Component
 from swarmops.contracts.control import BODY, ROUTE, Goals, Observation, ObservationSpec
-from swarmops.contracts.grid import NONE, Action, Cell, Task
+from swarmops.contracts.grid import NONE, Action, Cell, Counter, Task
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Energy, Rules, Simulator, StepArrays
 from swarmops.guide import Guide
@@ -84,6 +84,7 @@ def test_what_a_robot_does_not_see_does_not_exist_for_it(
             robot["cell"] = place
             robot["heading"] = int(random.integers(4))
             robot["energy"] = int(random.integers(game.rules.energy.capacity + 1))
+            robot["totals"][Counter.ENERGY_SPENT :] = [game.rules.energy.capacity - robot["energy"], 0]
             robot["busy"] = 0
             if robot["load"] is not None:
                 shelves[robot["load"]] = robot["cell"]

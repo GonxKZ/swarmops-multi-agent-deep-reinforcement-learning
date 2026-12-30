@@ -11,7 +11,7 @@ from typing import Any, Final, TypedDict
 
 import numpy as np
 from numpy.typing import NDArray
-from pydantic import TypeAdapter, ValidationError
+from pydantic import ConfigDict, TypeAdapter, ValidationError, with_config
 
 from swarmops.contracts.config import Strict
 from swarmops.contracts.grid import HEADING_SHIFT, NONE, Cell, Counter, Event, Use
@@ -44,6 +44,7 @@ class _State:
     counters: NDArray[np.uint32]
 
 
+@with_config(ConfigDict(extra="forbid"))
 class _Copy(TypedDict):
     origin: str
     state: Saved

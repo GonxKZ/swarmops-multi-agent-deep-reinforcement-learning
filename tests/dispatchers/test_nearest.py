@@ -8,7 +8,7 @@ from staging import rearrange
 
 from swarmops.contracts.config import Component
 from swarmops.contracts.control import Goals
-from swarmops.contracts.grid import NONE, Heading, Task
+from swarmops.contracts.grid import NONE, Counter, Heading, Task
 from swarmops.contracts.maps import WarehouseMap
 from swarmops.contracts.simulation import Batch, Rules, Simulator, StepArrays
 from swarmops.dispatchers import DISPATCHERS
@@ -18,7 +18,7 @@ from swarmops.simulators import SIMULATORS
 def stage(
     rows: list[str], robots: list[dict[str, Any]], orders: list[list[int]], *, seed: int = 0, **options: Any
 ) -> Simulator:
-    """A warehouse with its robots and its orders where the test says, with the clock at 9."""
+    """A warehouse with its robots and its orders where the test says, after nine steps of waiting."""
     rules = Rules(robots=len(robots), open_orders=20, arrivals_per_step=0.0, **options)
     floor = WarehouseMap.from_rows("drawing", rows)
     simulator = SIMULATORS.build(Component(name="reference"))(rules, Batch(seed=seed), [floor])
@@ -28,6 +28,7 @@ def stage(
         state |= {"clock": 9, "orders": orders, "created": sum(map(len, orders))}
         for number, changes in enumerate(robots):
             state["robots"][number] |= {"heading": Heading.EAST} | changes
+            state["robots"][number]["totals"][Counter.WAITED] = 9
             if (load := changes.get("load")) is not None:
                 state["shelves"][load] = changes["cell"]
 

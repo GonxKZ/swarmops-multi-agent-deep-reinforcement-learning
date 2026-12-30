@@ -23,6 +23,7 @@ RULES_VERSION: Final = 1  # goes up when the same inputs give another episode
 
 type Place = tuple[int, int]  # row and column
 type Count = Annotated[int, Field(ge=0, lt=2**32)]
+type Totals = Annotated[list[Count], Field(min_length=len(Counter), max_length=len(Counter))]
 
 _MASK: Final = 2**64 - 1
 _DOMAIN: Final = 0x537761726D4F7073  # "SwarmOps", the second word of the key of every draw
@@ -55,9 +56,10 @@ class Robot:
     energy: int
     load: int | None = None  # the shelf that it carries
     busy: int = 0  # steps left without obeying
-    events: Event = _NOTHING  # of its last step
-    wait: int = 0  # steps that the order delivered in its last step had waited
-    totals: list[Count] = field(default_factory=lambda: [0] * len(Counter))
+    totals: Totals = field(default_factory=lambda: [0] * len(Counter))
+    # Of its last step, and out of the copies: the next one begins by forgetting them.
+    events: Annotated[Event, Field(exclude=True)] = field(default=_NOTHING, init=False)
+    wait: Annotated[int, Field(exclude=True)] = field(default=0, init=False)  # of the order that it delivered, in steps
 
 
 class Saved(TypedDict):
@@ -379,18 +381,24 @@ class Warehouse:
         }
 
     def load(self, saved: Saved) -> None:
-        """Go on from there, if it is a state in which this warehouse can be."""
+        """Go on from there, unless it breaks something that holds in every state of this warehouse."""
         if mistake := self._mistake(saved):
             raise ValueError(f"the copy cannot be from a warehouse: {mistake}")
         for name, value in saved.items():
             setattr(self, name, value)
 
     def _mistake(self, saved: Saved) -> str | None:
-        rules, robots, shelves = self.rules, saved["robots"], saved["shelves"]
+        rules, clock, robots, shelves = self.rules, saved["clock"], saved["robots"], saved["shelves"]
         loads = {robot.load: robot.cell for robot in robots if robot.load is not None}
         resting = [cell for shelf, cell in enumerate(shelves) if shelf not in loads]
         orders = [born for shelf in saved["orders"] for born in shelf]
         longest = max(rules.lift_steps - 1, rules.service_steps, rules.fault_steps - 1)
+        created, drawn, rejected = saved["created"], saved["drawn"], saved["rejected"]
+        if self._arrivals is None:  # always as many, each for another shelf, and each has taken a draw at least
+            as_many = len(orders) == rules.open_orders == sum(map(bool, saved["orders"]))
+            of_its_loop = as_many and drawn >= created and not rejected
+        else:
+            of_its_loop = len(orders) <= rules.open_orders and not drawn and rejected <= clock * len(self._arrivals)
         checks = {
             "its robots or its shelves are not as many": (len(robots), len(shelves), len(saved["orders"]))
             == (rules.robots, len(self.shelves), len(self.shelves)),
@@ -398,19 +406,30 @@ class Warehouse:
             and (not self._solid or len({robot.cell for robot in robots}) == len(robots)),
             "a robot has too much energy, or too little": all(0 <= r.energy <= rules.energy.capacity for r in robots),
             "a robot is busy for too long": all(0 <= robot.busy <= longest for robot in robots),
-            "the totals of a robot are not complete": all(len(robot.totals) == len(Counter) for robot in robots),
             "a shelf is not with its robot": len(loads) == sum(robot.load is not None for robot in robots)
             and all(0 <= shelf < len(shelves) and shelves[shelf] == cell for shelf, cell in loads.items()),
             "a shelf rests where it cannot": len(set(resting)) == len(resting)
             and all(self._marks.get(cell) == Cell.STORAGE for cell in resting)
             and not (self._solid and set(resting) & set(loads.values())),
-            "the clock is wrong": saved["clock"] <= rules.episode_steps,
-            "the orders do not add up": saved["created"] == saved["delivered"] + saved["rejected"] + len(orders)
-            and (len(orders) <= rules.open_orders if self._arrivals is not None else len(orders) == rules.open_orders)
+            "the clock is wrong": clock <= rules.episode_steps,
+            "the totals of a robot do not add up": all(self._adds_up(robot, clock) for robot in robots),
+            "the orders do not add up": created == saved["delivered"] + rejected + len(orders)
+            and saved["delivered"] == sum(robot.totals[Counter.DELIVERED] for robot in robots)
             and all(shelf == sorted(shelf) for shelf in saved["orders"])
-            and max(orders, default=0) <= saved["clock"],
+            and max(orders, default=0) <= clock,
+            "the orders are not those of its loop": of_its_loop,
         }
         return next((mistake for mistake, holds in checks.items() if not holds), None)
+
+    def _adds_up(self, robot: Robot, clock: int) -> bool:
+        """Whether each step has counted in one column, and the energy is what was left of it."""
+        energy, (delivered, *steps, spent, charged) = self.rules.energy, robot.totals
+        return (
+            sum(steps) == clock
+            and delivered <= clock
+            and charged <= clock * energy.charge
+            and robot.energy == energy.capacity - spent + charged
+        )
 
 
 def distances(floor: WarehouseMap, goal: Place, resting: set[Place], *, turns: bool) -> NDArray[np.uint16]:
