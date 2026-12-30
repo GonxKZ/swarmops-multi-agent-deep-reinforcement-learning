@@ -6,6 +6,14 @@ vulnerabilities:
       2026-12-28 there was no version that fixed it.
     expired_at: 2027-03-31
 
+misconfigurations:
+  - id: DS-0002
+    paths: [.github/tools/Dockerfile]
+    statement: It has no USER because nobody builds it. It only says which images the Makefile uses.
+  - id: DS-0026
+    paths: [.github/tools/Dockerfile]
+    statement: It has no HEALTHCHECK, for the same reason.
+
 licenses:
   - id: LGPL-3.0-only
     paths:

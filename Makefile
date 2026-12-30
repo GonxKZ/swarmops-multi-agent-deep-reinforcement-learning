@@ -18,13 +18,9 @@ COMPILERS ?= g++ clang++
 PRESETS ?= release asan tsan
 FUZZ ?= -max_total_time=60 -seed=1
 
-# Programs that uv.lock does not have, by the digest of their image. They only read, and none reports how it is used.
+# Programs that uv.lock does not have. They only read, and none reports how it is used.
+tool = $(or $(shell awk '$$NF == "$(1)" { print $$2 }' .github/tools/Dockerfile),$(error there is no image of $(1)))
 # The same path inside and outside, with the folder of git apart, so that they also work in a worktree.
-ACTIONLINT := rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667
-HADOLINT := hadolint/hadolint:v2.17.0@sha256:fcfb13bca1f605f3eb57d6afe57feb3451d1d4cbdfee1d3bdeeb3e7275b0f569
-GITLEAKS := ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-SEMGREP := semgrep/semgrep:1.190.0@sha256:7addb2e70ff1a67e571b3b5ace219c6148b3cb0ba533008a6e1cf5d6ef164402
-TRIVY := aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
 GIT := $(shell git rev-parse --path-format=absolute --git-common-dir)
 BOX := docker run --rm --memory 3g --volume "$(CURDIR):$(CURDIR):ro" --volume "$(GIT):$(GIT):ro" --workdir "$(CURDIR)"
 
@@ -117,12 +113,12 @@ security: secrets code advisories licences workflows image ## All that follows. 
 
 .PHONY: secrets
 secrets: ## Keys and passwords in the whole history
-	$(BOX) --network none $(GITLEAKS) git --no-banner --redact .
+	$(BOX) --network none $(call tool,gitleaks) git --no-banner --redact .
 
 .PHONY: code
 code: ## Dangerous code: Bandit and Semgrep
 	$(AUDIT) bandit --quiet --recursive src
-	$(BOX) $(SEMGREP) semgrep scan --metrics off --disable-version-check --quiet --error \
+	$(BOX) $(call tool,semgrep) semgrep scan --metrics off --disable-version-check --quiet --error \
 	  --config p/python --config p/security-audit --config p/c --config p/github-actions .
 
 .PHONY: advisories
@@ -136,28 +132,28 @@ advisories: ## Known faults of the dependencies, and unsafe configuration
 	  '/^  - id: (CVE|GHSA|PYSEC)-/ { id = $$3 } /^    expired_at:/ && $$2 >= today { print "--ignore-vuln", id }' \
 	  .github/trivyignore.yaml)
 	$(AUDIT) pip-audit --strict --no-deps --disable-pip $$accepted --requirement build/requirements.txt
-	$(BOX) $(TRIVY) fs --disable-telemetry --skip-version-check --quiet --scanners vuln,misconfig,secret \
+	$(BOX) $(call tool,trivy) fs --disable-telemetry --skip-version-check --quiet --scanners vuln,misconfig,secret \
 	  --ignorefile .github/trivyignore.yaml --skip-dirs .venv --skip-dirs build --exit-code 1 .
 
 .PHONY: licences
 licences: ## Licences that nobody has read yet, among what `make setup` installs
-	$(BOX) $(TRIVY) rootfs --disable-telemetry --skip-version-check --quiet --scanners license \
+	$(BOX) $(call tool,trivy) rootfs --disable-telemetry --skip-version-check --quiet --scanners license \
 	  --severity UNKNOWN,MEDIUM,HIGH,CRITICAL --config .github/trivy.yaml --exit-code 1 .venv
 
 .PHONY: workflows
 workflows: ## Mistakes and wide permissions in the workflows
-	$(BOX) --network none $(ACTIONLINT) -color
+	$(BOX) --network none $(call tool,actionlint) -color
 	$(AUDIT) zizmor --offline .github
 
 IMAGE ?= swarmops
 .PHONY: image
 image: ## The container: build it, play the demo in it with nothing at hand, and look for faults that somebody has fixed
-	$(BOX) --network none $(HADOLINT) hadolint Dockerfile
+	$(BOX) --network none $(call tool,hadolint) hadolint Dockerfile
 	docker build --tag $(IMAGE) .
 	docker run --rm --read-only --network none --memory 1g --cap-drop ALL --security-opt no-new-privileges $(IMAGE)
 	test "$$(docker run --rm --network none --memory 64m --entrypoint id $(IMAGE) -u)" = 10001
 	mkdir -p build
 	docker save --output build/image.tar $(IMAGE)
-	$(BOX) $(TRIVY) image --disable-telemetry --skip-version-check --quiet --scanners vuln,secret --ignore-unfixed \
+	$(BOX) $(call tool,trivy) image --disable-telemetry --skip-version-check --quiet --scanners vuln,secret --ignore-unfixed \
 	  --ignorefile .github/trivyignore.yaml --exit-code 1 --input build/image.tar
 	rm build/image.tar

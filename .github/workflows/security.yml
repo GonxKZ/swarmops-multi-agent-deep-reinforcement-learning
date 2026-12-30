@@ -9,9 +9,6 @@ on:
 permissions:
   contents: read
 
-env:
-  UV_VERSION: "0.14.0"
-
 jobs:
   secrets:
     name: Secrets
@@ -34,7 +31,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: ${{ env.UV_VERSION }}
+          version-file: uv.lock
       - run: make code
 
   dependencies:
@@ -47,7 +44,7 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: ${{ env.UV_VERSION }}
+          version-file: uv.lock
       - run: make advisories
       - run: make setup
       - run: make licences
@@ -86,5 +83,5 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          version: ${{ env.UV_VERSION }}
+          version-file: uv.lock
       - run: make workflows

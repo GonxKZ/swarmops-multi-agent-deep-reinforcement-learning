@@ -33,6 +33,8 @@ security = ["bandit==1.9.4", "pip-audit==2.10.1", "zizmor==1.33.1"]
 # Apart from `dev`: they depend on PyTorch, and a plain `uv sync` would download the CUDA build. `make setup` adds them
 # together with the `cpu` extra.
 parity = ["torchrl==0.15.0", "tensordict>=0.15.2,<0.16"]
+# Nobody installs it: the workflows look for the version of uv in uv.lock, and there Dependabot raises it.
+uv = ["uv==0.14.0"]
 
 [tool.scikit-build]
 cmake.version = ">=3.28"

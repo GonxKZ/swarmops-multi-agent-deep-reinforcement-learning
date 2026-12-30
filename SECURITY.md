@@ -35,4 +35,4 @@ Además, en cada PR el código nativo pasa por clang-tidy, por los sanitizers de
 
 `make security` pasa esa lista en local. Trivy y Semgrep informan a sus autores de cómo se usan si no se les dice que no; aquí van con ese aviso apagado.
 
-Las versiones de las dependencias están fijadas con su huella en `uv.lock`, y las imágenes y las acciones de GitHub, por la suya. Lo que se ha leído y aceptado está en `.github/trivyignore.yaml`, con el motivo y la fecha en que deja de valer.
+Las versiones de las dependencias están fijadas con su huella en `uv.lock`, y las imágenes y las acciones de GitHub, por la suya. Dependabot propone las nuevas cada semana, cuando llevan al menos siete días publicadas. Lo que se ha leído y aceptado está en `.github/trivyignore.yaml`, con el motivo y la fecha en que deja de valer.

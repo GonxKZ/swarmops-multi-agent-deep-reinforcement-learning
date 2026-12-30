@@ -8,7 +8,7 @@ updates:
     groups:
       python: { patterns: ["*"], update-types: [minor, patch] }
   - package-ecosystem: docker
-    directory: /
+    directories: [/, /.github/tools]
     schedule: { interval: weekly }
     cooldown: { default-days: 7 }
     commit-message: { prefix: build, include: scope }
