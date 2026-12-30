@@ -106,10 +106,10 @@ std::vector<Case> cases() {
   wide.tie = engine::Tie::kRandom;
 
   return {
-      {"a closed loop", closed, {aisles}, 0},
-      {"nobody follows", crowded, {corner, row}, 0},
-      {"an open loop with everything", open, {corner, row}, 0},
-      {"a wide sensor and a closed loop with everything", wide, {aisles, wall}, 0},
+      {"a closed loop", closed, {aisles}, 0x9BDE72CB0F16C1B5},
+      {"nobody follows", crowded, {corner, row}, 0x7FEB491F77D26BDA},
+      {"an open loop with everything", open, {corner, row}, 0x427088C97CB1CBE2},
+      {"a wide sensor and a closed loop with everything", wide, {aisles, wall}, 0xA5B3B2C492D5EAE4},
   };
 }
 
