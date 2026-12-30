@@ -88,6 +88,5 @@ def test_a_file_without_episodes_is_an_error(rows: Rows, tmp_path: Path) -> None
         pick(whole, Pick.BEST)
 
 
-def test_the_page_says_the_name_of_the_rule() -> None:
-    """They are what somebody writes after `--pick`."""
+def test_the_rules_have_the_names_that_are_written_after_pick() -> None:
     assert [str(which) for which in Pick] == ["best", "median", "worst"]

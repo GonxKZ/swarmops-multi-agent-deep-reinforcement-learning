@@ -4,6 +4,7 @@ import gzip
 import json
 import tracemalloc
 import zlib
+from dataclasses import replace
 from itertools import accumulate
 from pathlib import Path
 
@@ -85,9 +86,9 @@ def test_what_is_written_is_what_is_read(game: Game, author: Author) -> None:
 
 def test_an_action_that_does_not_exist_takes_one_digit_too(eventful: list[EpisodeTrace], author: Author) -> None:
     """The simulator does the same with all of them, so they are all written as a 9."""
-    trace = eventful[0]
-    trace.actions[:3, 0] = 5, 9, 200
-    assert record(trace, author, 1).recipe.actions[0][:3] == "599"
+    actions = eventful[0].actions.copy()
+    actions[:3, 0] = 5, 9, 200
+    assert record(replace(eventful[0], actions=actions), author, 1).recipe.actions[0][:3] == "599"
 
 
 def test_the_same_episode_gives_the_same_bytes(replay: Replay, tmp_path: Path) -> None:
