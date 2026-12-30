@@ -1,5 +1,6 @@
 """What only the methods that estimate values do: explore, aim with a slower network, and share the pay of a team."""
 
+import copy
 from collections.abc import Mapping
 
 import pytest
@@ -20,6 +21,14 @@ every_method = pytest.mark.parametrize("name", ["idqn", "vdn", "qmix"])
 def build(name: str, *, seeds: int = 2, **options: JsonValue) -> Learner:
     factory = LEARNERS.build(Component(name=name, options={"hidden": 16, **options}))
     return factory(Shape(seeds=tuple(range(seeds)), spec=GOAL, central=0, robots=2), torch.device("cpu"))
+
+
+@every_method
+def test_before_learning_nothing_is_worth_much(name: str) -> None:
+    """The largest mistake is the one that is chosen, and with a discount of 0.99 it takes thousands of updates to fade.
+    Nobody is paid here, so the loss is what the first values are wrong by."""
+    learner = build(name)
+    assert learner.learn(play(learner, scene(GOAL, 2, 3, 100, 2), torch.zeros_like))["loss"].max() < 1e-3
 
 
 @every_method
@@ -52,6 +61,17 @@ def test_the_learned_network_chooses_and_the_slow_one_values(name: str, followin
     # Each robot is paid 1 and 3. Nobody knows better than 3, which the slow network values at 40; the team has two.
     data = play(learner, seen, lambda action: torch.tensor([1.0, 3.0]).expand(action.shape))
     assert plain(learner.learn(data)["target"]) == pytest.approx([2 + 0.5 * following] * 2)
+
+
+@every_method
+def test_the_slow_network_goes_after_the_learned_one(name: str) -> None:
+    learner = build(name, target_rate=0.25)
+    before = copy.deepcopy(learner.state_dict())
+    learner.learn(play(learner, scene(GOAL, 2, 3, 8, 2), lambda action: torch.ones(action.shape)))
+    after = learner.state_dict()
+    for part, slow in after["slow"].items():
+        assert not torch.equal(after["learned"][part], before["learned"][part])
+        torch.testing.assert_close(slow, 0.75 * before["slow"][part] + 0.25 * after["learned"][part])
 
 
 def pay_one_and_three(learner: Learner) -> Mapping[str, Tensor]:

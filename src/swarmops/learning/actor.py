@@ -50,7 +50,7 @@ class Actor(nn.Module):
             hidden=network.hidden,
             memory=network.memory,
             beside=_HEADS * self._voice,
-            gain=1.0 if network.exploration is not None else 0.01,  # a policy begins with every action equally likely
+            gain=0.01,  # every action begins as good as any other, and worth nearly nothing
             span=span,
         )
         self.listener = Listener(groups, network.hidden, bits=messages.BITS, heads=_HEADS) if talks else None

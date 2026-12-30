@@ -40,8 +40,13 @@ def test_the_team_never_loses_when_a_robot_gains(seed: int, robots: int, size: f
     assert (slope >= 0).all()
 
 
-def test_what_a_robot_is_worth_depends_on_what_the_warehouse_is_like() -> None:
+@pytest.mark.parametrize("part", ["weights", "combine"])
+def test_what_a_robot_is_worth_depends_on_what_the_warehouse_is_like(part: str) -> None:
     random, network = torch.Generator().manual_seed(0), mixer()
+    for name in {"weights", "combine", "shift"} - {part}:  # these say the same of any warehouse
+        layer = network.get_submodule(name)
+        for tensor, value in zip(layer.parameters(), (0.0, 1.0), strict=True):
+            tensor.data.fill_(value)
 
     def slope(seen: Tensor) -> Tensor:
         values = torch.ones(1, 1, 1, 3).requires_grad_()

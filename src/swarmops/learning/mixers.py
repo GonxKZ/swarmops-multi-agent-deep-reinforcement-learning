@@ -34,9 +34,10 @@ class Monotonic(nn.Module):
         super().__init__()
         self.first = Dense(groups, inputs, hidden)
         self.weights = Dense(groups, 2 * hidden, width, gain=1.0)
-        self.shift = Dense(groups, hidden, width, gain=1.0)
         self.combine = Dense(groups, hidden, width, gain=1.0)
-        self.offset = nn.Sequential(Dense(groups, hidden, width), nn.ReLU(), Dense(groups, width, 1, gain=1.0))
+        # These two do not depend on what the robots expect, and begin by adding nearly nothing.
+        self.shift = Dense(groups, hidden, width, gain=0.01)
+        self.offset = nn.Sequential(Dense(groups, hidden, width), nn.ReLU(), Dense(groups, width, 1, gain=0.01))
 
     def forward(self, values: Tensor, seen: Tensor) -> Tensor:
         """values [S, ..., A] and seen [S, ..., A, inputs], to [S, ...]."""

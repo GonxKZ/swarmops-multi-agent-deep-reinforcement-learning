@@ -171,6 +171,42 @@ def test_every_seed_may_have_its_own_settings(name: str) -> None:
             build(name, "goal", **{option: values[:2]})
 
 
+# Each option with a value that is not the usual one, in the situation where it does something.
+OTHERS: dict[str, tuple[str, JsonValue]] = {
+    "learning_rate": ("goal", 1e-2),
+    "discount": ("goal", 0.5),
+    "hidden": ("goal", 8),
+    "memory": ("goal", 4),
+    "span": ("memory", 2),
+    "sharing": ("goal", "none"),
+    "messages": ("messages", "written"),
+    "entropy": ("goal", 0.5),
+    "clip": ("goal", 0.001),
+    "gae_lambda": ("goal", 0.0),
+    "epochs": ("goal", 1),
+    "minibatches": ("goal", 1),
+    "value_weight": ("goal", 5.0),
+    "max_gradient": ("goal", 1e-3),
+    "exploration": ("goal", 0.9),
+    "exploration_decay": ("goal", 0.1),
+    "target_rate": ("goal", 0.5),
+}
+
+
+@every_learner
+def test_no_option_is_there_for_nothing(name: str) -> None:
+    options = type(LEARNERS.options(Component(name=name, options=EXAMPLES.get(name, {})))).model_fields
+    assert options.keys() <= OTHERS.keys(), "say in `OTHERS` where the new option does something"
+    for option in options:
+        situation, value = OTHERS[option]
+        usual, other = build(name, situation), build(name, situation, **{option: value})
+        for learner in (usual, other):
+            train(learner, watch(situation))
+        some, more = usual.actor(0), other.actor(0)
+        same = some.keys() == more.keys() and all(torch.equal(weight, more[part]) for part, weight in some.items())
+        assert not same, f"`{option}` changes nothing"
+
+
 @every_learner
 @every_situation
 def test_one_that_was_stopped_goes_on_as_if_nothing_had_happened(name: str, situation: str, tmp_path: Path) -> None:

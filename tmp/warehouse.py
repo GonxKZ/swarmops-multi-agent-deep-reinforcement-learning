@@ -168,3 +168,31 @@ for run in range(seeds):
         for channel in (Channel(content="silent"), Channel(content="shuffled"), Channel(lost=0.5)):
             line += f"; {channel.content}, lost {channel.lost}: {evaluate(load_policy(folder, channel)):.2f}"
     print(line, flush=True)
+
+
+def growth(run):
+    """Two robots' memories that begin a millionth of a millionth apart, and see and do the same: do they come together?"""
+    policy, other = (load_policy(Path(__file__).parent / "models" / f"{name}-{level}-{run}") for _ in range(2))
+    test, generator = World(COUNT, 1000, 99), np.random.default_rng(0)
+    out, apart = np.zeros((COUNT, ROBOTS, 5), np.float32), []
+    for each in (policy, other):
+        each.reset(COUNT, ROBOTS)
+    from swarmops.learning import policy as module
+
+    module._rounded = lambda numbers: numbers
+    for t in range(rules.episode_steps):
+        if t in (10, 200):
+            other._kept = policy._kept + 1e-12
+        other.score(test.seen, out)
+        policy.score(test.seen, out)
+        apart.append(float((policy._kept - other._kept).abs().max()))
+        actions = (out + generator.gumbel(size=out.shape)).argmax(-1).astype(np.uint8)
+        test.sim.step(actions, test.step)
+        test.look()
+    print(f"seed {run}: memories 1e-12 apart at steps 10 and 200 are later apart by",
+          {t: f"{apart[t]:.0e}" for t in (10, 20, 50, 100, 199, 200, 220, 300, 499)}, flush=True)
+
+
+if learner.initial_memory(1, ROBOTS).shape[-1] and "memory" in options:
+    for run in range(seeds):
+        growth(run)

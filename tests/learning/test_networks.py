@@ -23,7 +23,7 @@ def noise(*shape: int) -> Tensor:
 def test_every_run_multiplies_by_its_own_weights() -> None:
     layer, x = Dense(SEEDS, 6, 5), noise(SEEDS, STEPS, ENVS, ROBOTS, 6)
     initialise(layer, generators(0, 1, 2))
-    nn.init.normal_(layer.bias)
+    nn.init.normal_(layer.bias, generator=generators(3)[0])
     for seed, y in enumerate(layer(x)):
         expected = nn.functional.linear(x[seed], layer.weight[seed].T, layer.bias[seed, 0])
         torch.testing.assert_close(y, expected)
@@ -32,7 +32,7 @@ def test_every_run_multiplies_by_its_own_weights() -> None:
 def test_robots_that_do_not_share_weights_have_their_own() -> None:
     layer, x = Dense(SEEDS * ROBOTS, 6, 5), noise(SEEDS, STEPS, ENVS, ROBOTS, 6)
     initialise(layer, generators(0, 1, 2))
-    nn.init.normal_(layer.bias)
+    nn.init.normal_(layer.bias, generator=generators(3)[0])
     y = layer(x)
     for seed in range(SEEDS):
         for robot in range(ROBOTS):
@@ -63,7 +63,7 @@ def memory() -> GRU:
     layer = GRU(SEEDS, 6, 5)
     initialise(layer, generators(0, 1, 2))
     for dense in (layer.new, layer.old):
-        nn.init.normal_(dense.bias)
+        nn.init.normal_(dense.bias, generator=generators(3)[0])
     return layer
 
 

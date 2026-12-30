@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  cost:
-    name: Cost of 64 bits
+  tests:
+    name: Lint, types and tests of P06
     runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
@@ -21,22 +21,69 @@ jobs:
         with:
           version-file: uv.lock
       - run: make setup
-      - run: |
+      - run: uv run --no-sync ruff check src tests && uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync pytest --numprocesses 4 --durations 25 tests/learning tests/contracts/test_learners.py tests/test_imports.py
+      - if: always()
+        run: make types
+      - if: always()
+        run: |
           grep --max-count 1 'model name' /proc/cpuinfo
-          uv run --no-sync python tmp/cost.py
+          for pair in default:SSE4_2 avx2:AVX2 avx512:AVX512; do
+            ATEN_CPU_CAPABILITY=${pair%:*} MKL_ENABLE_INSTRUCTIONS=${pair#*:} uv run --no-sync python tmp/doubt.py save "$RUNNER_TEMP/${pair%:*}.pt" || true
+          done
+          uv run --no-sync python tmp/doubt.py compare "$RUNNER_TEMP"/*.pt
+
+  faults:
+    name: Deliberate faults
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: |
+          for shard in 0 1 2 3; do
+            uv run --no-sync python tmp/mutants.py "$RUNNER_TEMP/faults" "$shard/4" > "faults-$shard.log" 2>&1 &
+          done
+          wait
+          cat faults-*.log
+
+  games:
+    name: The small games with sixteen seeds
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: uv run --no-sync python tmp/robust.py 4
 
   warehouse:
-    name: ${{ matrix.learner }}, ${{ matrix.decisions }}, ${{ matrix.gains }}
+    name: Warehouse ${{ matrix.part }}
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { learner: qmix, seeds: 2, decisions: 400000, options: '{}', gains: '{"last": 0.01, "weights": 0.4, "combine": 0.4, "shift": 0.01, "offset": 0.01}' }
-          - { learner: qmix, seeds: 2, decisions: 400000, options: '{}', gains: '{"last": 0.01, "shift": 0.01, "offset": 0.01}' }
-          - { learner: qmix, seeds: 2, decisions: 400000, options: '{}', gains: '{"hidden": 0.577, "last": 0.577, "weights": 0.577, "combine": 0.577, "shift": 0.577, "offset": 0.577}' }
-          - { learner: vdn, seeds: 2, decisions: 190000, options: '{"exploration_decay": 0.3}', gains: '{"last": 0.01}' }
+          - part: 1
+            tries: |
+              mappo 2 2 16 190000 {}
+              vdn 2 1 16 190000 {"exploration_decay":0.3}
+              ippo 2 2 16 256000 {"memory":64}
+              idqn 2 2 16 256000 {}
+          - part: 2
+            tries: |
+              qmix 2 2 16 400000 {}
+              vdn 2 2 16 400000 {}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,9 +93,10 @@ jobs:
           version-file: uv.lock
       - run: make setup
       - env:
-          LEARNER: ${{ matrix.learner }}
-          SEEDS: ${{ matrix.seeds }}
-          DECISIONS: ${{ matrix.decisions }}
-          OPTIONS: ${{ matrix.options }}
-          GAINS: ${{ matrix.gains }}
-        run: timeout 2400 uv run --no-sync python tmp/warehouse.py "$LEARNER" 2 "$SEEDS" 16 "$DECISIONS" "$OPTIONS"
+          TRIES: ${{ matrix.tries }}
+        run: |
+          grep --max-count 1 'model name' /proc/cpuinfo
+          printf '%s' "$TRIES" | while read -r -a words; do
+            echo "== ${words[*]}"
+            uv run --no-sync python tmp/warehouse.py "${words[@]}" < /dev/null
+          done

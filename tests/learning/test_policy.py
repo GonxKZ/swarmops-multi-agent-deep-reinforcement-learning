@@ -107,11 +107,11 @@ def played(network: Network, *, size: int, threads: int) -> NDArray[np.float32]:
 
 # Digests of the scores of each network, as they were when this was written.
 SCORES = {
-    "goal": (Network(spec=GOAL), ""),
-    "values": (Network(spec=GOAL, exploration=0.05), ""),
-    "memory": (Network(spec=GOAL, memory=128), ""),
-    "learned messages": (Network(spec=MESSAGES, messages="learned"), ""),
-    "written messages": (Network(spec=MESSAGES, messages="written"), ""),
+    "goal": (Network(spec=GOAL), "9871daa63c4e87c8"),
+    "values": (Network(spec=GOAL, exploration=0.05), "916690cef9b79a6a"),
+    "memory": (Network(spec=GOAL, memory=128), "4582e3c3ecab5a9f"),
+    "learned messages": (Network(spec=MESSAGES, messages="learned"), "7da316f770f38dcd"),
+    "written messages": (Network(spec=MESSAGES, messages="written"), "bbfef99ff60fe577"),
 }
 
 

@@ -8,6 +8,7 @@ from swarmops.learning import mixers, returns
 WHERE = "TorchRL is in the `parity` group, which `make setup` installs"
 functional = pytest.importorskip("torchrl.objectives.value.functional", reason=WHERE)
 modules = pytest.importorskip("torchrl.modules", reason=WHERE)
+pytestmark = pytest.mark.usefixtures("double")
 
 
 def test_the_advantage_is_that_of_torchrl() -> None:
@@ -27,7 +28,9 @@ def test_the_advantage_is_that_of_torchrl() -> None:
 def test_the_mixtures_are_those_of_torchrl() -> None:
     random, robots, state = torch.Generator().manual_seed(0), 4, 20
     values, seen = torch.randn(64, robots, generator=random), torch.randn(64, state, generator=random)
-    theirs = modules.QMixer(state_shape=(state,), mixing_embed_dim=32, n_agents=robots, device="cpu")
+    with torch.random.fork_rng():
+        torch.manual_seed(0)
+        theirs = modules.QMixer(state_shape=(state,), mixing_embed_dim=32, n_agents=robots, device="cpu")
     # The same weights: those that their network writes for each state, one column of 32 per robot.
     weights = theirs.hyper_w_1(seen).view(64, robots, 32)
     ours = mixers.monotonic(
