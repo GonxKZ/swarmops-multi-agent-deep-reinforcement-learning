@@ -1,0 +1,116 @@
+name: Review of P03
+
+on:
+  push:
+    branches: ["tmp/p03-review"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  criteria:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: time uv run --no-sync swarmops maps check
+      - run: uv run --no-sync python review/criteria.py .
+      - run: uv run --no-sync python review/sets_probe.py .
+      - run: uv run --no-sync python review/battery.py
+      - run: uv run --no-sync python review/odd.py
+      - run: uv run --no-sync pytest tests/maps tests/views --numprocesses 4 --durations 12
+      - name: The files are in the package
+        run: |
+          uv build --wheel --out-dir build/dist
+          python3 -m zipfile --list build/dist/*.whl > files.txt
+          grep --count 'maps/suites/.*toml' files.txt
+          grep --count 'maps/plans/.*toml' files.txt
+
+  defaults:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: |
+          cp review/swapped.py src/swarmops/dispatchers/swapped.py
+          sed -i 's/^DEFAULT: Final = "nearest"/DEFAULT: Final = "swapped"/' src/swarmops/dispatchers/__init__.py
+          grep DEFAULT src/swarmops/dispatchers/__init__.py
+          uv run --no-sync pytest tests/maps tests/views --numprocesses 4
+
+  together:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        other: [native-engine, evaluation-and-statistics, replay-and-viewer, learners]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - env:
+          OTHER: ${{ matrix.other }}
+        run: git -c user.name=review -c user.email=review@localhost merge --no-edit "origin/feat/$OTHER"
+      - run: make setup
+      - run: grep DEFAULT src/swarmops/simulators/__init__.py src/swarmops/dispatchers/__init__.py
+      - run: uv run --no-sync pytest --numprocesses 4
+
+  breakages:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: python3 review/mutants.py ${{ matrix.shard }} 6
+
+  patched:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: python3 review/patch.py
+      - run: git diff
+      - run: uv run --no-sync swarmops maps check || true
+      - run: uv run --no-sync swarmops maps build
+      - run: uv run --no-sync swarmops maps check
+      - run: uv run --no-sync python review/sets_probe.py .
+      - run: uv run --no-sync ruff check src && uv run --no-sync ruff format --check src && uv run --no-sync pyright src
+      - run: uv run --no-sync pytest tests/maps tests/views tests/cli --numprocesses 4
