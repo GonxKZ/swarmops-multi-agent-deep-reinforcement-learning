@@ -16,7 +16,8 @@ _SIGNED_EVERY: Final = 50  # steps between two digests
 
 
 def play(simulator: Simulator, dispatcher: Dispatcher, controller: Controller, suite: Suite) -> Iterator[EpisodeTrace]:
-    """Play the scenarios that `open_suite` opened, all at once, and yield their traces in order.
+    """Play the scenarios that `open_suite` opened, all at once, and yield their traces in order. The same simulator can
+    play them as often as anybody wants.
 
     By the time that the first one comes out they are all complete: the simulator, the dispatcher and the controller can
     go on with something else. `decision_ms` is a latency only when there is one warehouse and one thread.
@@ -27,7 +28,9 @@ def play(simulator: Simulator, dispatcher: Dispatcher, controller: Controller, s
         raise ValueError(f"this simulator was not opened to play suite {suite.name!r}")
     rules, envs = simulator.rules, simulator.batch.envs
     step, goals = StepArrays.allocate(envs, rules.robots, rules.sensor_range), Goals.allocate(envs, rules.robots)
-    simulator.reset(step)
+    for env in range(envs):  # it may have played before, and a suite only has the first episode of each warehouse
+        simulator.restart(env, 0)
+    simulator.reset(step, np.zeros(envs, np.bool_))  # none of them moves on: this writes what there is to see
     dispatcher.reset(simulator)
     controller.reset(simulator)
     record = _Record(simulator, goals)
