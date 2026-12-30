@@ -89,7 +89,7 @@ def test_the_scores_are_probabilities_of_what_can_be_done(network: Network) -> N
         np.testing.assert_allclose(np.exp(scores.max(axis=-1))[several], 0.95, atol=1e-6)
 
 
-def play(network: Network, *, size: int, threads: int) -> NDArray[np.float32]:
+def played(network: Network, *, size: int, threads: int) -> NDArray[np.float32]:
     """The scores of three steps in twenty warehouses, `size` of them at once."""
     # Weights that are the same numbers on any processor. The first ones of a learner come from a decomposition.
     random = torch.Generator().manual_seed(0)
@@ -105,7 +105,7 @@ def play(network: Network, *, size: int, threads: int) -> NDArray[np.float32]:
     return np.concatenate(parts, axis=1)
 
 
-# Of the scores of each network, as they were when it was written.
+# Digests of the scores of each network, as they were when this was written.
 SCORES = {
     "goal": (Network(spec=GOAL), ""),
     "values": (Network(spec=GOAL, exploration=0.05), ""),
@@ -119,12 +119,12 @@ SCORES = {
 def test_the_scores_are_the_same_bits_anywhere(name: str) -> None:
     """With another batch, other threads or another processor, an evaluation that was published can be played again.
 
-    If the digest changes, so do the policies that were saved before: they need new weights, or a new version.
+    If a digest changes and PyTorch has not, the policies that were saved before do not play as they did.
     """
     network, digest = SCORES[name]
-    whole = play(network, size=20, threads=1)
+    whole = played(network, size=20, threads=1)
     for size, threads in ((20, 4), (1, 1), (7, 2)):
-        np.testing.assert_array_equal(play(network, size=size, threads=threads), whole)
+        np.testing.assert_array_equal(played(network, size=size, threads=threads), whole)
     assert hashlib.sha256(whole.astype("<f4").tobytes()).hexdigest()[:16] == digest
 
 

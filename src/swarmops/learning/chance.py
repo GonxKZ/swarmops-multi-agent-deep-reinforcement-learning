@@ -18,8 +18,10 @@ class Chance:
         uniform = torch.stack(
             [torch.rand(shape, generator=g, device=self._device, dtype=kind) for g in self._generators]
         )
-        # Whoever is largest after adding this noise is a fair draw, and there is no need to add probabilities up.
-        return (log_probs - torch.log(-torch.log(uniform))).argmax(dim=-1)
+        # Whoever is largest after adding this noise is a fair draw, and there is no need to add probabilities up. A
+        # zero would be a noise of minus infinity, and then an action that can be done would look like one that cannot.
+        noise = -torch.log(-torch.log(uniform.clamp(min=torch.finfo(kind).tiny)))
+        return (log_probs + noise).argmax(dim=-1)
 
     def orders(self, count: int) -> Tensor:
         """[S, count]: the numbers below `count`, shuffled for each run."""

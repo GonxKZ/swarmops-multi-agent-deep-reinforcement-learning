@@ -8,7 +8,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
 import numpy as np
 import torch
-from learning.test_policy import SCORES, play
+from learning.test_policy import SCORES
+from learning.test_policy import played as play
 
 torch.set_num_threads(1)
 print(torch.backends.cpu.get_cpu_capability(), flush=True)

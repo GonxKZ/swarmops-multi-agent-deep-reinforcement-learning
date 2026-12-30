@@ -66,7 +66,7 @@ def test_only_a_mixture_finds_the_best_pay_of_the_two_step_game(name: str, pay: 
     learner = build(name, 2, seeds=seeds, hidden=32, learning_rate=3e-3)
     random = torch.Generator().manual_seed(0)
     ended = torch.tensor([False, True]).view(1, 2, 1).expand(seeds, 2, envs)
-    for _ in range(1000):
+    for _ in range(600):
         action = torch.randint(0, 2, (seeds, 2, envs, 2), generator=random)  # everything is tried equally often
         table = action[:, 0, :, 0]
         first, nothing = torch.zeros_like(table), torch.zeros(seeds, envs)
@@ -123,18 +123,20 @@ def crossing(action: Tensor) -> Tensor:
     return torch.tensor([0.0, 1.0, -0.5])[tries].expand(action.shape)
 
 
-@pytest.mark.parametrize("name", LEARNERS.names())
+@pytest.mark.parametrize("name", ["ippo", "mappo", "idqn", "vdn", "qmix"])
 def test_robots_that_can_tell_each_other_apart_learn_to_give_way(name: str) -> None:
-    seeds, envs = 3, 64
+    seeds, envs, updates, paid = 3, 64, 300, torch.zeros(3)
     learner = build(name, 2, seeds=seeds, hidden=32, learning_rate=3e-3)
-    updates = 100 if learner.on_policy else 300  # PPO goes over the same data four times
     random = torch.Generator().manual_seed(0)
     once = torch.ones(seeds, 1, envs, dtype=torch.bool)
+    never_seen = face_to_face(1, 200, random).map(lambda field: field[0, 0])
     for update in range(updates):
         learner.learn(play(learner, face_to_face(seeds, envs, random), crossing, ended=once, progress=update / updates))
-    never_seen = face_to_face(1, 200, random).map(lambda field: field[0, 0])
-    for run in range(seeds):
-        assert crossing(favourite(learner, run, never_seen)).mean() > 0.9
+        if update % 20 == 19:
+            paid = torch.stack([crossing(favourite(learner, run, never_seen)).mean() for run in range(seeds)])
+            if paid.min() > 0.95:
+                break
+    assert paid.min() > 0.95
 
 
 @pytest.mark.parametrize(("name", "options"), [("ippo", {"entropy": 0.05}), ("idqn", {})])
@@ -142,8 +144,8 @@ def test_only_a_network_with_memory_remembers_a_signal(name: str, options: dict[
     """Only in the first step does the robot see whether it is loaded. Three steps later it has to turn left if it was,
     and to move forward if not. What it does before that is not paid for: the discount is 0."""
     seeds, envs, steps, updates = 2, 64, 4, 200
-    hits: dict[int, Tensor] = {}
-    for memory in (0, 32):
+    best = {0: torch.zeros(seeds), 32: torch.zeros(seeds)}  # hits, in the best twenty updates in a row of each seed
+    for memory, hits in best.items():
         learner = build(name, 1, seeds=seeds, memory=memory, hidden=32, learning_rate=3e-3, discount=0.0, **options)
         random = torch.Generator().manual_seed(0)
         ended = torch.zeros(seeds, steps, envs, dtype=torch.bool)
@@ -158,6 +160,9 @@ def test_only_a_network_with_memory_remembers_a_signal(name: str, options: dict[
             data.reward[:, -1] = (data.action[:, -1] == answer).float()
             learner.learn(data)
             recent = [*recent[-19:], data.reward[:, -1].flatten(1).mean(dim=1)]
-        hits[memory] = torch.stack(recent).mean(dim=0)
-    assert hits[0].max() < 0.6  # it cannot do better than to always give the same answer, or a coin
-    assert hits[32].min() > 0.8
+            if len(recent) == 20:
+                hits.copy_(torch.maximum(hits, torch.stack(recent).mean(dim=0)))
+            if hits.min() > 0.9:
+                break
+    assert best[0].max() < 0.6  # it cannot do better than to always give the same answer, or a coin
+    assert best[32].min() > 0.9

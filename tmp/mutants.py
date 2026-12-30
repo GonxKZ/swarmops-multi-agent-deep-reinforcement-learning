@@ -76,7 +76,10 @@ MUTANTS = [
     ("a warehouse that begins again remembers", "policy.py", "self._kept[:, torch.tensor(mask)] = 0", "pass", [L + "test_policy.py"]),
     ("a robot may keep its own message", "policy.py", "torch.randint(1, max(robots, 2), (1, envs, 1), generator=self._random)", "torch.randint(0, max(robots, 1), (1, envs, 1), generator=self._random)", [L + "test_policy.py"]),
     ("no message is ever lost", "policy.py", ">= channel.lost", ">= 0", [L + "test_policy.py"]),
-    ("the policy scores in single precision", "policy.py", "Actor(network, runs=1).double()", "Actor(network, runs=1).double().float()", [L + "test_policy.py"]),
+    ("the policy scores in single precision", "policy.py", "Actor(network, runs=1).double()", "Actor(network, runs=1).float()", [L + "test_policy.py"]),
+    ("the scores keep the digits in doubt", "policy.py", "_rounded(scores)[0].numpy()", "scores[0].numpy()", [L + "test_policy.py"]),
+    ("the memory keeps the digits in doubt", "policy.py", "_rounded(scores)[0].numpy(), _rounded(kept)", "_rounded(scores)[0].numpy(), kept", [L + "test_policy.py"]),
+    ("a zero lets the impossible out", "chance.py", "uniform.clamp(min=torch.finfo(kind).tiny)", "uniform", [L + "test_runs.py"]),
     ("the policy of values is always the best action", "policy.py", "if share is None else explore(values, values.new_tensor(share))", "if share is None else values.log_softmax(dim=-1)", [L + "test_policy.py"]),
 ]
 
@@ -111,7 +114,6 @@ def run(tests: list[str]) -> int:
 sys.meta_path[:] = [finder for finder in sys.meta_path if type(finder).__name__ != "ScikitBuildInplaceFinder"]
 sys.path[:] = [str(COPY / "src"), *(path for path in sys.path if path != str(HERE / "src"))]
 prepare()
-import hypothesis  # noqa: E402, F401
 import pytest  # noqa: E402
 import torch  # noqa: E402
 

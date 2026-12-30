@@ -26,6 +26,7 @@ from swarmops.learning.types import Inputs, Network
 _WEIGHTS: Final = "model.safetensors"
 _MODEL: Final = "model.json"
 _TEXT_LIMIT: Final = 64 * 1024  # bytes of `model.json`, and of the names and shapes that begin the other file
+_STEP: Final = 2.0**-20  # that of the numbers of a policy: a millionth of a log-probability changes no decision
 
 
 class Model(Strict):
@@ -37,10 +38,11 @@ class Model(Strict):
 
 
 class NetworkPolicy:
-    """The same observation gives the same scores, bit by bit, with any batch, number of threads or processor.
+    """The same observations give the same scores, bit by bit, with any batch, number of threads or processor.
 
-    How a product of matrices is split changes its last digits. So it computes with twice the precision that the scores
-    have, on the CPU, and what the split changes is lost when it rounds them.
+    How a product of matrices is split changes its last digits. So it computes in double precision, on the CPU, and
+    after each step it rounds the scores and what the robots remember: what the split changes gets lost there, and
+    cannot grow from step to step.
     """
 
     def __init__(
@@ -85,10 +87,10 @@ class NetworkPolicy:
             raise ValueError(
                 f"`reset` prepared {self._kept.shape[1:3]} robots, and here are {observation.allowed.shape}"
             )
-        values, self._kept = self._actor.step(_tensors(observation), self._delivered(self._kept))
+        values, kept = self._actor.step(_tensors(observation), self._delivered(self._kept))
         share = self._network.exploration
         scores = values.log_softmax(dim=-1) if share is None else explore(values, values.new_tensor(share))
-        out[...] = scores[0].float().numpy()
+        out[...], self._kept = _rounded(scores)[0].numpy(), _rounded(kept)
 
     def _nothing(self, envs: int, robots: int) -> Tensor:
         """What the robots keep before they have seen anything."""
@@ -181,6 +183,11 @@ def _compare(path: Path, data: bytes, shapes: Mapping[str, torch.Size]) -> None:
         there, right = found.get(name, "missing"), expected.get(name, "nothing")
         if there != right:
             raise ValueError(f"{path} does not have the network of {_MODEL}: {name!r} is {there}, instead of {right}")
+
+
+def _rounded(numbers: Tensor) -> Tensor:
+    """To a fixed step, and not to so many digits: those of a number next to zero would still be in doubt."""
+    return (numbers / _STEP).round() * _STEP + 0.0  # adding zero leaves a single one, without -0.0
 
 
 def _as_stored(network: Network, tensor: Tensor) -> Tensor:

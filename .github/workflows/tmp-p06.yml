@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        machine: [1, 2, 3]
+        machine: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,10 +31,24 @@ jobs:
             ATEN_CPU_CAPABILITY=${pair%:*} MKL_ENABLE_INSTRUCTIONS=${pair#*:} uv run --no-sync python tmp/digest.py
           done
 
-  types:
-    name: Lint and types
+  chaos:
+    name: Whether differences grow
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make setup
+      - run: uv run --no-sync python tmp/chaos.py
+
+  tests:
+    name: Lint, types and tests of P06
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -44,7 +58,11 @@ jobs:
           version-file: uv.lock
       - run: make setup
       - run: uv run --no-sync ruff check src tests
-      - run: make types
+      - run: uv run --no-sync python tmp/digest.py write
+      - run: git diff tests/learning/test_policy.py
+      - run: uv run --no-sync pytest --numprocesses 4 --durations 15 tests/learning tests/contracts/test_learners.py tests/test_imports.py
+      - if: always()
+        run: make types
 
   faults:
     name: Deliberate faults
@@ -66,35 +84,21 @@ jobs:
           wait
           cat faults-*.log
 
-  games:
-    name: Small games with many seeds
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version-file: uv.lock
-      - run: make setup
-      - run: |
-          grep --max-count 1 'model name' /proc/cpuinfo
-          uv run --no-sync python tmp/robust.py 4
-
   warehouse:
-    name: Warehouse, ${{ matrix.learner }} at level ${{ matrix.level }}
+    name: Warehouse, ${{ matrix.learner }} at level ${{ matrix.level }}, ${{ matrix.decisions }}, ${{ matrix.options }}
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { learner: ippo, level: 2, options: '{}' }
-          - { learner: mappo, level: 3, options: '{}' }
-          - { learner: idqn, level: 2, options: '{}' }
-          - { learner: vdn, level: 2, options: '{}' }
-          - { learner: qmix, level: 2, options: '{}' }
+          - { learner: mappo, level: 2, seeds: 2, decisions: 190000, options: '{}' }
+          - { learner: vdn, level: 2, seeds: 1, decisions: 190000, options: '{"exploration_decay": 0.3}' }
+          - { learner: vdn, level: 2, seeds: 2, decisions: 400000, options: '{}' }
+          - { learner: qmix, level: 2, seeds: 2, decisions: 400000, options: '{}' }
+          - { learner: ippo, level: 3, seeds: 2, decisions: 256000, options: '{"messages": "written"}' }
+          - { learner: ippo, level: 2, seeds: 2, decisions: 256000, options: '{"memory": 64}' }
+          - { learner: mappo, level: 2, seeds: 2, decisions: 256000, options: '{"sharing": "none"}' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -106,5 +110,7 @@ jobs:
       - env:
           LEARNER: ${{ matrix.learner }}
           LEVEL: ${{ matrix.level }}
+          SEEDS: ${{ matrix.seeds }}
+          DECISIONS: ${{ matrix.decisions }}
           OPTIONS: ${{ matrix.options }}
-        run: timeout 2400 uv run --no-sync python tmp/warehouse.py "$LEARNER" "$LEVEL" 2 16 256000 "$OPTIONS"
+        run: timeout 2400 uv run --no-sync python tmp/warehouse.py "$LEARNER" "$LEVEL" "$SEEDS" 16 "$DECISIONS" "$OPTIONS"

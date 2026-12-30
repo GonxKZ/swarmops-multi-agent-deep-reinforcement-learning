@@ -84,6 +84,19 @@ def test_the_draws_follow_the_probabilities_and_never_give_what_is_impossible() 
     assert not torch.equal(drawn[0], drawn[1])
 
 
+def test_what_is_impossible_does_not_come_out_even_if_the_generator_gives_a_zero(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """One in sixteen million numbers of 32 bits is exactly zero, and a training draws many more."""
+
+    def zeros(shape: tuple[int, ...], **_: object) -> Tensor:
+        return torch.zeros(shape)
+
+    monkeypatch.setattr(torch, "rand", zeros)
+    scores = torch.tensor([[[-torch.inf, 0.0, -torch.inf]]])
+    assert plain(Chance([0], torch.device("cpu")).choose(scores)) == [[1]]
+
+
 def test_every_seed_shuffles_on_its_own() -> None:
     order = Chance([3, 4], torch.device("cpu")).orders(100)
     assert plain(order.sort(dim=1).values) == [list(range(100))] * 2
