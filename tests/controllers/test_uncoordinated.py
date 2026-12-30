@@ -3,6 +3,7 @@
 from typing import Any
 
 import numpy as np
+import pytest
 from hypothesis import HealthCheck, given, settings
 from staging import rearrange
 from strategies import Game, games
@@ -19,22 +20,29 @@ from swarmops.simulators import SIMULATORS
 AHEAD = {Heading.NORTH: (-1, 0), Heading.EAST: (0, 1), Heading.SOUTH: (1, 0), Heading.WEST: (0, -1)}
 STOPPED = Event.FAULT | Event.BUSY | Event.DEPLETED
 relaxed = settings(deadline=None, max_examples=60, suppress_health_check=[HealthCheck.too_slow])
+every_search = pytest.mark.parametrize("search", ["tables", "dijkstra", "astar"])
 
 
-def team(rules: Rules, batch: Batch, maps: list[WarehouseMap]) -> tuple[Simulator, Dispatcher, Controller]:
+def build(search: str) -> Controller:
+    return CONTROLLERS.build(Component(name="uncoordinated", options={"search": search}))
+
+
+def team(
+    rules: Rules, batch: Batch, maps: list[WarehouseMap], search: str = "tables"
+) -> tuple[Simulator, Dispatcher, Controller]:
     simulator = SIMULATORS.build(Component(name="reference"))(rules, batch, maps)
     simulator.reset(StepArrays())
-    dispatcher = DISPATCHERS.build(Component(name="nearest"))
-    controller = CONTROLLERS.build(Component(name="uncoordinated"))
+    dispatcher, controller = DISPATCHERS.build(Component(name="nearest")), build(search)
     dispatcher.reset(simulator)
     controller.reset(simulator)
     return simulator, dispatcher, controller
 
 
+@every_search
 @relaxed
 @given(game=games(crowd=1))
-def test_a_lone_robot_wastes_no_step(game: Game) -> None:
-    simulator, dispatcher, controller = team(game.rules, game.batch, game.maps)
+def test_a_lone_robot_wastes_no_step(search: str, game: Game) -> None:
+    simulator, dispatcher, controller = team(game.rules, game.batch, game.maps, search)
     out = StepArrays.allocate(1, 1, game.rules.sensor_range)
     assert out.events is not None
     before, after, actions = Goals.allocate(1, 1), Goals.allocate(1, 1), np.zeros((1, 1), np.uint8)
@@ -56,11 +64,12 @@ def test_a_lone_robot_wastes_no_step(game: Game) -> None:
             assert event & (Event.LIFTED | Event.STOWED)
 
 
+@every_search
 @relaxed
 @given(game=games(maps=2, envs=2))
-def test_nobody_changes_its_way_because_of_the_others(game: Game) -> None:
+def test_nobody_changes_its_way_because_of_the_others(search: str, game: Game) -> None:
     """Each action leaves the robot one step nearer, had there been nobody else. It only turns if advancing does not."""
-    simulator, dispatcher, controller = team(game.rules, game.batch, game.maps)
+    simulator, dispatcher, controller = team(game.rules, game.batch, game.maps, search)
     goals, state, layout = Goals.allocate(2, game.rules.robots), simulator.state, simulator.layout
     actions = np.zeros((2, game.rules.robots), np.uint8)
     for noise in game.actions:
@@ -83,10 +92,36 @@ def test_nobody_changes_its_way_because_of_the_others(game: Game) -> None:
             if now == 0:
                 lifts = goals.task[env, robot] in (Task.FETCH, Task.STOW)
                 assert action == (Action.TOGGLE if lifts else Action.WAIT)
-            elif enters and ways[row + down, column + right, heading] == now - 1:
-                assert action == Action.FORWARD
+            elif action == Action.FORWARD:
+                assert enters
+                assert ways[row + down, column + right, heading] == now - 1
             else:
                 assert turned[{Action.RIGHT: 1, Action.LEFT: -1}[Action(action)]] == now - 1
+                # A search from scratch may start with the turn when both are as good.
+                assert search != "tables" or not enters or ways[row + down, column + right, heading] != now - 1
+        simulator.step(noise, StepArrays())
+
+
+@relaxed
+@given(game=games(maps=2, envs=2))
+def test_astar_opens_no_more_nodes_than_dijkstra(game: Game) -> None:
+    """In every step and with the same robots to move: what they choose may differ, but neither way is longer."""
+    simulator, dispatcher, blind = team(game.rules, game.batch, game.maps, "dijkstra")
+    guided = build("astar")
+    guided.reset(simulator)
+    goals, actions = Goals.allocate(2, game.rules.robots), np.zeros((2, game.rules.robots), np.uint8)
+    before = np.zeros((2, 2), np.int64)
+    for noise in game.actions:
+        dispatcher.assign(simulator, goals)
+        for controller in (blind, guided):
+            controller.act(simulator, StepArrays(), goals, actions)
+        after = np.array(
+            [[controller.notes(env)["opened_nodes"] for env in range(2)] for controller in (blind, guided)]
+        )
+        opened, before = after - before, after
+        assert (opened[1] <= opened[0]).all()
+        busy = (goals.cell != NONE) & (goals.cell != simulator.state.cells)
+        np.testing.assert_array_equal(opened > 0, np.broadcast_to(busy.any(axis=1), (2, 2)))
         simulator.step(noise, StepArrays())
 
 
