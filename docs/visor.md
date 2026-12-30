@@ -81,7 +81,7 @@ Eso demuestra que las acciones dan ese episodio. Quién las eligió lo dice el a
 | `columns` | Casilla, orientación, carga, destino, sucesos y energía de cada robot: el primer valor y después las diferencias |
 | `orders` | Estantería, paso en que se pide, paso en que se entrega y robot que la entrega |
 
-El primero de arriba, con dos robots y 500 pasos, ocupa 1.643 bytes. Con 16 robots que casi no paran, unos 12 kB.
+El primero de arriba, con dos robots y 500 pasos, ocupa unos 1.600 bytes. Con 16 robots que casi no paran, unos 12 kB.
 
 Un archivo recortado, uno que se hincha hasta más de 32 MB, uno de otra versión o uno con un robot fuera del plano acaban en una frase que dice qué está mal, en la terminal y en la página.
 
