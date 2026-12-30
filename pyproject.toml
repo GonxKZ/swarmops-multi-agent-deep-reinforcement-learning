@@ -24,7 +24,7 @@ swarmops = "swarmops.cli.main:main"
 [dependency-groups]
 dev = [
   { include-group = "security" },
-  "ruff==0.17.8", "pyright==1.1.414", "clang-format==21.1.8", "clang-tidy==21.1.6",
+  "ruff==0.17.8", "pyright==1.1.414", "clang-format==23.1.8", "clang-tidy==21.1.6",
   "pytest>=9.2,<10", "pytest-xdist>=3.9,<4", "hypothesis>=6.178,<7",
   "scikit-build-core==1.2.1", "pybind11==3.1.0", "pybind11-stubgen==3.1.0",
   "rware==2.0.0", "six>=1.17,<2", "statsmodels>=0.15,<0.16", "scipy-stubs>=1.18,<1.19", "types-networkx",
