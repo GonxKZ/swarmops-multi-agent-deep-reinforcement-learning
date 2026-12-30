@@ -34,7 +34,7 @@ def test_a_plan_is_drawn_with_its_numbers(capsys: pytest.CaptureFixture[str]) ->
 def test_a_suite_is_shown_with_its_plans(capsys: pytest.CaptureFixture[str]) -> None:
     suite, text = load_suite("battery"), shown(capsys, "battery")
     assert "suite battery, of split validation: 10 scenarios in each plan" in text
-    assert "rules: robots 12, open_orders 12, energy {'capacity': 600}" in text
+    assert "rules: robots 12, open_orders 12, energy (capacity 600)\n" in text
     lines = {line.split()[0]: line.split(maxsplit=4)[1:] for line in text.splitlines()[3:]}
     assert tuple(lines) == suite.maps
     floor = load_map("battery-000")

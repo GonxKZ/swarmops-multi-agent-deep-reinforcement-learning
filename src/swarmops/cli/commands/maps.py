@@ -3,6 +3,8 @@
 import argparse
 import sys
 from collections import Counter
+from collections.abc import Mapping
+from typing import Any
 
 from swarmops.contracts.evaluation import Suite
 from swarmops.contracts.grid import Cell
@@ -79,8 +81,10 @@ def _show(name: str) -> int:
 
 def _show_suite(suite: Suite) -> None:
     print(f"suite {suite.name}, of split {suite.split}: {suite.episodes_per_map} scenarios in each plan")
-    changed = suite.rules.model_dump(exclude_defaults=True)
-    print("rules:", ", ".join(f"{key} {value}" for key, value in changed.items()))
+    rules = suite.rules.model_dump(exclude_defaults=True)
+    if "energy" in rules:  # a table inside the other one
+        rules["energy"] = f"({_listed(rules['energy'])})"
+    print("rules:", _listed(rules))
     print(f"{'plan':<24}{'size':>7}{'aisle':>7}{'shelves':>9}  blocks")
     for name, plan in zip(suite.maps, catalogue.load_plans(suite.maps), strict=True):
         floor = plan.build(name)
@@ -99,7 +103,10 @@ def _show_plan(name: str) -> None:
         f"plan {name}, {width} x {height}: {floor.aisle_cells} cells of aisle, {counts[Cell.STORAGE]} shelves,"
         f" {counts[Cell.STATION]} stations, {counts[Cell.CHARGER]} chargers, {counts[Cell.WALL]} walls"
     )
-    numbers = plan.model_dump(exclude_defaults=True) if isinstance(plan, BlockPlan) else {}
-    print(", ".join(f"{key} {value}" for key, value in numbers.items()) or "drawn by hand")
+    print(_listed(plan.model_dump(exclude_defaults=True)) if isinstance(plan, BlockPlan) else "drawn by hand")
     print(f"fingerprint {floor.fingerprint}")
     check_plan(floor)
+
+
+def _listed(values: Mapping[str, Any]) -> str:
+    return ", ".join(f"{key} {value}" for key, value in values.items())
