@@ -1,0 +1,65 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "train"
+maps = [
+  "train-dense-000",
+  "train-dense-001",
+  "train-dense-002",
+  "train-dense-003",
+  "train-dense-004",
+  "train-dense-005",
+  "train-dense-006",
+  "train-dense-007",
+  "train-dense-008",
+  "train-dense-009",
+  "train-dense-010",
+  "train-dense-011",
+  "train-dense-012",
+  "train-dense-013",
+  "train-dense-014",
+  "train-dense-015"
+]
+fingerprints = [
+  "29672d99bf14993ff8ac629510f171f9988996b6c9f64a5911da36baa8ad711f",
+  "ac1333cf52bc845b9bd299d83777985013c92220dc16f17bf2f5f08922866d8d",
+  "469bea39e2d2e768e3221e200421b845b5975199a0d15b42cb51e9ab4dbb3486",
+  "77a9b11fea321082030ae965ade8b1adbc3ec3b93ac1e0fc8694e588c4231d0f",
+  "349702b610ba191a5bcc4d209feb4b9ed7127d9ef895cf62473319483652d8b6",
+  "13a7c127b1350bd866bf471d542e68e066cd0566eede87e1f67d632e9235279a",
+  "3fed4c7f2675bb99fe5d58a8ceb5e985ae64061e87a3bfb2d1d66843ef0c527d",
+  "6f3ac5be4c05e2468f97110801ccb58fed984a92eada56b1061758f6c9c56f9e",
+  "8793f888f885d165c2ac2cb70863280fc2640d9e129e604f54676f4fbad36730",
+  "f3e8ec1d6b9f7a0e830edaf27cb5dd10d6fa3c883248dff00879d63c49ab5205",
+  "c5dce20e0dbc375908418c046c92fabb3d479ceaf28e24350b81f00f8d40982d",
+  "952e5b56549bb6b4a8d853f496b93ac79a1c0e62f51e6d26db293cc8425657fa",
+  "3eaf1d83960f54fcc7d9d7c4000acb6e41f3f53bb6fef94132ae9da41d37e4db",
+  "350af2a122e0940e7c5c46f00dc3ca46bc5c4b571ec0369359569c2bc6aaa081",
+  "fd179e14b364169fddbba9be07ba873c4fd4a19c1ec3d67956b3ce4dce4d7dff",
+  "d69231f9a2d05faf9f6501004a20c50577fc9be17cc4690f75d99693f1462d00"
+]
+episodes_per_map = 62_500
+first_env = 0
+seed = 6
+demand_seed = 6
+
+[rules]
+robots = 16
+open_orders = 16
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

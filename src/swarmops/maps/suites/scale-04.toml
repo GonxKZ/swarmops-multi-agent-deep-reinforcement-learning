@@ -1,0 +1,35 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "test"
+maps = [
+  "test-dense-000"
+]
+fingerprints = [
+  "69f7ed952586ea1a20add49488601f530ffd1d24f6a6cc52db085d17a061d6b3"
+]
+episodes_per_map = 20
+first_env = 3_014_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 4
+open_orders = 4
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

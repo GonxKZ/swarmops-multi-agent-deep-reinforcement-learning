@@ -1,0 +1,97 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "test"
+maps = [
+  "test-family-000",
+  "test-family-001",
+  "test-family-002",
+  "test-family-003",
+  "test-family-004",
+  "test-family-005",
+  "test-family-006",
+  "test-family-007",
+  "test-family-008",
+  "test-family-009",
+  "test-family-010",
+  "test-family-011",
+  "test-family-012",
+  "test-family-013",
+  "test-family-014",
+  "test-family-015",
+  "test-family-016",
+  "test-family-017",
+  "test-family-018",
+  "test-family-019",
+  "test-family-020",
+  "test-family-021",
+  "test-family-022",
+  "test-family-023",
+  "test-family-024",
+  "test-family-025",
+  "test-family-026",
+  "test-family-027",
+  "test-family-028",
+  "test-family-029",
+  "test-family-030",
+  "test-family-031"
+]
+fingerprints = [
+  "b93a462b6018e597eea9d3643602e8f4c73455b991ad0fa72641b79f2bae5c95",
+  "b96e7e1d717a38237e4ef8693f7a4e9e9b94087961ce94c30447ded0ca3dca47",
+  "2a8e9777554c9c2ba6012b9610b7092b8ce423c97be2c522bb9373ec9bcb8975",
+  "f1fdc399ea8bb34291fcf7ec467a1ee66919778253e989daa7da9788ee883f94",
+  "9628ed98e2382b7182379c9e5b76331f1cf0fd274cea993ffabb577180d26d14",
+  "5340c87fbf275c0fbff0a0ef81b0ef757f8b4431f7cdc657a9f25cc5018670a1",
+  "e856f0bb0e2bac398342d64db1d9b0c0d79ea992e93a9348d1b9f6d82513c5bf",
+  "495886eaa510a26cf21a432d0d04bcec8375d05ccedc33b926f0ab67fb2f0b3c",
+  "c93f2550569e0c2c5d2a701380376f017411c0df1a6aea2e8dc490a9fd848ae0",
+  "86e819e8c984ad625ad4207416c216d2006c4a42bf481c44ee8cb538c865c97f",
+  "ca8d471707701bd60e4fe3a4ff274e449e632b208209dd25ec1173b4f3e0eb37",
+  "29838467b3309b66e18b23f725462587c55115ebb5e030372935330fe7e48f71",
+  "ba5589576c23d574033dd67c479a45b85796464407804bfa8ffc98a00a15d972",
+  "9b7b01bd2e801599cd8544356419dee778a9d8f5b9619ff0ed7470e8e9de843a",
+  "b11b739ebdeb357904f2ee65ec939ad935a6abee14ec4374af495e2fd798a0f0",
+  "a22d167a48ff090586fdc33f0de665bd95ad77b69a2a8fc40ab30d2902bbac0e",
+  "163750e2533cab8a5c0538638660765e5b5d1ead16af8822d767baeb34a91f43",
+  "ea201ca14f2f90644faf36e9480c942d231b7bfbdae3445a35cf97659565d5fd",
+  "8e736befa61667a91251c6640413e83a1baade3d732a9fa0b50b2380704f1df1",
+  "a551a06038fa73f54e74b64ae59821b92ef984ca6d90a1b7140083ad7b3979ac",
+  "dd7261227712871a1076a5ad6f35cd24f0e5304df3c54f463543b850feba006e",
+  "857340dbcc2ed7e1aecd071b70eca0557d71140e7f14269fbb07c38a04a2174f",
+  "5eff00691e335ee50c406275b027bf2600453706425df0c08e6cbce4b2ec25d9",
+  "b7503ced7be20d8bd49945e6b150039f69d73396c8d463ff42f097cd7aff3b4c",
+  "bb85580e8d79d22be1238d7551569406253150f89002f4dc32821b8be1d41201",
+  "1d329589aecf85789fa8dc4eed7e600973a5a89bc3a01a8852da29a270dbe518",
+  "5689c17d4c784a78d2eb6172ee1088a245a254271576605402b3ed5e959d3adb",
+  "8a18fe2222cb05e26bbf32d8a69aee27dbf5df9999656c86399405dbc9651da5",
+  "808a1eb13fec273d8f6ef856fcd3fabbc50cd3edfe7d712ef59a1bcfae0aa369",
+  "6334367b30018f8c4c02e0b5ef3424a250182cf4f3deda243766b6c81e000652",
+  "6492225a8c336de919f2436cee4481051c6d27b446f8014d6ad9b1671b823f10",
+  "8c2ab231b25c2364c23b0efb140d7e167e9d53cdfbe4db6b7a340c35946a56bf"
+]
+episodes_per_map = 10
+first_env = 3_000_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 12
+open_orders = 12
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20

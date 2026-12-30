@@ -1,0 +1,41 @@
+# Written by `swarmops maps build`, from what swarmops/maps/sets.py says.
+split = "validation"
+maps = [
+  "validation-dense-000",
+  "validation-dense-001",
+  "validation-dense-002",
+  "validation-dense-003"
+]
+fingerprints = [
+  "b576b330c24a7bc82f9d994c9e471542154a75bbfb590d5f0ee43fb25f393ef4",
+  "ce5a0ef11a34678ef4c0b1093826606cca81b902c510208fab3fee1b0a83a083",
+  "4eb76577d262d9ed7cbb39ceefeb17e0c9fec3a0744f452251c89f89321eea10",
+  "b151441cf6035054e6bf7529da42971a6939eacd8323b5a3bea8817ca4262647"
+]
+episodes_per_map = 8
+first_env = 2_001_000
+seed = 0
+demand_seed = 0
+
+[rules]
+robots = 32
+open_orders = 32
+reissue_lifted = false
+episode_steps = 500
+sensor_range = 1
+following = true
+tie = "random"
+lift_steps = 1
+service_steps = 0
+fault_probability = 0.0
+fault_steps = 1
+sensor_dropout = 0.0
+
+[rules.energy]
+capacity = 0
+wait = 0
+move = 2
+move_loaded = 3
+turn = 1
+toggle = 2
+charge = 20
