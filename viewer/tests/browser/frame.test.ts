@@ -1,44 +1,43 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { episode } from "../broken.ts";
-import { bundle, open } from "./open.ts";
+import { bundle, open, stepOf } from "./open.ts";
 
 test("a frame with 64 robots that never stop takes less than 16 ms, half of the times", async (context) => {
-  const { page } = await open(bundle({}), {
-    reducedMotion: "no-preference",
+  const { page } = await open(bundle({ "crowded.swarm.json.gz": episode("crowded") }), {
     viewport: { width: 1280, height: 720 },
   });
+  await page.locator("#follow").selectOption("7");
   // The page is not told that it is being measured. Reading a pixel makes the browser finish what it has been told to
   // draw, which otherwise would be left for later and for nobody to count.
-  await page.addInitScript(() => {
-    const later = requestAnimationFrame.bind(window);
+  await page.evaluate(() => {
     const spent: number[] = [];
     Object.assign(window, { spent });
+    const copy = CanvasRenderingContext2D.prototype.drawImage;
+    const drawn: CanvasRenderingContext2D[] = [];
+    CanvasRenderingContext2D.prototype.drawImage = function (this: CanvasRenderingContext2D, ...what: unknown[]) {
+      drawn.push(this); // every frame of the plan begins like this
+      Reflect.apply(copy, this, what);
+    };
+    const later = requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (draw) =>
       later((now) => {
+        drawn.length = 0;
         const start = performance.now();
         draw(now);
-        const canvas = document.querySelector<HTMLCanvasElement>(".plan");
-        canvas?.getContext("2d")?.getImageData(0, 0, 1, 1);
-        if (canvas) spent.push(performance.now() - start);
+        if (drawn.length === 0) return; // somebody else's: Playwright asks for frames too
+        for (const plan of drawn) plan.getImageData(0, 0, 1, 1);
+        spent.push(performance.now() - start);
       });
   });
-  const loaded = page.waitForFunction(() => document.querySelectorAll(".card").length === 1);
-  await page.reload();
-  await page.locator("#open").setInputFiles({
-    name: "crowded.swarm.json.gz",
-    mimeType: "application/gzip",
-    buffer: Buffer.from(episode("crowded")),
-  });
-  await loaded;
-  await page.locator("#follow").selectOption("7");
-  const read = (): Promise<number[]> => page.evaluate(() => (window as unknown as { spent: number[] }).spent);
-  await page.waitForFunction(() => (window as unknown as { spent: number[] }).spent.length > 200, null, {
-    timeout: 60_000,
-  });
-  const spent = (await read()).slice(20).sort((one, other) => one - other); // the first ones also prepare the page
-  const median = spent[Math.floor(spent.length / 2)] ?? Number.POSITIVE_INFINITY;
-  const slow = spent[Math.floor(spent.length * 0.95)];
-  context.diagnostic(`${spent.length} frames: median ${median.toFixed(1)} ms, 95 % under ${slow?.toFixed(1)} ms`);
-  assert.ok(median < 16, `${median} ms`);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.locator("#play").click();
+  await page.waitForTimeout(6000);
+  const spent = await page.evaluate(() => (window as unknown as { spent: number[] }).spent);
+  assert.ok((await stepOf(page)) > 20);
+  assert.ok(spent.length > 30, `${spent.length} frames`);
+  spent.sort((one, other) => one - other);
+  const [half, most] = [0.5, 0.95].map((part) => spent[Math.floor(spent.length * part)] ?? Number.POSITIVE_INFINITY);
+  context.diagnostic(`${spent.length} frames: median ${half?.toFixed(1)} ms, 95 % under ${most?.toFixed(1)} ms`);
+  assert.ok((half ?? Number.POSITIVE_INFINITY) < 16, `${half} ms`);
 });

@@ -90,6 +90,14 @@ def test_a_column_that_does_not_say_what_happened_is_found(replay: Replay, name:
     assert name in difference.what
 
 
+def test_events_are_told_by_their_names(replay: Replay) -> None:
+    """They are bits of a number, and nobody reads bits."""
+    step = list(accumulate(replay.columns.events[0])).index(Event.MOVED)
+    column = add(replay.columns.events, 0, step, -Event.MOVED)
+    difference = verify(changed(replay, "columns", events=column))
+    assert difference == (step + 1, "robot 0: events is MOVED, and the file says none")
+
+
 def test_orders_that_were_not_like_that_are_found(replay: Replay) -> None:
     (shelf, born, done, robot), *others = replay.orders
     assert done > born

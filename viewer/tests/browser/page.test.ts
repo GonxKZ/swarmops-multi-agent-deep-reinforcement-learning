@@ -47,7 +47,8 @@ test("it opens from the disk, starts by itself, and is played with the keyboard 
   await page.keyboard.press("Home");
   await tabTo(page, "play");
   await page.keyboard.press("Enter");
-  await page.waitForFunction(() => document.querySelector("#play")?.textContent === "Play", null, { timeout: 60_000 });
+  assert.equal(await text(page, "#play"), "Pause");
+  await page.locator("#play").filter({ hasText: "Play" }).waitFor({ timeout: 60_000 });
   assert.equal(await stepOf(page), 500);
   assert.match(await text(page, "#status"), /That is the end/);
   assert.deepEqual(noise, []);
@@ -335,12 +336,11 @@ for (const viewport of SIZES) {
           const { left, top, width, height } = node.getBoundingClientRect();
           const above = document.elementFromPoint(left + width / 2, top + height / 2);
           const inside = left >= 0 && top >= 0 && left + width <= innerWidth && top + height <= innerHeight;
-          return {
-            id: node.id || node.tagName,
-            inside,
-            free: node.contains(above),
-            large: width >= 18 && height >= 18,
-          };
+          // What a finger can hit is the label too. The least that WCAG 2.2 asks for is a square of 24 pixels.
+          const { labels } = node as HTMLInputElement;
+          const target = (labels?.[0] ?? node).getBoundingClientRect();
+          const large = target.width >= 24 && target.height >= 24;
+          return { id: node.id || node.tagName, inside, free: node.contains(above), large };
         });
         assert.deepEqual(found, { id: found.id, inside: true, free: true, large: true });
       }

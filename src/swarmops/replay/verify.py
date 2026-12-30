@@ -53,8 +53,9 @@ def verify(replay: Replay) -> Difference | None:
         for name, mine in ({"events": events[0]} | now if t else now).items():
             theirs = said[name][:, t - 1 if name == "events" else t]
             if (other := np.flatnonzero(mine != theirs)).size:
-                robot = other[0]
-                return Difference(t, f"robot {robot}: {name} is {mine[robot]}, and the file says {theirs[robot]}")
+                robot = int(other[0])
+                here, there = (_say(name, int(value[robot])) for value in (mine, theirs))
+                return Difference(t, f"robot {robot}: {name} is {here}, and the file says {there}")
         if t in digests and (digest := f"{simulator.digest(0):016x}") != digests[t]:
             return Difference(t, f"the digest is {digest}, and the file says {digests[t]}")
         if t < steps:
@@ -64,6 +65,11 @@ def verify(replay: Replay) -> Difference | None:
                 for robot in np.flatnonzero(events[0] & Event.DELIVERED).tolist()
             )
     return _first_order(replay, delivered + [(*order, -1, -1) for order in simulator.orders(0).tolist()])
+
+
+def _say(name: str, value: int) -> str:
+    """Events are bits, and nobody reads bits."""
+    return str(value) if name != "events" else Event(value).name or "none"
 
 
 def _open(replay: Replay) -> Simulator:
