@@ -24,7 +24,9 @@ SHELVES = [".XX.", "...G"]
 
 
 def who(steps: NDArray[np.bool_]) -> set[int]:
-    return set(np.flatnonzero(steps.any(axis=0)).tolist())
+    """The robots to which it happens. All the time, or never: it does not come and go."""
+    assert np.array_equal(steps.any(axis=0), steps.all(axis=0))
+    return set(np.flatnonzero(steps.all(axis=0)).tolist())
 
 
 class Case(NamedTuple):
@@ -39,6 +41,7 @@ class Case(NamedTuple):
 
 CIRCLE = [(0, 1), (0, 2), (1, 2), (1, 1)]
 NEXT = [(0, 2), (1, 2), (1, 1), (0, 1)]
+OPPOSITE = [(1, 2), (1, 1), (0, 1), (0, 2)]
 CASES = {
     "face to face": Case(CORRIDOR, [(0, 3), (0, 4)], [(0, 7), (0, 0)], deadlocked=frozenset({0, 1})),
     "with others behind them": Case(
@@ -50,6 +53,10 @@ CASES = {
     "a long queue that advances": Case(CORRIDOR, [(0, c) for c in range(6)], [(0, 7)] * 6),
     "a circle that can turn": Case(ROOM, CIRCLE, NEXT),
     "a circle that cannot": Case(ROOM, CIRCLE, NEXT, deadlocked=frozenset({0, 1, 2, 3}), following=False),
+    "a circle that can turn either way": Case(ROOM, CIRCLE, OPPOSITE),
+    "a circle that could turn either way": Case(
+        ROOM, CIRCLE, OPPOSITE, deadlocked=frozenset({0, 1, 2, 3}), following=False
+    ),
     "behind a circle that can turn": Case(ROOM, [*CIRCLE, (0, 0)], [*NEXT, (0, 1)]),
     "behind a circle that cannot": Case(
         ROOM, [*CIRCLE, (0, 0)], [*NEXT, (0, 1)], deadlocked=frozenset({0, 1, 2, 3, 4}), following=False
@@ -116,6 +123,20 @@ def test_it_takes_ten_steps_and_then_all_of_them_count() -> None:
     assert values["deadlock_share"] == pytest.approx(20 / 26)
 
 
+def test_nobody_moves_but_something_changes() -> None:
+    """Two robots wait behind one that has nothing to do. After ten steps, either that one gets something to do right
+    there, or the first of the two turns back and finds the other one in front of it."""
+    places, tasks = [[(0, 2), (0, 3), (0, 4)]] * 21, [Task.FETCH, Task.FETCH, Task.IDLE]
+    goals = [(0, 7), (0, 7), None]
+    changes = [([(0, 7), (0, 7), (0, 4)], Task.FETCH, set[int]()), ([(0, 7), (0, 0), None], Task.IDLE, {0, 1})]
+    for later, task, deadlocked in changes:
+        trace = scene(CORRIDOR, places, goals=[goals] * 10 + [later] * 11, tasks=[tasks] * 21)
+        trace.tasks[10:, 2] = task
+        found = find(trace)
+        assert (who(found.obstruction[:10]), who(found.deadlock[:10])) == ({0, 1}, set())
+        assert (who(found.obstruction[10:]), who(found.deadlock[10:])) == (set(), deadlocked)
+
+
 def test_whoever_steps_back_starts_again() -> None:
     back = [3] * 9 + [2] + [3] * 9
     assert not find(in_a_corridor(back, [4] * 19, goals=[[7, 0]])).deadlock[:, 0].any()
@@ -164,9 +185,19 @@ def test_a_step_nearer_is_progress() -> None:
 
 
 def test_a_new_goal_starts_again() -> None:
+    """Even if it is farther than the one before."""
     walk = [3, 2] * 30 + [3]
-    assert find(in_a_corridor(walk, goals=[[7]])).livelock.sum() == 60
-    assert not find(in_a_corridor(walk, goals=[[7]] * 30 + [[6]] * 31)).livelock.any()
+    assert find(in_a_corridor(walk, goals=[[4]])).livelock.sum() == 60
+    assert not find(in_a_corridor(walk, goals=[[4]] * 30 + [[7]] * 31)).livelock.any()
+
+
+def test_whoever_passes_by_its_goal_and_does_nothing_there_is_marching_too() -> None:
+    assert find(in_a_corridor([7, 6] * 20 + [7], goals=[[7]])).livelock.all()
+
+
+def test_whoever_cannot_get_to_its_goal_is_marching_too() -> None:
+    trace = scene(["X#..G"], [[(0, 2 + step % 2)] for step in range(41)], goals=[[(0, 0)]], tasks=Task.FETCH)
+    assert find(trace).livelock.all()
 
 
 def test_a_march_that_stops_is_a_jam() -> None:
@@ -203,19 +234,19 @@ def reach(waits: Mapping[int, set[int]], start: int, *, without: tuple[int, int]
     return found
 
 
-def by_the_book(trace: EpisodeTrace) -> tuple[set[int], set[int]]:
-    """Who is deadlocked and who is obstructed before the first step, as docs/medidas.md says it."""
+def by_the_book(trace: EpisodeTrace, step: int) -> tuple[set[int], set[int]]:
+    """Who is deadlocked and who is obstructed before that step, as docs/medidas.md says it."""
     floor, layout = trace.floor, trace.layout
     storage: set[Place] = {(r, c) for r, c in np.argwhere(floor.flags == Cell.STORAGE).tolist()}
-    places = [layout.position(cell) for cell in trace.cells[0].tolist()]
+    places = [layout.position(cell) for cell in trace.cells[step].tolist()]
     standing = {place: robot for robot, place in enumerate(places)}
-    parked = {robot for robot, task in enumerate(trace.tasks[0].tolist()) if task == Task.IDLE}
+    parked = {robot for robot, task in enumerate(trace.tasks[step].tolist()) if task == Task.IDLE}
     ahead: dict[int, set[Place]] = {}
     for robot, (row, column) in enumerate(places):
-        if trace.goals[0, robot] == NONE or robot in parked:
+        if trace.goals[step, robot] == NONE or robot in parked:
             continue
-        goal = layout.position(int(trace.goals[0, robot]))
-        resting = storage if trace.loads[0, robot] != NONE else set[Place]()
+        goal = layout.position(int(trace.goals[step, robot]))
+        resting = storage if trace.loads[step, robot] != NONE else set[Place]()
         steps = distances(floor, goal, resting, turns=False)[..., 0]
         ahead[robot] = {
             (r, c)
@@ -246,19 +277,27 @@ def by_the_book(trace: EpisodeTrace) -> tuple[set[int], set[int]]:
 @settings(deadline=None, max_examples=300)
 @given(floor=floors(largest=5, marks="....#XG"), noise=words, following=st.booleans())
 def test_any_crowd_is_sorted_as_the_definition_says(floor: WarehouseMap, noise: int, *, following: bool) -> None:
+    """Nobody moves in twenty steps, but in the middle of them some robots get another goal, or another task."""
     random = np.random.default_rng(noise)
-    free: list[list[int]] = np.argwhere(floor.flags != Cell.WALL).tolist()
+    free: list[Place] = [(row, column) for row, column in np.argwhere(floor.flags != Cell.WALL).tolist()]
     count = int(random.integers(1, min(len(free), 12) + 1))
     here: list[int] = random.permutation(len(free))[:count].tolist()
-    there: list[int] = random.integers(0, len(free), count).tolist()
-    places, goals = ([(free[k][0], free[k][1]) for k in chosen] for chosen in (here, there))
+
+    def twice(options: Sequence[int]) -> list[list[int]]:
+        """What each robot has before each step."""
+        first, other = random.choice(options, count), random.choice(options, count)
+        later = np.where(random.random(count) < 0.3, other, first)
+        return [first.tolist()] * 10 + [later.tolist()] * 11
+
     trace = scene(
         floor.rows,
-        [places] * 11,
-        goals=[goals],
-        tasks=random.choice([Task.IDLE, Task.FETCH, Task.FETCH, Task.FETCH], count),
-        loads=random.choice([NONE, NONE, 0], count),
+        [[free[k] for k in here]] * 21,
+        goals=[[free[k] for k in there] for there in twice(range(len(free)))],
+        tasks=twice([Task.IDLE, Task.FETCH, Task.FETCH, Task.FETCH]),
+        loads=twice([NONE, NONE, 0]),
         rules={"following": following},
     )
     found = find(trace)
-    assert (who(found.deadlock), who(found.obstruction)) == by_the_book(trace)
+    for start in (0, 10):
+        steps = slice(start, start + 10)
+        assert (who(found.deadlock[steps]), who(found.obstruction[steps])) == by_the_book(trace, start)

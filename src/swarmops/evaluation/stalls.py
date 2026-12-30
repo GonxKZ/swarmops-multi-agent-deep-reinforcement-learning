@@ -34,7 +34,7 @@ class Stalls(NamedTuple):
     deadlock: NDArray[np.bool_]
     obstruction: NDArray[np.bool_]  # nor this one, but whom it waits for has nothing to do and stands in the way
     jam: NDArray[np.bool_]  # it has a task and does not leave its cell, for whatever reason
-    livelock: NDArray[np.bool_]  # it moves, but it does not get nearer to its goal than it has already been
+    livelock: NDArray[np.bool_]  # it has one and moves, but it gets no nearer to its goal than it has already been
 
 
 _DEFAULT: Final = Thresholds()
@@ -65,15 +65,14 @@ def find(trace: EpisodeTrace, thresholds: Thresholds = _DEFAULT) -> Stalls:
 
     # Each new goal starts from a lower floor, so that its distances are always below those of the ones before.
     legs = np.zeros(places.shape, np.int64)
-    np.cumsum((goals[1:] != goals[:-1]) | (loaded[1:] != loaded[:-1]), axis=0, out=legs[1:])
+    np.cumsum(goals[1:] != goals[:-1], axis=0, out=legs[1:])
     distance = left - legs * (NONE + 1)
     nearer = distance[1:] < np.minimum.accumulate(distance, axis=0)[:-1]
-    going = expected & (left[:-1] > 0) & (left[:-1] < NONE)
     return Stalls(
         deadlock=_lasting(deadlock & still, thresholds.deadlock),
         obstruction=_lasting(obstruction & still, thresholds.deadlock),
         jam=jam,
-        livelock=_lasting(going & ~nearer & ~jam, thresholds.livelock),
+        livelock=_lasting(expected & ~nearer & ~jam, thresholds.livelock),
     )
 
 
@@ -113,9 +112,9 @@ def _sort(
         one_way = (graph & group & ~back).any(axis=2)
         pairs = (group * (graph & back).sum(axis=2)[:, None]).sum(axis=2) // 2
         leaves |= (group & one_way[:, None]).any(axis=2) | (circle & (pairs >= group.sum(axis=2)))
+    # Those that are left only wait for each other, and for parked robots.
     waits = waits & ~leaves & ~(reach & leaves[:, None]).any(axis=2)
-    circle = circle & waits
-    deadlock = waits & (circle | (reach & circle[:, None]).any(axis=2))
+    deadlock = waits & (reach & circle[:, None]).any(axis=2)
     return deadlock, waits & ~deadlock
 
 
