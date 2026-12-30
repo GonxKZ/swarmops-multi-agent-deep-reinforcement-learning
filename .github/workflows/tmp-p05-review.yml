@@ -1,0 +1,98 @@
+name: Review of the viewer
+
+on:
+  push:
+    branches: [tmp/p05-review]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  python:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: uv sync --locked
+      - run: uv run --no-sync python probe/replay.py
+      - run: uv run --no-sync python probe/corpus.py && node probe/compare.ts
+        if: ${{ !cancelled() }}
+      - run: node probe/words.ts
+        if: ${{ !cancelled() }}
+      - run: uv run --no-sync python probe/memory.py
+        if: ${{ !cancelled() }}
+      - run: uv run --no-sync python probe/mutate.py
+        if: ${{ !cancelled() }}
+      - run: |
+          uv build --quiet --wheel --out-dir wheel && unzip -l wheel/*.whl | grep -E 'viewer.html|files$'
+        if: ${{ !cancelled() }}
+      - name: With what the review proposes
+        if: ${{ !cancelled() }}
+        run: |
+          node probe/fix.mjs
+          uv run --no-sync python probe/memory.py
+          uv run --no-sync pytest -q -n 4 tests/replay | tail -5
+          node probe/compare.ts | grep '^##'
+          node probe/words.ts
+  chrome:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm audit --package-lock-only
+      - run: node --test tests/browser/probe.test.ts
+      - run: node ../probe/mutate.mjs
+        if: ${{ !cancelled() }}
+      - name: With what the review proposes
+        if: ${{ !cancelled() }}
+        run: |
+          (cd .. && git checkout -- viewer/src src && node probe/fix.mjs)
+          rm -f tests/browser/probe.test.ts.off
+          npx biome check --write src tests/broken.json tests/words.test.ts tests/episode.test.ts | tail -20
+          npm run typecheck
+          npm test | tail -9
+          npm run build
+          node --test tests/browser/page.test.ts | grep -E '^(✖|ℹ (tests|pass|fail))'
+          node --test tests/browser/probe.test.ts | grep -E '^(✖|✔|ℹ)' | head -12
+          git diff -- src
+  old-node:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: viewer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24.1.0
+      - run: npm ci
+      - run: |
+          node --version
+          echo 'body { color: red; }' >> style.css
+          code=0; npm run build -- --check || code=$?
+          echo "exit $code with a style that is not in the page"
+          node -p 'import.meta.main' --input-type=module 2>/dev/null || true
