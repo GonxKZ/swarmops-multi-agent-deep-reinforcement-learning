@@ -1,0 +1,447 @@
+{
+  "$defs": {
+    "Author": {
+      "additionalProperties": false,
+      "properties": {
+        "players": {
+          "$ref": "#/$defs/Players"
+        },
+        "level": {
+          "type": "integer"
+        },
+        "weights": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Weights"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "players",
+        "level",
+        "weights"
+      ],
+      "type": "object"
+    },
+    "Columns": {
+      "additionalProperties": false,
+      "properties": {
+        "cell": {
+          "$ref": "#/$defs/Series"
+        },
+        "heading": {
+          "$ref": "#/$defs/Series"
+        },
+        "load": {
+          "$ref": "#/$defs/Series"
+        },
+        "goal": {
+          "$ref": "#/$defs/Series"
+        },
+        "events": {
+          "$ref": "#/$defs/Series"
+        },
+        "energy": {
+          "$ref": "#/$defs/Series"
+        }
+      },
+      "required": [
+        "cell",
+        "heading",
+        "load",
+        "goal",
+        "events",
+        "energy"
+      ],
+      "type": "object"
+    },
+    "Component": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "options": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "type": "object"
+        }
+      },
+      "required": [
+        "name",
+        "options"
+      ],
+      "type": "object"
+    },
+    "Cost": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "Energy": {
+      "additionalProperties": false,
+      "properties": {
+        "capacity": {
+          "maximum": 1000000000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "wait": {
+          "$ref": "#/$defs/Cost"
+        },
+        "move": {
+          "$ref": "#/$defs/Cost"
+        },
+        "move_loaded": {
+          "$ref": "#/$defs/Cost"
+        },
+        "turn": {
+          "$ref": "#/$defs/Cost"
+        },
+        "toggle": {
+          "$ref": "#/$defs/Cost"
+        },
+        "charge": {
+          "$ref": "#/$defs/Cost"
+        }
+      },
+      "required": [
+        "capacity",
+        "wait",
+        "move",
+        "move_loaded",
+        "turn",
+        "toggle",
+        "charge"
+      ],
+      "type": "object"
+    },
+    "Floor": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "seconds_per_step": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "sha256",
+        "rows",
+        "seconds_per_step"
+      ],
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Players": {
+      "additionalProperties": false,
+      "properties": {
+        "simulator": {
+          "$ref": "#/$defs/Component"
+        },
+        "dispatcher": {
+          "$ref": "#/$defs/Component"
+        },
+        "controller": {
+          "$ref": "#/$defs/Component"
+        }
+      },
+      "required": [
+        "simulator",
+        "dispatcher",
+        "controller"
+      ],
+      "type": "object"
+    },
+    "Recipe": {
+      "additionalProperties": false,
+      "properties": {
+        "package": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "rules_version": {
+          "type": "integer"
+        },
+        "rules": {
+          "$ref": "#/$defs/Rules"
+        },
+        "seed": {
+          "exclusiveMaximum": 9007199254740992,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "demand_seed": {
+          "exclusiveMaximum": 9007199254740992,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "env": {
+          "type": "integer"
+        },
+        "episode": {
+          "type": "integer"
+        },
+        "actions": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "digests": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "type": "array"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "package",
+        "commit",
+        "rules_version",
+        "rules",
+        "seed",
+        "demand_seed",
+        "env",
+        "episode",
+        "actions",
+        "digests"
+      ],
+      "type": "object"
+    },
+    "Rules": {
+      "additionalProperties": false,
+      "properties": {
+        "robots": {
+          "maximum": 255,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "open_orders": {
+          "maximum": 65535,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "arrivals_per_step": {
+          "anyOf": [
+            {
+              "maximum": 1000.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reissue_lifted": {
+          "type": "boolean"
+        },
+        "episode_steps": {
+          "maximum": 100000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "sensor_range": {
+          "maximum": 15,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "following": {
+          "type": "boolean"
+        },
+        "tie": {
+          "$ref": "#/$defs/Tie"
+        },
+        "energy": {
+          "$ref": "#/$defs/Energy"
+        },
+        "lift_steps": {
+          "$ref": "#/$defs/swarmops__contracts__simulation__Delay__1"
+        },
+        "service_steps": {
+          "$ref": "#/$defs/swarmops__contracts__simulation__Delay__2"
+        },
+        "fault_probability": {
+          "exclusiveMaximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        },
+        "fault_steps": {
+          "$ref": "#/$defs/swarmops__contracts__simulation__Delay__1"
+        },
+        "sensor_dropout": {
+          "exclusiveMaximum": 1.0,
+          "minimum": 0.0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "robots",
+        "open_orders",
+        "arrivals_per_step",
+        "reissue_lifted",
+        "episode_steps",
+        "sensor_range",
+        "following",
+        "tie",
+        "energy",
+        "lift_steps",
+        "service_steps",
+        "fault_probability",
+        "fault_steps",
+        "sensor_dropout"
+      ],
+      "type": "object"
+    },
+    "Series": {
+      "items": {
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "type": "array"
+    },
+    "Tie": {
+      "enum": [
+        "random",
+        "index",
+        "given"
+      ],
+      "type": "string"
+    },
+    "Weights": {
+      "additionalProperties": false,
+      "properties": {
+        "sha256": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "training_seed": {
+          "exclusiveMaximum": 9007199254740992,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "decisions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "commit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "sha256",
+        "run",
+        "training_seed",
+        "decisions",
+        "commit"
+      ],
+      "type": "object"
+    },
+    "swarmops__contracts__simulation__Delay__1": {
+      "maximum": 60000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "swarmops__contracts__simulation__Delay__2": {
+      "maximum": 60000,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "swarmops-replay",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "recipe": {
+      "$ref": "#/$defs/Recipe"
+    },
+    "author": {
+      "$ref": "#/$defs/Author"
+    },
+    "floor": {
+      "$ref": "#/$defs/Floor"
+    },
+    "robots": {
+      "type": "integer"
+    },
+    "steps": {
+      "type": "integer"
+    },
+    "columns": {
+      "$ref": "#/$defs/Columns"
+    },
+    "orders": {
+      "items": {
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "recipe",
+    "author",
+    "floor",
+    "robots",
+    "steps",
+    "columns",
+    "orders"
+  ],
+  "type": "object"
+}

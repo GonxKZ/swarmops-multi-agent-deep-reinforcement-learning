@@ -1,0 +1,28 @@
+{
+  "name": "swarmops-viewer",
+  "description": "Plays the episodes that `swarmops replay record` writes. It is built into one HTML file that opens from the disk.",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "types": "node scripts/types.ts",
+    "build": "node scripts/build.ts",
+    "format": "biome check --write",
+    "lint": "biome ci --error-on-warnings",
+    "typecheck": "tsc",
+    "test": "node --test 'tests/*.test.ts'",
+    "test:browser": "node --test --test-concurrency=1 'tests/browser/*.test.ts'",
+    "check": "npm run lint && npm run typecheck && npm run types -- --check && npm test && npm run build -- --check && npm run test:browser"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "@types/node": "24.19.5",
+    "axe-core": "4.14.1",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "typescript": "7.1.2"
+  }
+}

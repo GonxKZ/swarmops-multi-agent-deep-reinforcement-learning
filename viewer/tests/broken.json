@@ -1,0 +1,220 @@
+[
+  {
+    "name": "a robot off the plan",
+    "message": "robot 0, step 0: cell is 50, and it goes from 0 to 49",
+    "set": { "columns.cell.0.0": 50 }
+  },
+  {
+    "name": "a robot before the plan",
+    "message": "robot 1, step 0: cell is -1, and it goes from 0 to 49",
+    "set": { "columns.cell.1.0": -1 }
+  },
+  {
+    "name": "a robot inside a wall",
+    "message": "robot 0, step 0: cell 33 is a wall",
+    "set": { "columns.cell.0.0": 33 }
+  },
+  {
+    "name": "a leap out of the plan in the middle",
+    "message": "robot 2, step 77: cell is ",
+    "set": { "columns.cell.2.77": 1000 }
+  },
+  {
+    "name": "a robot that looks nowhere",
+    "message": "robot 3, step 0: heading is 4, and it goes from 0 to 3",
+    "set": { "columns.heading.3.0": 4 }
+  },
+  {
+    "name": "a shelf that does not exist",
+    "message": "robot 0, step 0: load is 12, and it goes from -1 to 11",
+    "set": { "columns.load.0.0": 12 }
+  },
+  {
+    "name": "a goal off the plan",
+    "message": "robot 0, step 0: goal is 50, and it goes from -1 to 49",
+    "set": { "columns.goal.0.0": 50 }
+  },
+  {
+    "name": "something that cannot happen",
+    "message": "robot 0, step 0: events is 65536, and it goes from 0 to 65535",
+    "set": { "columns.events.0.0": 65536 }
+  },
+  {
+    "name": "more energy than fits",
+    "message": "robot 1, step 0: energy is 121, and it goes from 0 to 120",
+    "set": { "columns.energy.1.0": 121 }
+  },
+  {
+    "name": "a number that a double does not hold",
+    "message": "cell",
+    "set": { "columns.cell.0.0": 9007199254740993 }
+  },
+  {
+    "name": "a number without end",
+    "message": "cell",
+    "set": { "columns.cell.0.0": 10000000000000000000000000000000000000000 }
+  },
+  { "name": "half a cell", "message": "columns.cell.0.0", "set": { "columns.cell.0.0": 0.5 } },
+  {
+    "name": "a column with a step less",
+    "message": "columns.goal: robot 2 has 150 values, and they should be 151",
+    "remove": "columns.goal.2.150"
+  },
+  {
+    "name": "events for the state after the last step",
+    "message": "columns.events: robot 0 has 151 values, and they should be 150",
+    "set": { "columns.events.0.150": 0 }
+  },
+  {
+    "name": "a column with a robot less",
+    "message": "columns.load: it is about 3 robots, and the episode has 4",
+    "remove": "columns.load.3"
+  },
+  {
+    "name": "more robots than there are",
+    "message": "it says 5 robots and 150 steps, and its rules, 4 and 150",
+    "set": { "robots": 5 }
+  },
+  {
+    "name": "fewer steps than there are",
+    "message": "it says 4 robots and 10 steps, and its rules, 4 and 150",
+    "set": { "steps": 10 }
+  },
+  {
+    "name": "actions that are not digits",
+    "message": "recipe.actions: robot 1 should have 150 digits",
+    "set": {
+      "recipe.actions.1": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  },
+  {
+    "name": "digits of another alphabet",
+    "message": "recipe.actions: robot 1 should have 150 digits",
+    "set": {
+      "recipe.actions.1": "\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663\u0663"
+    }
+  },
+  {
+    "name": "an action less",
+    "message": "recipe.actions: robot 0 should have 150 digits",
+    "set": {
+      "recipe.actions.0": "11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  {
+    "name": "actions of a robot less",
+    "message": "recipe.actions: it is about 3 robots, and the episode has 4",
+    "remove": "recipe.actions.3"
+  },
+  {
+    "name": "no digests",
+    "message": "recipe.digests: they go in order from step 0 to step 150",
+    "set": { "recipe.digests": [] }
+  },
+  {
+    "name": "digests in disorder",
+    "message": "recipe.digests: they go in order from step 0 to step 150",
+    "set": { "recipe.digests.1.0": 100 }
+  },
+  {
+    "name": "digests that stop before the end",
+    "message": "recipe.digests: they go in order from step 0 to step 150",
+    "remove": "recipe.digests.3"
+  },
+  {
+    "name": "a digest that is too short",
+    "message": "recipe.digests: that of step 50 is not made of 16 hexadecimal digits",
+    "set": { "recipe.digests.1.1": "abc" }
+  },
+  { "name": "a negative warehouse", "message": "recipe.env", "set": { "recipe.env": -1 } },
+  {
+    "name": "a warehouse that a double does not hold",
+    "message": "recipe.env",
+    "set": { "recipe.env": 9007199254740992 }
+  },
+  { "name": "a negative episode", "message": "recipe.episode", "set": { "recipe.episode": -1 } },
+  {
+    "name": "a seed that a double does not hold",
+    "message": "recipe.seed",
+    "set": { "recipe.seed": 9007199254740992 }
+  },
+  {
+    "name": "an order for a shelf that does not exist",
+    "message": "order 0 cannot be: 12, ",
+    "set": { "orders.0.0": 12 }
+  },
+  { "name": "an order delivered before it came", "message": "order 0 cannot be: ", "set": { "orders.0.1": 150 } },
+  {
+    "name": "an order that nobody delivered at some step",
+    "message": "order 0 cannot be: ",
+    "set": { "orders.0.3": -1 }
+  },
+  {
+    "name": "an order that a robot delivered at no step",
+    "message": "order 0 cannot be: ",
+    "set": { "orders.0.2": -1 }
+  },
+  { "name": "an order after the end", "message": "order 0 cannot be: ", "set": { "orders.0.2": 151 } },
+  { "name": "an order of four things", "message": "orders.0", "remove": "orders.0.3" },
+  {
+    "name": "rows of different length",
+    "message": "rows of different length or unknown marks",
+    "set": { "floor.rows.1": ".XX" }
+  },
+  {
+    "name": "an unknown mark",
+    "message": "rows of different length or unknown marks",
+    "set": { "floor.rows.0": "<b>......." }
+  },
+  { "name": "no rows", "message": "rows of different length or unknown marks", "set": { "floor.rows": [] } },
+  {
+    "name": "rows without columns",
+    "message": "it needs storage cells and at least one station",
+    "set": { "floor.rows": ["", ""] }
+  },
+  {
+    "name": "nowhere to deliver",
+    "message": "it needs storage cells and at least one station",
+    "set": { "floor.rows.4": "C........C" }
+  },
+  {
+    "name": "a step without time",
+    "message": "seconds_per_step goes from 0.001 to 3600",
+    "set": { "floor.seconds_per_step": 0 }
+  },
+  { "name": "a level that does not exist", "message": "author.level", "set": { "author.level": 5 } },
+  { "name": "robots written as text", "message": "robots", "set": { "robots": "4" } },
+  { "name": "rules that cannot be", "message": "recipe.rules.robots", "set": { "recipe.rules.robots": 0 } },
+  { "name": "a tie that nobody knows", "message": "recipe.rules.tie", "set": { "recipe.rules.tie": "coin" } },
+  { "name": "something that nobody knows", "message": "recipe.colour", "set": { "recipe.colour": "red" } },
+  { "name": "something that the file leaves out", "message": "recipe.commit", "remove": "recipe.commit" },
+  {
+    "name": "something that has a default and the file leaves out",
+    "message": "recipe.rules.tie",
+    "remove": "recipe.rules.tie"
+  },
+  { "name": "a list instead of an object", "message": "columns", "set": { "columns": [] } },
+  {
+    "name": "the next version",
+    "message": "the episode is of version 2, and this program only knows version 1",
+    "set": { "version": 2 }
+  },
+  { "name": "a version written as text", "message": "this is not an episode", "set": { "version": "1" } },
+  { "name": "no version", "message": "this is not an episode", "remove": "version" },
+  {
+    "name": "another format",
+    "message": "this is not an episode: its format is 'another'",
+    "set": { "format": "another" }
+  },
+  { "name": "nothing", "message": "the file is empty", "text": "" },
+  { "name": "a text", "message": "this is not an episode", "text": "hello" },
+  { "name": "another JSON", "message": "this is not an episode", "text": "[1, 2]" },
+  { "name": "nothing in it", "message": "this is not an episode", "text": "null" },
+  {
+    "name": "a file that is not text",
+    "message": "this is not an episode",
+    "text": "{\"format\": \"\u00ff\"}",
+    "encoding": "latin-1"
+  },
+  { "name": "a hole without end", "message": "this is not an episode", "text": "[", "times": 200000 }
+]
