@@ -111,7 +111,7 @@ def test_a_crowded_warehouse(name: str, drawn_maps: dict[str, WarehouseMap], rul
 def test_robots_that_work(name: str, rware_maps: dict[str, WarehouseMap]) -> None:
     """On its own maps and for whole episodes, with somebody who knows where to go."""
     delivered = 0
-    for size, robots in (("tiny", 2), ("tiny", 4), ("small", 4)):
+    for size, robots in (("tiny", 2), ("tiny", 4), ("small", 4), ("medium", 8)):
         rules = Rules(robots=robots, open_orders=robots, reissue_lifted=True, tie=Tie.GIVEN)
         theirs, ours = side_by_side(name, rware_maps[size], rules, Batch(first_env=7, seed=11, demand_seed=13))
         dispatcher, controller = DISPATCHERS.build(Component(name="nearest")), Restless()
