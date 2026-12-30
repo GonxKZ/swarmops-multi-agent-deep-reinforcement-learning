@@ -89,25 +89,43 @@ def test_the_scores_are_probabilities_of_what_can_be_done(network: Network) -> N
         np.testing.assert_allclose(np.exp(scores.max(axis=-1))[several], 0.95, atol=1e-6)
 
 
-def test_the_scores_are_the_same_bits_with_another_batch_and_other_threads() -> None:
-    """That is why an evaluation that was published can be played again on another computer."""
-    network, envs, robots = Network(spec=GOAL), 20, 12
-    seen = scene(GOAL, envs, robots)
+def play(network: Network, *, size: int, threads: int) -> NDArray[np.float32]:
+    """The scores of three steps in twenty warehouses, `size` of them at once."""
+    # Weights that are the same numbers on any processor. The first ones of a learner come from a decomposition.
+    random = torch.Generator().manual_seed(0)
+    exact = {name: torch.randint(-512, 513, w.shape, generator=random) / 1024 for name, w in weights(network).items()}
+    seen, parts = scene(network.spec, 3, 20, 12), list[NDArray[np.float32]]()
+    torch.set_num_threads(threads)
+    for first in range(0, 20, size):
+        policy = NetworkPolicy(network, exact)
+        steps = [seen.map(lambda field, t=t, first=first: field[t, first : first + size]) for t in range(3)]
+        policy.reset(len(steps[0].allowed), 12)
+        parts.append(np.stack([score(policy, observed(step)) for step in steps]))
+    torch.set_num_threads(1)
+    return np.concatenate(parts, axis=1)
 
-    def scores(size: int, threads: int) -> NDArray[np.float32]:
-        torch.set_num_threads(threads)
-        parts = list[NDArray[np.float32]]()
-        for first in range(0, envs, size):
-            part = observed(seen.map(lambda field, first=first: field[first : first + size]))
-            policy = NetworkPolicy(network, weights(network))
-            policy.reset(len(part.allowed), robots)
-            parts.append(score(policy, part))
-        torch.set_num_threads(1)
-        return np.concatenate(parts)
 
-    whole = scores(envs, threads=1)
-    for size, threads in ((envs, 4), (1, 1), (7, 2)):
-        np.testing.assert_array_equal(scores(size, threads), whole)
+# Of the scores of each network, as they were when it was written.
+SCORES = {
+    "goal": (Network(spec=GOAL), ""),
+    "values": (Network(spec=GOAL, exploration=0.05), ""),
+    "memory": (Network(spec=GOAL, memory=128), ""),
+    "learned messages": (Network(spec=MESSAGES, messages="learned"), ""),
+    "written messages": (Network(spec=MESSAGES, messages="written"), ""),
+}
+
+
+@pytest.mark.parametrize("name", SCORES)
+def test_the_scores_are_the_same_bits_anywhere(name: str) -> None:
+    """With another batch, other threads or another processor, an evaluation that was published can be played again.
+
+    If the digest changes, so do the policies that were saved before: they need new weights, or a new version.
+    """
+    network, digest = SCORES[name]
+    whole = play(network, size=20, threads=1)
+    for size, threads in ((20, 4), (1, 1), (7, 2)):
+        np.testing.assert_array_equal(play(network, size=size, threads=threads), whole)
+    assert hashlib.sha256(whole.astype("<f4").tobytes()).hexdigest()[:16] == digest
 
 
 @pytest.mark.parametrize("name", ["memory", "messages"])

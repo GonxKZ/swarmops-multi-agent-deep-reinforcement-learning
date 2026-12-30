@@ -37,7 +37,11 @@ class Model(Strict):
 
 
 class NetworkPolicy:
-    """It runs on the processor, where the same observation gives the same bits every time."""
+    """The same observation gives the same scores, bit by bit, with any batch, number of threads or processor.
+
+    How a product of matrices is split changes its last digits. So it computes with twice the precision that the scores
+    have, on the CPU, and what the split changes is lost when it rounds them.
+    """
 
     def __init__(
         self,
@@ -52,9 +56,9 @@ class NetworkPolicy:
         self._channel = channel or Channel()
         if network.messages is None and not self._channel.perfect:
             raise ValueError("this policy sends no messages: there is nothing to silence, to shuffle or to lose")
-        self._actor = Actor(network, runs=1).requires_grad_(requires_grad=False)
+        self._actor = Actor(network, runs=1).double().requires_grad_(requires_grad=False)
         self._actor.load_state_dict({name: _as_stored(network, tensor) for name, tensor in tensors.items()})
-        self._kept = torch.zeros(1, 0, 0, self._actor.keeps)
+        self._kept = self._nothing(0, 0)
         self._random = torch.Generator()
 
     @property
@@ -69,7 +73,7 @@ class NetworkPolicy:
         if self._network.robots not in (None, robots):
             raise ValueError(f"these weights are of {self._network.robots} robots, one by one, and there are {robots}")
         if mask is None:
-            self._kept = torch.zeros(1, envs, robots, self._actor.keeps)
+            self._kept = self._nothing(envs, robots)
             self._random.manual_seed(self._channel.seed)
         elif self._kept.shape[1:3] == (envs, robots):
             self._kept[:, torch.tensor(mask)] = 0
@@ -83,7 +87,12 @@ class NetworkPolicy:
             )
         values, self._kept = self._actor.step(_tensors(observation), self._delivered(self._kept))
         share = self._network.exploration
-        out[...] = (values.log_softmax(dim=-1) if share is None else explore(values, torch.tensor(share)))[0].numpy()
+        scores = values.log_softmax(dim=-1) if share is None else explore(values, values.new_tensor(share))
+        out[...] = scores[0].float().numpy()
+
+    def _nothing(self, envs: int, robots: int) -> Tensor:
+        """What the robots keep before they have seen anything."""
+        return torch.zeros(1, envs, robots, self._actor.keeps, dtype=torch.float64)
 
     def _delivered(self, kept: Tensor) -> Tensor:
         """What the robots keep, with the messages as they arrive."""

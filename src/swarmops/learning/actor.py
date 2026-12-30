@@ -22,7 +22,7 @@ def explore(values: Tensor, share: Tensor) -> Tensor:
     worse: with a share of 1, all of them are equally likely.
     """
     useful = values.isfinite()
-    count = useful.sum(dim=-1, keepdim=True)
+    count = useful.sum(dim=-1, keepdim=True).to(values.dtype)
     others = torch.minimum(share, (count - 1) / count) / (count - 1).clamp(min=1)
     best = nn.functional.one_hot(values.argmax(dim=-1), values.shape[-1]) != 0
     return torch.where(best, 1 - others * (count - 1), others).log().masked_fill(torch.logical_not(useful), -math.inf)

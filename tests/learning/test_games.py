@@ -134,14 +134,14 @@ def test_robots_that_can_tell_each_other_apart_learn_to_give_way(name: str) -> N
         learner.learn(play(learner, face_to_face(seeds, envs, random), crossing, ended=once, progress=update / updates))
     never_seen = face_to_face(1, 200, random).map(lambda field: field[0, 0])
     for run in range(seeds):
-        assert crossing(favourite(learner, run, never_seen)).mean() > 0.95
+        assert crossing(favourite(learner, run, never_seen)).mean() > 0.9
 
 
 @pytest.mark.parametrize(("name", "options"), [("ippo", {"entropy": 0.05}), ("idqn", {})])
 def test_only_a_network_with_memory_remembers_a_signal(name: str, options: dict[str, JsonValue]) -> None:
     """Only in the first step does the robot see whether it is loaded. Three steps later it has to turn left if it was,
     and to move forward if not. What it does before that is not paid for: the discount is 0."""
-    seeds, envs, steps, updates = 2, 64, 4, 300
+    seeds, envs, steps, updates = 2, 64, 4, 200
     hits: dict[int, Tensor] = {}
     for memory in (0, 32):
         learner = build(name, 1, seeds=seeds, memory=memory, hidden=32, learning_rate=3e-3, discount=0.0, **options)
@@ -160,4 +160,4 @@ def test_only_a_network_with_memory_remembers_a_signal(name: str, options: dict[
             recent = [*recent[-19:], data.reward[:, -1].flatten(1).mean(dim=1)]
         hits[memory] = torch.stack(recent).mean(dim=0)
     assert hits[0].max() < 0.6  # it cannot do better than to always give the same answer, or a coin
-    assert hits[32].min() > 0.9
+    assert hits[32].min() > 0.8

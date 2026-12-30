@@ -101,7 +101,7 @@ class Body(nn.Module):
         self.last = Dense(groups, memory or hidden, outputs, gain=gain)
 
     def encode(self, x: Tensor) -> Tensor:
-        return torch.relu(self.first(x))
+        return torch.relu(self.first(x.to(self.first.weight.dtype)))
 
     def forward(self, joined: Tensor, memory: Tensor, restart: Tensor) -> tuple[Tensor, Tensor]:
         """Without a memory, [S, E, A, 0] goes in and comes out."""

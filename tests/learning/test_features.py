@@ -46,7 +46,7 @@ def test_the_robot_looks_ahead_whatever_its_heading(turns: int) -> None:
     window = (before.window + robots * (turns << HEADING_SHIFT) & highest).short()  # after west comes north
     body, side = before.body.clone(), 2 * spec.sensor_range + 1
     body[..., BODY.index("heading")] = (body[..., BODY.index("heading")] + turns) % 4
-    gains = turned(before.route[..., len(ROUTE) :].unflatten(-1, (side, side))).flatten(-2)
+    gains = turned(torch.unflatten(before.route[..., len(ROUTE) :], -1, (side, side))).flatten(-2)
     after = replace(
         before,
         window=turned(window),

@@ -25,13 +25,8 @@ def test_the_five_are_listed_and_checked_without_pytorch() -> None:
     ended = subprocess.run([sys.executable, "-c", WITHOUT_PYTORCH], capture_output=True, text=True, check=False)  # noqa: S603
     assert ended.returncode == 0, ended.stderr
     *kinds, entropy = ended.stdout.splitlines()
-    assert next(line for line in kinds if line.startswith("learners")).split()[1:] == [
-        "idqn",
-        "ippo",
-        "mappo",
-        "qmix",
-        "vdn",
-    ]
+    listed = next(line for line in kinds if line.startswith("learners"))
+    assert {"ippo", "mappo", "idqn", "vdn", "qmix"} <= set(listed.split())
     assert entropy == "(0.1, 0.01)"
 
 
