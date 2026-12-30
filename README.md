@@ -70,7 +70,7 @@ En el mapa, `X` es una estantería, `G` una estación y `.` un pasillo. De las m
 uv run swarmops demo --simulator ghost
 ```
 
-Ahí se entregan 45 pedidos en vez de 16. En `reference`, los dos robots se encuentran de frente a los 182 pasos y se quedan así hasta el final, porque `uncoordinated` no sabe ceder el paso. Resolver eso es de lo que trata el proyecto.
+Ahí se entregan 45 pedidos en vez de 16. En `reference`, los dos robots se encuentran de frente a los 182 pasos y se quedan así hasta el final, porque `uncoordinated` no sabe ceder el paso. Uno de ellos tiene otro camino libre al lado y no lo toma, así que no es un bloqueo mutuo, sino un atasco. Resolver eso es de lo que trata el proyecto.
 
 ### Medir y comparar
 
