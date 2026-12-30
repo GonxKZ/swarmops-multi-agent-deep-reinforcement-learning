@@ -33,6 +33,19 @@ struct Moment {
 
 std::uint64_t draw(std::uint64_t seed, const Moment& moment, Use use, std::uint32_t index) noexcept;
 
+// The same numbers for whoever needs many of one use at one moment: four indices in a row cost one block, not four.
+class Draws {
+ public:
+  Draws(std::uint64_t seed, const Moment& moment, Use use) noexcept;
+  std::uint64_t operator[](std::uint32_t index) noexcept;
+
+ private:
+  Block first_;  // counter of the block that holds the first four
+  Key key_;
+  Block bits_{};                      // the last block that somebody has asked for,
+  std::uint32_t block_ = 0xFFFFFFFF;  // and its number: an index of 32 bits does not reach this one
+};
+
 // Fills `out`, one number from 1 to 255 per robot and no two equal. Throws std::invalid_argument above 255 robots.
 void marks(std::uint64_t seed, const Moment& moment, std::span<std::uint8_t> out);
 

@@ -10,6 +10,29 @@ permissions:
   contents: read
 
 jobs:
+  # What takes long runs every week, by hand, and when somebody changes the engine.
+  scope:
+    name: Does the engine change?
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    outputs:
+      engine: ${{ steps.look.outputs.engine }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # with the commit where the change starts
+          persist-credentials: false
+      - id: look
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          engine=true
+          if [ "$EVENT" = pull_request ] || [ "$EVENT" = push ]; then
+            files=$(git diff --name-only HEAD^ HEAD -- cpp/engine tests/engine .github/workflows/engine.yml)
+            test -n "$files" || engine=false
+          fi
+          echo "engine=$engine" | tee --append "$GITHUB_OUTPUT"
+
   native:
     name: ${{ matrix.compiler }}, ${{ matrix.preset }}
     runs-on: ubuntu-26.04
@@ -28,18 +51,49 @@ jobs:
           persist-credentials: false
       - run: make native
 
+  sanitized:
+    name: Python tests with the sanitizers
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make sanitized
+
   fuzz:
     name: Random bytes
+    needs: scope
     runs-on: ubuntu-26.04
     timeout-minutes: 45
     env:
-      # A pull request always gets the same minute; the weekly run looks further, and somewhere else each time.
-      FUZZ: ${{ github.event_name == 'schedule' && '-max_total_time=1200' || '-max_total_time=60 -seed=1' }}
+      # A minute, always the same one, or longer and somewhere else each time.
+      FUZZ: >-
+        ${{ needs.scope.outputs.engine != 'true' && '-max_total_time=60 -seed=1'
+        || github.event_name == 'schedule' && '-max_total_time=1200' || '-max_total_time=300' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: make fuzz
+
+  mutants:
+    name: Mistakes on purpose
+    needs: scope
+    if: needs.scope.outputs.engine == 'true'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version-file: uv.lock
+      - run: make mutants
 
   analysis:
     name: Static analysis and types

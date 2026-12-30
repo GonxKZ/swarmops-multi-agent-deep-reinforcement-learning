@@ -87,7 +87,7 @@ class Warehouse:
     orders: list[list[int]]  # of each shelf, the step in which each pending order appeared, oldest first
     episode: int
     clock: int  # steps played
-    drawn: int  # places of the sequence of requests already used
+    drawn: int  # places of the sequence of requests already used; after number 2**32 - 1 comes the first again
     created: int
     delivered: int
     rejected: int
@@ -302,7 +302,7 @@ class Warehouse:
         lifted = set[int | None]() if self.rules.reissue_lifted else {robot.load for robot in self.robots}
         while True:
             shelf = _below(self.draw(Use.REQUEST, self.drawn), len(self.shelves))
-            self.drawn += 1
+            self.drawn = (self.drawn + 1) % 2**32
             if not self.orders[shelf] and shelf not in lifted:
                 return shelf
 
@@ -393,12 +393,13 @@ class Warehouse:
         resting = [cell for shelf, cell in enumerate(shelves) if shelf not in loads]
         orders = [born for shelf in saved["orders"] for born in shelf]
         longest = max(rules.lift_steps - 1, rules.service_steps, rules.fault_steps - 1)
-        created, drawn, rejected = saved["created"], saved["drawn"], saved["rejected"]
-        if self._arrivals is None:  # always as many, each for another shelf, and each has taken a draw at least
+        created, rejected = saved["created"], saved["rejected"]
+        if self._arrivals is None:  # always as many, and each for another shelf
             as_many = len(orders) == rules.open_orders == sum(map(bool, saved["orders"]))
-            of_its_loop = as_many and drawn >= created and not rejected
+            of_its_loop = as_many and not rejected
         else:
-            of_its_loop = len(orders) <= rules.open_orders and not drawn and rejected <= clock * len(self._arrivals)
+            most = clock * len(self._arrivals)
+            of_its_loop = len(orders) <= rules.open_orders and not saved["drawn"] and rejected <= most
         checks = {
             "its robots or its shelves are not as many": (len(robots), len(shelves), len(saved["orders"]))
             == (rules.robots, len(self.shelves), len(self.shelves)),

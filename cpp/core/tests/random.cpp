@@ -61,6 +61,15 @@ void where_each_coordinate_goes() {
   check(same, "counter {step, episode, warehouse, use and block of four}, key {seed, \"SwarmOps\"}");
 }
 
+void many_draws_are_the_same_as_one_by_one() {
+  const Moment moment{.env = 5, .episode = 6, .step = 7};
+  Draws draws(1, moment, Use::kSensor);
+  bool same = true;
+  for (const std::uint32_t index : {0U, 1U, 2U, 3U, 4U, 9U, 8U, 1U, 0xFFFFFFFFU, 0xFFFFFFFCU, 0U})
+    same = same && draws[index] == draw(1, moment, Use::kSensor, index);
+  check(same, "whatever the order in which somebody asks for them");
+}
+
 void marks_tell_robots_apart() {
   std::array<std::uint8_t, 255> all{};
   marks(3, {.env = 9, .episode = 2}, all);
@@ -90,6 +99,7 @@ int main() {
   bounded_covers_its_range();
   every_coordinate_counts();
   where_each_coordinate_goes();
+  many_draws_are_the_same_as_one_by_one();
   marks_tell_robots_apart();
   return test::result();
 }

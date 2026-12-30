@@ -6,6 +6,7 @@ option(SWARMOPS_FUZZ "Build the fuzzers; they need Clang" OFF)
 set(SWARMOPS_FUZZ_OPTIONS "-max_total_time=60 -seed=1" CACHE STRING "What CTest tells libFuzzer")
 option(SWARMOPS_HARDENED "Check every index into spans and vectors" OFF)
 set(SWARMOPS_SANITIZE "" CACHE STRING "Value for -fsanitize, for example address,undefined")
+set(SWARMOPS_MARCH "" CACHE STRING "Value for -march, for example x86-64-v3; without it, any x86-64 can run the result")
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -17,6 +18,9 @@ find_package(Threads REQUIRED)
 
 # Without it, a compiler may join a multiplication and an addition, and the last bit of a result depends on which one.
 set(SWARMOPS_RESULT_FLAGS -ffp-contract=off)
+if(SWARMOPS_MARCH)
+  list(APPEND SWARMOPS_RESULT_FLAGS -march=${SWARMOPS_MARCH})
+endif()
 
 # Modules, tests and fuzzers share this target. With different options, what is tested would not be what is published.
 add_library(swarmops_options INTERFACE)

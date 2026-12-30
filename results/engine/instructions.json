@@ -1,0 +1,116 @@
+{
+  "environment": {
+    "commit": "8dcb62b36f90ade99cb54fa988c2b106119bb480",
+    "dirty": false,
+    "package": "0.1.0",
+    "python": "3.13.15",
+    "system": "Linux-7.0.0-48-generic-x86_64-desconocido-with-glibc2.43",
+    "cpu": "AMD Ryzen 9 8945HS w/ Radeon 780M Graphics",
+    "cpu_mhz": 1397,
+    "gpu": null,
+    "compiler": "GNU 15.2.0 -O3 -DNDEBUG -ffp-contract=off",
+    "versions": {
+      "gymnasium": "1.4.0",
+      "numpy": "2.5.5",
+      "pydantic": "2.14.4",
+      "scipy": "1.18.1"
+    }
+  },
+  "valgrind": "valgrind-3.26.0",
+  "steps": 2000,
+  "instructions_per_step": [
+    {
+      "cells": [
+        11,
+        10
+      ],
+      "robots": 2,
+      "sensor_range": 1,
+      "nothing": 1271,
+      "window": 1704,
+      "rware": 2039
+    },
+    {
+      "cells": [
+        11,
+        10
+      ],
+      "robots": 4,
+      "sensor_range": 1,
+      "nothing": 1693,
+      "window": 2422,
+      "rware": 3109
+    },
+    {
+      "cells": [
+        20,
+        10
+      ],
+      "robots": 4,
+      "sensor_range": 1,
+      "nothing": 1688,
+      "window": 2418,
+      "rware": 3105
+    },
+    {
+      "cells": [
+        20,
+        16
+      ],
+      "robots": 8,
+      "sensor_range": 1,
+      "nothing": 2477,
+      "window": 3796,
+      "rware": 5187
+    },
+    {
+      "cells": [
+        29,
+        16
+      ],
+      "robots": 16,
+      "sensor_range": 1,
+      "nothing": 3925,
+      "window": 6418,
+      "rware": 9217
+    },
+    {
+      "cells": [
+        56,
+        34
+      ],
+      "robots": 64,
+      "sensor_range": 1,
+      "nothing": 12473,
+      "window": 22053,
+      "rware": 33298
+    },
+    {
+      "cells": [
+        56,
+        34
+      ],
+      "robots": 64,
+      "sensor_range": 5,
+      "nothing": 12473,
+      "window": 34597,
+      "rware": 166418
+    }
+  ],
+  "profile": {
+    "cells": [
+      20,
+      16
+    ],
+    "robots": 8,
+    "share": {
+      "what each robot sees": 0.3273,
+      "obeying, moving, turning and lifting": 0.2667,
+      "sharing out the warehouses": 0.1602,
+      "conflicts": 0.1493,
+      "totals": 0.0394,
+      "events and rewards": 0.0364,
+      "deliveries": 0.0208
+    }
+  }
+}
