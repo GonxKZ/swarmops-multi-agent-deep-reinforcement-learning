@@ -1,6 +1,7 @@
 """What is kept of an episode: enough to play it again alone, and to know all that happened in it."""
 
 import time
+from collections.abc import Iterator, Mapping
 from dataclasses import fields, replace
 from typing import Any
 
@@ -133,6 +134,45 @@ def test_a_trace_is_a_copy(drawn_maps: dict[str, WarehouseMap]) -> None:
     for array, copy in zip(kept, before, strict=True):
         assert array.base is None  # it does not keep the memory of the whole batch alive
         np.testing.assert_array_equal(array, copy)
+
+
+class Diligent(Restless):
+    """Its notes are of the episode that it is playing, like those of any controller."""
+
+    def reset(self, simulator: Simulator, mask: NDArray[np.bool_] | None = None) -> None:
+        super().reset(simulator, mask)
+        self._forward = np.zeros(simulator.batch.envs, np.int64)
+
+    def act(self, simulator: Simulator, step: StepArrays, goals: Goals, actions: NDArray[np.uint8]) -> None:
+        super().act(simulator, step, goals, actions)
+        self._forward += (actions == Action.FORWARD).sum(axis=1)
+
+    def notes(self, env: int) -> Mapping[str, int]:
+        return {"forward": int(self._forward[env])}
+
+
+def told(trace: EpisodeTrace) -> dict[str, object]:
+    """All that a trace says, but for the time that it took, written so that two of them can be compared."""
+    values = {field.name: getattr(trace, field.name) for field in fields(trace) if field.name != "decision_ms"}
+    values["floor"] = trace.floor.rows
+    return {name: value.tolist() if isinstance(value, np.ndarray) else value for name, value in values.items()}
+
+
+def test_traces_can_be_asked_for_while_something_else_is_played(drawn_maps: dict[str, WarehouseMap]) -> None:
+    """Whoever compares two players scenario by scenario starts the second one with a single trace of the first."""
+    rules = Rules(robots=2, open_orders=4, arrivals_per_step=0.5, episode_steps=40)
+    game = Game(rules, Batch(3), [drawn_maps["open"]], np.zeros((0, 3, 2), np.uint8))
+
+    def two_players() -> tuple[Iterator[EpisodeTrace], Iterator[EpisodeTrace]]:
+        """On the same simulator: the second one gets the next episode of each warehouse."""
+        simulator, suite = open_game(game)
+        dispatcher, controller = DISPATCHERS.build(Component(name="nearest")), Diligent()
+        return play(simulator, dispatcher, controller, suite), play(simulator, dispatcher, controller, suite)
+
+    first, second = two_players()
+    apart = [list(map(told, first)), list(map(told, second))]
+    pairs = list(zip(*two_players(), strict=True))
+    assert [[told(pair[player]) for pair in pairs] for player in range(2)] == apart
 
 
 class Thinker(Restless):

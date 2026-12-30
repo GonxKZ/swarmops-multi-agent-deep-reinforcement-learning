@@ -18,7 +18,8 @@ _SIGNED_EVERY: Final = 50  # steps between two digests
 def play(simulator: Simulator, dispatcher: Dispatcher, controller: Controller, suite: Suite) -> Iterator[EpisodeTrace]:
     """Play the scenarios that `open_suite` opened, all at once, and yield their traces in order.
 
-    `decision_ms` is a latency only when there is one warehouse and one thread.
+    By the time that the first one comes out they are all complete: the simulator, the dispatcher and the controller can
+    go on with something else. `decision_ms` is a latency only when there is one warehouse and one thread.
     """
     played = (simulator.rules, simulator.batch.seed, simulator.batch.demand_seed)
     fingerprints = tuple(floor.fingerprint for floor in simulator.maps)
@@ -40,8 +41,7 @@ def play(simulator: Simulator, dispatcher: Dispatcher, controller: Controller, s
         simulator.step(record.actions[t], step)
     dispatcher.assign(simulator, goals)
     record.look(rules.episode_steps)
-    for env in range(envs):
-        yield record.trace(env, suite, controller.notes(env))
+    yield from [record.trace(env, suite, controller.notes(env)) for env in range(envs)]
 
 
 class _Record:
