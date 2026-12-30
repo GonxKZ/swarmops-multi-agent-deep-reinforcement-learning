@@ -71,6 +71,10 @@ jobs:
     # GitHub prefers $/ to ./ since July 2026, but actionlint 1.7.12 does not know it yet.
     uses: ./.github/workflows/engine.yml # zizmor: ignore[self-repository]
 
+  viewer:
+    name: Viewer
+    uses: ./.github/workflows/viewer.yml # zizmor: ignore[self-repository]
+
   security:
     name: Security
     uses: ./.github/workflows/security.yml # zizmor: ignore[self-repository]
@@ -79,7 +83,7 @@ jobs:
   required:
     name: required
     if: always()
-    needs: [style, tests, readme, engine, security]
+    needs: [style, tests, readme, engine, viewer, security]
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions: {}

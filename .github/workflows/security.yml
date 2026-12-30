@@ -46,6 +46,9 @@ jobs:
         with:
           version-file: uv.lock
       - run: make advisories
+      - name: Known faults of what builds the viewer
+        run: npm audit --package-lock-only
+        working-directory: viewer
       - run: make setup
       - run: make licences
 
