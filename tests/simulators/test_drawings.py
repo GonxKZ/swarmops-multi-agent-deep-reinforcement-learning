@@ -34,6 +34,7 @@ class Case(NamedTuple):
     after: str
     outcomes: str
     in_rware: bool = True
+    following: bool = True
 
 
 CASES = {
@@ -55,6 +56,8 @@ CASES = {
     "loaded and empty follow each other": Case("E>.", ".E>", "MM"),
     "loaded robots in a ring": Case("ES/NW", "NE/WS", "MMMM"),
     "face to face with a loaded robot": Case("E<", "E<", "SS"),
+    "without following, who goes behind waits": Case(">>.", ">.>", "QM", in_rware=False, following=False),
+    "and no ring turns": Case(">v/^<", ">v/^<", "QQQQ", in_rware=False, following=False),
 }
 
 type Place = tuple[int, int]
@@ -110,12 +113,12 @@ class Scene(NamedTuple):
         return "/".join("".join(row) for row in rows)
 
 
-def rules_of(scene: Scene) -> Rules:
-    return Rules(robots=len(scene.actors), open_orders=1, arrivals_per_step=0.0, tie=Tie.INDEX)
+def rules_of(scene: Scene, *, following: bool = True) -> Rules:
+    return Rules(robots=len(scene.actors), open_orders=1, arrivals_per_step=0.0, tie=Tie.INDEX, following=following)
 
 
-def in_the_reference(scene: Scene) -> tuple[list[Place], list[int], list[Place], str]:
-    warehouse = Warehouse(rules_of(scene), scene.floor, Batch(), env=0)
+def in_the_reference(scene: Scene, *, following: bool) -> tuple[list[Place], list[int], list[Place], str]:
+    warehouse = Warehouse(rules_of(scene, following=following), scene.floor, Batch(), env=0)
     for robot, actor in zip(warehouse.robots, scene.actors, strict=True):
         robot.cell, robot.heading, robot.load = actor.place, actor.heading, actor.load
     warehouse.shelves = list(scene.shelves)
@@ -146,7 +149,7 @@ def in_rware(scene: Scene) -> tuple[list[Place], list[int], list[Place]]:
 def test_the_reference_plays_it_as_drawn(name: str) -> None:
     case = CASES[name]
     scene = Scene.read(case.before)
-    places, headings, shelves, outcomes = in_the_reference(scene)
+    places, headings, shelves, outcomes = in_the_reference(scene, following=case.following)
     assert (scene.draw(case.before, places, headings, shelves), outcomes) == (case.after, case.outcomes)
 
 

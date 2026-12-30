@@ -43,10 +43,10 @@ En **circuito cerrado** hay siempre el mismo número de pedidos abiertos; en **c
 | Dos quieren cambiarse el sitio | Ninguno se mueve | `SWAP` |
 | Uno quiere la casilla que otro deja | Entra | |
 | Tres o más quieren moverse en círculo | Se mueven todos | |
-| La casilla la ocupa alguien que no intenta salir | Espera | `QUEUED` |
+| La casilla la ocupa alguien que no intenta salir, o al que para un muro o una estantería | Espera | `QUEUED` |
 | La ocupa alguien que quería salir y no ha podido por otro robot | Espera | `DRAGGED` |
 
-Dos robots nunca están en la misma casilla ni se cruzan: **no hay choques que contar**, y las pruebas lo comprueban en cada paso. Lo que se mide es cuántos avances se anulan y por qué. Con `Rules.following` apagado, nadie entra en una casilla en el mismo paso en que otro la deja.
+Dos robots nunca están en la misma casilla ni se cruzan: **no hay choques que contar**, y las pruebas lo comprueban en cada paso. Lo que se mide es cuántos avances se anulan y por qué. Con `Rules.following` apagado, nadie entra en una casilla en el mismo paso en que otro la deja: quien va detrás recibe `QUEUED`, también si el de delante sale.
 
 ### Lo que no tiene RWARE
 
@@ -66,10 +66,12 @@ Lo que sabe cada robot es un factor de los experimentos, no un detalle de cada m
 
 | Nivel | Qué recibe |
 |---|---|
-| 1, local | Una ventana de 3×3 casillas alrededor de él (el tamaño se puede cambiar), su orientación, si va cargado, su energía, los pasos que le quedan ocupado y la seña de los robots que ve |
-| 2, objetivo | Además, qué le toca hacer, dónde, cuánto le falta y cuánto más cerca de la meta está cada casilla de su ventana. Eso sale del plano, así que lo sabe también donde el sensor falla. Las estanterías que le cierran el paso cuando va cargado solo las conoce donde las ve |
+| 1, local | Una ventana de 3×3 casillas alrededor de él (el tamaño se puede cambiar), su orientación, si va cargado, su energía, los pasos que le quedan ocupado, la seña de los robots que ve y qué acciones harían algo si nadie se cruza |
+| 2, objetivo | Además, qué le toca hacer, dónde, cuánto le falta y cuánto más cerca de la meta está cada casilla de su ventana. Eso sale del plano, así que lo sabe también donde el sensor falla. Las estanterías que le cierran el paso cuando va cargado solo se le marcan donde las ve |
 | 3, mensajes | Además, lo que envían los robots cercanos, con un paso de retraso |
 | 4, global | Todo. Es lo que usa un planificador |
+
+Qué acciones harían algo (`Observation.allowed`) no depende del sensor: es lo que el robot nota al tocar lo que tiene delante o debajo. Uno cargado sabe así que hay una estantería en la casilla de delante aunque el sensor le haya fallado justo ahí. De los demás robots no le dice nada.
 
 El objetivo lo pone el mismo reparto que usan los planificadores, como lo daría el sistema de gestión de un almacén. `observer.py` arma hoy los niveles 1 y 2, y la posición con la que el 3 sabrá quién está cerca; los mensajes llegarán con las redes que los escriban.
 

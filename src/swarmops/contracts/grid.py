@@ -52,7 +52,7 @@ class Event(IntFlag):
     HIT_SHELF = 1 << 6
     LOST_RACE = 1 << 7  # another robot won the same free cell
     SWAP = 1 << 8  # the robot ahead wanted this cell
-    QUEUED = 1 << 9  # the robot ahead did not try to leave, or the map stopped it
+    QUEUED = 1 << 9  # the robot ahead stays, or the map stops it; with `following` off, also when it leaves
     DEPLETED = 1 << 10
     CHARGING = 1 << 11
     INVALID = 1 << 12
