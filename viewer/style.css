@@ -1,0 +1,557 @@
+:root {
+  --ink: #17212b;
+  --quiet: #46545f;
+  --paper: #fff;
+  --ground: #e3e8ea;
+  --line: #b7c2c9;
+  --tape: #f2c200;
+  --focus: #1c5fb5;
+  color: var(--ink);
+  background: var(--ground);
+  font:
+    1rem / 1.45 Bahnschrift,
+    "DIN Alternate",
+    "Roboto Condensed",
+    "Arial Narrow",
+    system-ui,
+    sans-serif;
+  accent-color: var(--ink);
+  scroll-padding-bottom: calc(var(--controls, 0px) + 1rem); /* what is reached with the keyboard is not under them */
+  scrollbar-gutter: stable; /* a plan that changes size does not make the bar come and go */
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding-bottom: var(--controls, 0); /* src/main.ts writes how tall they are */
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+.player,
+.problem,
+dd {
+  overflow-wrap: anywhere;
+}
+
+/* The tape that marks a zone on the floor of a warehouse. */
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem clamp(0.75rem, 2vw, 2rem) 0.875rem;
+  color: var(--paper);
+  background:
+    repeating-linear-gradient(-45deg, var(--tape) 0 10px, var(--ink) 10px 20px) top / 100% 6px no-repeat,
+    var(--ink);
+}
+
+h1 {
+  font-size: clamp(1.25rem, 1rem + 1.2vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+button,
+select,
+.button {
+  min-height: 2.25rem;
+  padding: 0.25rem 0.75rem;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:not([hidden]) {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+}
+
+/* The control is there for the keyboard and for whoever listens; its label is what is seen. */
+.button input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+:focus-visible,
+.button:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.top :focus-visible,
+.top .button:focus-within {
+  outline-color: var(--tape);
+}
+
+main > :not(#shown) {
+  margin: 1.5rem clamp(0.75rem, 2vw, 2rem);
+  max-width: 60rem;
+}
+
+.problem {
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-left-width: 0.75rem;
+}
+
+.problem:empty {
+  display: none;
+}
+
+.intro {
+  font-size: 1.125rem;
+}
+
+.warning,
+.view,
+.cards,
+.key {
+  margin: 0.75rem clamp(0.75rem, 2vw, 2rem);
+}
+
+.warning {
+  padding: 0.5rem 0.75rem;
+  background: var(--tape);
+}
+
+.view {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  align-items: center;
+}
+
+.view label,
+.jump label {
+  display: inline-flex;
+  gap: 0.375rem;
+  align-items: center;
+  min-height: 2.25rem;
+}
+
+.scale:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: center;
+}
+
+.ramp:not([hidden]) {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.cards {
+  display: grid;
+  gap: 0 1.5rem;
+}
+
+/* Its pieces are laid out one by one, so that two plans can be seen together. */
+.card {
+  display: contents;
+}
+
+.card h2 {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.letter:not(:empty) {
+  display: inline-block;
+  min-width: 1.6em;
+  margin-right: 0.25rem;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+.floor {
+  min-width: 0;
+  margin: 0.5rem 0 0.75rem;
+}
+
+canvas {
+  display: block;
+}
+
+.plan {
+  cursor: pointer;
+}
+
+.told {
+  order: 1; /* after both plans */
+  min-width: 0;
+  margin-bottom: 1rem;
+}
+
+.told > * {
+  margin-bottom: 0.75rem;
+}
+
+.followed:not([hidden]) {
+  display: flex;
+  gap: 1rem;
+  padding: 0.75rem;
+  background: var(--paper);
+}
+
+.followed > canvas {
+  flex: none;
+}
+
+h3 {
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.scroll {
+  overflow: auto;
+  background: var(--paper);
+  container-type: inline-size;
+}
+
+/* With more than eight robots the table moves inside its place, or the rest of the page would be too far down. */
+.scroll:has(tbody tr:nth-child(9)) {
+  max-height: 24rem;
+}
+
+table {
+  width: 100%;
+  border-spacing: 0;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* What the table is stays where it is when its columns move, and as wide as what is seen of them. */
+caption {
+  position: sticky;
+  left: 0;
+  width: 100cqi;
+  padding: 0.5rem;
+  color: var(--quiet);
+  text-align: left;
+}
+
+th,
+td {
+  padding: 0.3rem 0.25rem 0.3rem 0.5rem;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+/* The titles of the columns and the totals are always in sight, however many robots there are. */
+thead,
+tfoot {
+  position: sticky;
+  background: var(--paper);
+}
+
+thead {
+  top: 0;
+}
+
+thead th {
+  font-weight: 600;
+}
+
+.words {
+  min-width: 6.5rem;
+}
+
+tfoot {
+  bottom: 0;
+}
+
+tfoot th,
+tfoot td {
+  border-top: 2px solid var(--ink);
+  font-weight: 700;
+}
+
+.chosen th {
+  padding-left: 0.2rem;
+  border-left: 0.3rem solid var(--ink);
+}
+
+summary {
+  padding: 0.25rem 0;
+  cursor: pointer;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 0;
+}
+
+dt {
+  color: var(--quiet);
+}
+
+dd {
+  min-width: 0;
+}
+
+.key h2 {
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.key ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin-top: 0.375rem;
+  list-style: none;
+}
+
+.key li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.transport {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1; /* over what sticks in the tables */
+  padding: 0.5rem clamp(0.75rem, 2vw, 2rem);
+  background: var(--paper);
+  border-top: 2px solid var(--ink);
+}
+
+.lane {
+  position: relative;
+  margin-bottom: 0.25rem;
+}
+
+.lane canvas {
+  cursor: pointer;
+}
+
+.two .lanes,
+.two #step {
+  width: calc(100% - 1.75rem);
+  margin-left: 1.75rem;
+}
+
+.lane .letter {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  margin-right: 0.375rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.hand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  margin-left: -1px;
+  border-left: 2px solid var(--ink);
+  pointer-events: none;
+}
+
+input[type="range"] {
+  display: block;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+/* Lines, and not backgrounds: whoever chooses the colours of the system does not see any background. */
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 0;
+  border-top: 4px solid var(--ink);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 0;
+  border-top: 4px solid var(--ink);
+}
+
+/* Sixteen pixels wide, as src/lanes.ts takes for granted to put each mark over its step. */
+input[type="range"]::-webkit-slider-thumb {
+  width: 16px;
+  height: 24px;
+  margin-top: -14px;
+  background: var(--tape);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  appearance: none;
+}
+
+input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 16px;
+  height: 24px;
+  background: var(--tape);
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+}
+
+.buttons,
+.jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 0.625rem;
+  align-items: center;
+}
+
+.buttons {
+  margin-top: 0.25rem;
+}
+
+.play {
+  min-width: 4.75rem;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 600;
+}
+
+.jump {
+  margin-left: auto;
+}
+
+/* Always as tall, or the plan would change size from step to step. What does not fit is in the table too. */
+.status {
+  display: -webkit-box;
+  height: 1.45em;
+  margin-top: 0.25rem;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0 0.125rem 0 0;
+}
+
+@media (max-width: 30rem) {
+  :root {
+    font-size: 0.9375rem;
+  }
+
+  .view {
+    gap: 0.5rem;
+  }
+
+  .view label {
+    gap: 0.25rem;
+  }
+
+  button,
+  select,
+  .button {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .more {
+    display: none; /* three buttons in a row leave more room for the plan */
+  }
+
+  .jump {
+    margin-left: 0;
+  }
+
+  .status {
+    height: 2.9em;
+    -webkit-line-clamp: 2;
+  }
+}
+
+@media (min-width: 60rem) {
+  .cards {
+    grid-template: "name told" auto "floor told" 1fr / minmax(0, 1fr) clamp(24rem, 40%, 36rem);
+  }
+
+  .card h2 {
+    grid-area: name;
+  }
+
+  .floor {
+    grid-area: floor;
+  }
+
+  .told {
+    grid-area: told;
+  }
+
+  .two .cards {
+    grid-template: "name name-b" auto "floor floor-b" auto "told told-b" auto / minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .card + .card h2 {
+    grid-area: name-b;
+  }
+
+  .card + .card .floor {
+    grid-area: floor-b;
+  }
+
+  .card + .card .told {
+    grid-area: told-b;
+  }
+}
+
+/* A phone that lies down, or a page seen much larger than it is: floating over the plan, they would leave no room. */
+@media (max-height: 30rem) {
+  :root {
+    scroll-padding-bottom: 0;
+  }
+
+  body {
+    padding-bottom: 0;
+  }
+
+  .transport {
+    position: static;
+    border-bottom: 2px solid var(--ink);
+  }
+}

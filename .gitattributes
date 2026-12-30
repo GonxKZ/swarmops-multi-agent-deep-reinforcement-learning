@@ -4,3 +4,7 @@
 uv.lock linguist-generated
 src/swarmops/_*.pyi linguist-generated
 docs/diagramas/*.svg linguist-generated
+src/swarmops/replay/viewer.html linguist-generated
+viewer/package-lock.json linguist-generated
+viewer/schema/replay.schema.json linguist-generated
+viewer/src/replay.ts linguist-generated

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="POLICY">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SwarmOps viewer</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="title">SwarmOps viewer</h1>
+  <div class="files">
+    <label class="button"><span>Open<span class="more"> an episode</span>&hellip;</span><input id="open" type="file" accept=".gz,.json"></label>
+    <label class="button" id="second" hidden><span>Compare<span class="more"> with</span>&hellip;</span><input id="beside" type="file" accept=".gz,.json"></label>
+    <button id="alone" type="button" hidden>Leave only A</button>
+  </div>
+</header>
+<main>
+  <p id="problem" class="problem" role="alert"></p>
+  <p id="intro" class="intro">Open a file that <code>swarmops replay record</code> has written. It stays on this computer: the page has no network.</p>
+  <noscript><p class="problem">This page needs JavaScript to draw an episode. Its data is in the page, compressed.</p></noscript>
+  <div id="shown" hidden>
+    <p id="warning" class="warning" hidden></p>
+    <div class="view">
+      <label>Follow <select id="follow"></select></label>
+      <label>Speed <select id="speed"></select></label>
+      <label><input id="heat" type="checkbox"> Map of waits</label>
+      <p id="scale" class="scale" hidden><span id="waited"></span> <span id="ramp" class="ramp">1 <canvas id="colours" aria-hidden="true"></canvas> <span id="most"></span></span></p>
+    </div>
+    <section id="transport" class="transport" aria-label="Playback">
+      <div id="lanes" class="lanes" aria-hidden="true"></div>
+      <input id="step" type="range" min="0" value="0" step="1" aria-label="Step">
+      <div class="buttons">
+        <button id="back" type="button">Step back</button>
+        <button id="play" type="button" class="play">Play</button>
+        <button id="on" type="button">Step forward</button>
+        <span class="jump">
+          <label>Jump to <select id="marks">
+            <option value="deliveries">delivery</option>
+            <option value="faults">fault</option>
+            <option value="waits">long wait</option>
+          </select></label>
+          <button id="previous" type="button">Previous</button>
+          <button id="next" type="button">Next</button>
+        </span>
+      </div>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <div id="cards" class="cards"></div>
+    <section class="key" aria-labelledby="key">
+      <h2 id="key">What the signs mean</h2>
+      <ul id="signs"></ul>
+    </section>
+  </div>
+</main>
+<template id="card">
+  <article class="card">
+    <h2><span class="letter"></span> <span class="player">Controller</span></h2>
+    <div class="floor"><canvas class="plan" role="img"></canvas></div>
+    <div class="told">
+      <p><span class="letter"></span> <span class="score"></span></p>
+      <section class="followed" hidden>
+        <canvas class="window" role="img"></canvas>
+        <div>
+          <h3>Robot</h3>
+          <p class="going"></p>
+          <p class="did"></p>
+          <p class="sight"></p>
+        </div>
+      </section>
+      <section class="scroll">
+        <table>
+          <caption></caption>
+          <thead></thead>
+          <tbody></tbody>
+          <tfoot></tfoot>
+        </table>
+      </section>
+      <p class="whole"></p>
+      <details>
+        <summary>About this episode</summary>
+        <dl></dl>
+      </details>
+    </div>
+  </article>
+</template>
+<!-- episodes -->
+<script>/* SCRIPT */</script>
+</body>
+</html>
