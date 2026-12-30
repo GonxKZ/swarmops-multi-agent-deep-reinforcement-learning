@@ -48,10 +48,11 @@ class Method:
         """The mean of each one."""
         if self.seeds:
             return self.values.mean(axis=1)
+        each = self.values.ravel()
         if self.place == "scenario":
-            return self.values[0]
+            return each
         _, where = np.unique(np.array(self.maps), return_inverse=True)
-        return np.bincount(where, self.values[0]) / np.bincount(where)
+        return np.bincount(where, each) / np.bincount(where)
 
 
 @dataclass(frozen=True, slots=True)
